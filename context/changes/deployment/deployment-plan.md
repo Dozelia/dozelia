@@ -1,0 +1,136 @@
+# Cloudflare Workers deployment plan — Vazumo
+
+Status: proposed, not yet executed.
+
+## Context
+
+`context/foundation/infrastructure.md` already picked **Cloudflare Workers** (zero migration cost, repo pre-wired with `@astrojs/cloudflare`) and wrote a "Getting Started" checklist plus a risk register. This plan turns that into an actually-executable, phase-by-phase sequence, and closes three gaps found while preparing it:
+
+1. **No version control exists yet.** `git status` shows no `.git` in this working directory, even though `.github/workflows/ci.yml` already assumes a GitHub-hosted repo with `SUPABASE_URL`/`SUPABASE_KEY` repo secrets. Nothing can deploy, and CI can't run, until that exists. (This was already flagged once before and never acted on — see `context/changes/bootstrap-verification/verification.md`'s "Next steps": `git init (if you have not already)`.)
+2. **`wrangler` isn't authenticated locally** (`wrangler whoami` → not logged in) and no Cloudflare deploy has ever happened.
+3. **Two of infrastructure.md's risks are stale or incomplete**, found while double-checking GitHub issues and Cloudflare's changelog:
+   - The bundle-size risk in the register (3 MiB compressed / free tier) is **outdated** — Cloudflare's [2026-09-04 changelog](https://developers.cloudflare.com/changelog/post/2026-09-04-increased-worker-size-limit/) raised the limit to **64 MiB uncompressed on all plans, including free**. Good news, but the register should be corrected so it doesn't cause a false alarm later.
+   - Two **undocumented, stack-specific failure modes** exist that infrastructure.md's generic risk register doesn't cover, both sourced from live GitHub issues against this exact combination (Astro SSR + middleware + `@astrojs/cloudflare` + `nodejs_compat` + `@supabase/ssr`):
+     - **[withastro/astro#14511](https://github.com/withastro/astro/issues/14511)**: with `nodejs_compat` + `compatibility_date >= 2025-09-15` + **SSR routes that go through middleware** (this repo's `src/middleware.ts` runs on every request), non-prerendered routes can return literal `[object Object]` instead of rendered HTML. Fix is adding `disable_nodejs_process_v2` to `compatibility_flags`. This repo's `compatibility_date` (`2026-05-08`) is past the date where a related auto-fix (`fetch_iterable_type_support`) kicks in (`>= 2026-02-19`), so it *may* already be fine — but it must be verified on a real deploy, not assumed.
+     - **[supabase/supabase#37592](https://github.com/supabase/supabase/issues/37592)**: `@supabase/ssr` can throw `Dynamic require of "stream" is not supported` on Workers. The documented mitigation is exactly `nodejs_compat` (already set in `wrangler.jsonc:6`), so this is likely already covered — but again, only a real Workers-runtime deploy proves it. The repo's CI `smoke` job runs `astro preview` (Node dev server with a Cloudflare platform proxy), **not the real `workerd` runtime** — so a green CI run cannot rule either issue out. Only `wrangler dev`/a real preview deploy can.
+
+Net effect: this plan front-loads exactly the checks that would catch these two issues on a real deploy, before any traffic depends on it, instead of finding them in production during the 3-week budget.
+
+**Decisions locked in with the user:**
+- Git/GitHub: **create it** (git init → GitHub repo → push → wire repo secrets).
+- Deploy trigger: **manual, no GitHub Actions deploy job** — push to `master`, let CI (lint/build/smoke) go green, then a human runs `wrangler` deploy commands locally. No `CLOUDFLARE_API_TOKEN` ever goes into GitHub.
+- Domain: **`*.workers.dev` subdomain for MVP**, no custom domain/DNS work.
+
+Tracking convention below: `[AGENT]` = executable directly once approved, `[HUMAN]` = requires the account owner's credentials/browser (cannot be automated), `[VERIFY]` = a check with a pass/fail signal to confirm together.
+
+---
+
+## Phase 0 — Prerequisites: local tooling & Supabase project setup
+
+Before touching Cloudflare or git, get the two external dependencies (CLI tooling, Supabase project) into a known-good state. Everything below assumes both are done.
+
+### 0a. Local CLI tooling
+
+- [x] `[VERIFY]` Node version checked: `node -v` → `v24.10.0` vs `.nvmrc`'s `22.14.0`. Mismatch confirmed non-blocking — no `nvm` installed locally, `npm run lint` runs clean despite the version gap, CI already pins 22 via `actions/setup-node`. Left as-is; revisit only if local/CI parity becomes an actual problem.
+- [x] `[AGENT]` `npm install` — done (148 packages added, 0 vulnerabilities). Note: `EBADENGINE` warnings appeared for `astro-eslint-parser`/`eslint-plugin-astro` (want Node `^22.22.3 || ^24.16.0 || >=26.3.0`, current `v24.10.0` doesn't technically satisfy either range) — confirmed harmless, `npm run lint` runs clean regardless. Re-run `npm install` after any future `package.json` change.
+- [x] `[VERIFY]` Wrangler confirmed via `npx wrangler --version` → `4.131.1`, matches pinned devDependency.
+- [x] `[VERIFY]` Supabase CLI confirmed via `npx supabase --version` → `2.117.0`, satisfies `^2.23.4`.
+- [x] `[HUMAN]` GitHub CLI installed and authenticated (`brew install gh` + `gh auth login`). Phase 1 can use `gh repo create`.
+- [x] `[HUMAN]` Docker Desktop installed and running — ready for `npx supabase start` if local Supabase parity testing is wanted.
+
+### 0b. Supabase project (cloud)
+
+The repo currently has **no Supabase project wired up**. `supabase/config.toml` only configures the *local* CLI stack (`supabase start`), and there's nothing under `supabase/migrations/` yet (auth-only starter, no custom tables so far). Production needs a real hosted project.
+
+- [x] `[HUMAN]` Supabase account and project created.
+- [x] `[VERIFY]` Provisioning finished, project dashboard loads.
+- [x] `[HUMAN]` Credentials grabbed from **Project Settings → API** and added to `.dev.vars` locally (values not shared in chat, per the plan's own guidance).
+- [x] `[HUMAN]` "Confirm email" disabled in the Supabase dashboard (Authentication → Providers → Email), matching local behavior. `npm run smoke` should now work unmodified against real preview/production URLs in Phase 7.
+- [x] `[AGENT]` `SUPABASE_URL`/`SUPABASE_KEY` in hand and in `.dev.vars` — ready to feed into Phase 4 (production secrets via `wrangler secret put`).
+
+---
+
+## Phase 1 — Version control & repo plumbing
+
+- [ ] `[AGENT]` `git init`, initial commit of the current working tree (`.gitignore` already covers `.env`, `.dev.vars`, `node_modules`, `.wrangler` — verify before committing, don't blindly `git add -A`).
+- [ ] `[HUMAN]` Create the GitHub repository (empty, no README/license) under your account/org and share the remote URL, **or** install/authenticate the `gh` CLI so `gh repo create` can be used (not currently installed in this environment — `command not found: gh`).
+- [ ] `[AGENT]` Add the remote, push `master`.
+- [ ] `[HUMAN]` Add repo secrets in GitHub → Settings → Secrets and variables → Actions: `SUPABASE_URL`, `SUPABASE_KEY` (values from your Supabase project — needed by the existing `ci.yml` build job; the `smoke` job spins up its own local Supabase via the CLI and doesn't need these).
+- [ ] `[VERIFY]` Push triggers `.github/workflows/ci.yml`; both `ci` and `smoke` jobs go green on GitHub Actions.
+
+## Phase 2 — Foundation-doc corrections (small, safe edits)
+
+- [ ] `[AGENT]` `context/foundation/infrastructure.md`: correct the bundle-size risk row — replace the "3MiB compressed free tier" framing with the current 64 MiB uncompressed limit (all plans), and add the two GitHub-issue-sourced risks above as new risk-register rows with source `Research finding`.
+- [ ] `[AGENT]` `context/foundation/tech-stack.md`: fix the stale `hints.deployment_target: cloudflare-pages` → `cloudflare-workers` (infrastructure.md already flagged this as an outstanding follow-up in its own risk register).
+
+## Phase 3 — Cloudflare account & Wrangler auth
+
+- [ ] `[HUMAN]` Confirm you have (or create) a Cloudflare account, and which account/email it's under (needed to disambiguate if you have multiple accounts).
+- [ ] `[HUMAN]` `npx wrangler login` — opens a browser OAuth flow; must run interactively as you, not scriptable by an agent.
+- [ ] `[VERIFY]` `npx wrangler whoami` shows an authenticated account.
+
+## Phase 4 — Secrets wiring (local + production)
+
+- [ ] `[HUMAN]` Provide (or already have) a Supabase project's `SUPABASE_URL` and `SUPABASE_KEY` (anon key — per `src/lib/supabase.ts` this is used client-session-equivalent via `@supabase/ssr`, not the service-role key).
+- [ ] `[AGENT]` Create `.dev.vars` locally (gitignored) with both values, for local `wrangler dev` parity testing.
+- [ ] `[HUMAN]` `npx wrangler secret put SUPABASE_URL` and `npx wrangler secret put SUPABASE_KEY` — interactive prompts that read the secret value from stdin; real credentials should not be typed/pasted into a shell command an agent runs and potentially logs.
+  > **Edge case**: per infrastructure.md, Workers secrets do **not** hot-reload. Any future rotation needs a fresh `wrangler secret put` **and** a fresh deploy, or the old value stays live.
+- [ ] `[VERIFY]` `npx wrangler secret list` shows both names (values are never echoed back).
+
+## Phase 5 — Config hardening before first deploy
+
+- [ ] `[AGENT]` Re-confirm `wrangler.jsonc` compatibility settings are deliberate, not just inherited defaults: `compatibility_date: "2026-05-08"`, `compatibility_flags: ["nodejs_compat"]`. Do **not** preemptively add `disable_nodejs_process_v2` yet — only add it if Phase 6's verification actually reproduces the `[object Object]` symptom (adding untested flags speculatively can introduce its own regressions).
+- [ ] `[AGENT]` `npm ls @astrojs/cloudflare` — confirm it resolves to a `14.x` release (Workers-targeting; infrastructure.md's "Getting Started" step 1).
+- [ ] `[VERIFY]` `npm run build` succeeds locally and produces `dist/` (adapter output for `wrangler`).
+- [ ] `[VERIFY]` `npx wrangler deploy --dry-run --outdir=/tmp/wrangler-dryrun` (or equivalent) to check the built Worker size *before* the first real deploy — cheap, non-destructive, catches bloat early even though the cap is now generous (64 MiB).
+
+## Phase 6 — First deploy: preview version, not live traffic
+
+Cloudflare Workers versioning lets you upload a build without routing any traffic to it yet — this is the natural "manual promotion" step tech-stack.md's `ci_default_flow: manual-promotion` hint asked for, without needing a GitHub Actions job.
+
+- [ ] `[HUMAN/AGENT]` `npx wrangler versions upload` — uploads the build, returns a **preview URL** that gets **0% of production traffic**.
+- [ ] `[VERIFY]` Open the preview URL and specifically exercise the two edge cases identified above, not just the homepage:
+  - [ ] Visit a **non-prerendered route that goes through `src/middleware.ts`** (e.g. `/dashboard` while logged out) → confirm it returns an actual redirect/HTML, **not** the literal string `[object Object]`. If it does, add `"disable_nodejs_process_v2"` to `compatibility_flags` in `wrangler.jsonc`, re-run `wrangler versions upload`, and re-check.
+  - [ ] Run the full **signup → signin → signout** flow against the preview URL (exercises `@supabase/ssr`'s cookie-based session code on the real `workerd` runtime). Watch for `Dynamic require of "stream" is not supported` or `Unexpected Node.js imports for environment 'ssr'` in `wrangler tail` output during the test. If it appears despite `nodejs_compat` already being set, check `@supabase/ssr`'s installed version (`npm ls @supabase/ssr`) against the GitHub issue thread for a newer fix (the issue was reported against an older `0.6.1`; this repo pins `^0.12.7`).
+  - [ ] `BASE_URL=<preview-url> npm run smoke` — run the repo's existing smoke test against the real preview URL, not localhost. This is the one thing the CI `smoke` job structurally cannot do (it tests `astro preview`, not `workerd`).
+
+## Phase 7 — Promote to production traffic
+
+- [ ] `[HUMAN/AGENT]` Once Phase 6's checks pass: `npx wrangler versions deploy` to route 100% of production traffic to the verified version (or `npx wrangler deploy` directly if the staged-version step is no longer needed once verified).
+- [ ] `[VERIFY]` Visit the production `*.workers.dev` URL, repeat the signup/signin/protected-route checks once against production (cheap, confirms nothing differs between preview and production config).
+- [ ] `[VERIFY]` `npx wrangler tail --status error` for a few minutes post-deploy, watching for runtime errors under real traffic.
+
+## Phase 8 — Rollback drill (do this once, before it's needed for real)
+
+- [ ] `[VERIFY]` `npx wrangler deployments list` — confirm the version history shows both the first and second deploys.
+- [ ] `[VERIFY]` Practice `npx wrangler rollback [deployment-id]` back to the first version, confirm the site reverts, then roll forward again. Cheap to do now while nothing depends on uptime; expensive to learn for the first time during an incident.
+  > **Edge case** (already flagged in infrastructure.md): rollback reverts Worker code only, never Supabase migrations. If a bad deploy shipped alongside a schema change, the schema needs a separate manual migration rollback.
+
+## Phase 9 — Operational documentation handoff
+
+- [ ] `[AGENT]` Write `context/deployment/deploy-plan.md` — the audit-trail artifact the Lesson 5 chain expects downstream, capturing: what was deployed, the two edge-case checks and their actual outcome (flags needed or not), the manual-promotion command sequence (`versions upload` → verify → `versions deploy`), rollback command reference, and the corrected risk register pointers from Phase 1.
+- [ ] `[AGENT]` Note in that file whether `disable_nodejs_process_v2` ended up being needed — this is the single most useful fact for the next person (or agent session) touching this deploy.
+
+---
+
+## Verification summary (end-to-end)
+
+0. CLI tooling confirmed working, Supabase cloud project exists with credentials in hand and email-confirmation behavior deliberately chosen (Phase 0).
+1. GitHub Actions `ci` + `smoke` jobs green on push (Phase 1).
+2. `wrangler versions upload` preview URL passes: middleware route renders correctly, full auth flow works, smoke test passes against the real preview URL (Phase 6) — this is the actual proof; CI alone doesn't cover it.
+3. Production URL passes the same three checks post-promotion (Phase 7).
+4. Rollback rehearsed successfully at least once (Phase 8).
+5. `context/deployment/deploy-plan.md` exists and reflects what actually happened, not just what was planned (Phase 9).
+
+## Out of scope (unchanged from infrastructure.md)
+
+Docker, CI/CD auto-deploy pipeline, multi-region/HA, custom domain/DNS, Cloudflare Access on previews (documented as a deliberate deferral, not a default — matches infrastructure.md's Unknown Unknowns note on MCP/third-party trust boundaries), EU data-residency enforcement beyond documentation (Enterprise-only feature, not purchased for MVP).
+
+## Sources checked while drafting this plan
+
+- [Deploy larger Workers — up to 64 MiB for both free and paid plans (Cloudflare changelog, 2026-09-04)](https://developers.cloudflare.com/changelog/post/2026-09-04-increased-worker-size-limit/)
+- [Cloudflare adapter returning `[object Object]` · withastro/astro#14511](https://github.com/withastro/astro/issues/14511)
+- [`@supabase/ssr` on Cloudflare Workers: dynamic require of "stream" is not supported · supabase/supabase#37592](https://github.com/supabase/supabase/issues/37592)
+- [You can now enable Access on a Worker or all Workers at once (Cloudflare changelog, 2026-08-14)](https://developers.cloudflare.com/changelog/post/2026-08-14-workers-access/)
+- [Previews · Cloudflare Workers docs](https://developers.cloudflare.com/workers/previews/)
+- [Pricing · Cloudflare Workers docs](https://developers.cloudflare.com/workers/platform/pricing/)
