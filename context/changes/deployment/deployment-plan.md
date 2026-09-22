@@ -80,10 +80,11 @@ The repo currently has **no Supabase project wired up**. `supabase/config.toml` 
 
 ## Phase 5 — Config hardening before first deploy
 
-- [ ] `[AGENT]` Re-confirm `wrangler.jsonc` compatibility settings are deliberate, not just inherited defaults: `compatibility_date: "2026-05-08"`, `compatibility_flags: ["nodejs_compat"]`. Do **not** preemptively add `disable_nodejs_process_v2` yet — only add it if Phase 6's verification actually reproduces the `[object Object]` symptom (adding untested flags speculatively can introduce its own regressions).
-- [ ] `[AGENT]` `npm ls @astrojs/cloudflare` — confirm it resolves to a `14.x` release (Workers-targeting; infrastructure.md's "Getting Started" step 1).
-- [ ] `[VERIFY]` `npm run build` succeeds locally and produces `dist/` (adapter output for `wrangler`).
-- [ ] `[VERIFY]` `npx wrangler deploy --dry-run --outdir=/tmp/wrangler-dryrun` (or equivalent) to check the built Worker size _before_ the first real deploy — cheap, non-destructive, catches bloat early even though the cap is now generous (64 MiB).
+- [x] `[AGENT]` `wrangler.jsonc` compatibility settings confirmed deliberate: `compatibility_date: "2026-05-08"`, `compatibility_flags: ["nodejs_compat"]`. `disable_nodejs_process_v2` intentionally **not** added yet — reserved for Phase 6 if the `[object Object]` symptom actually reproduces.
+- [x] `[AGENT]` `npm ls @astrojs/cloudflare` → `@astrojs/cloudflare@14.3.1`, confirmed Workers-targeting.
+- [x] `[VERIFY]` `npm run build` succeeds, produces `dist/`.
+- [x] `[VERIFY]` `npx wrangler deploy --dry-run --outdir=...` run. Bundle: 2033 KiB uncompressed / 448 KiB gzip — no size concern.
+- [x] **New finding, fixed**: the dry-run's generated `dist/server/wrangler.json` showed `@astrojs/cloudflare` auto-injecting an `env.SESSION` KV binding **with no namespace `id`**, plus an `env.IMAGES` binding — neither declared in `wrangler.jsonc`, neither used by this app (no `Astro.session` or `astro:assets` calls anywhere in `src/`). Matches a live, still-open GitHub issue: [`@astrojs/cloudflare` still injects `SESSION` KV binding when sessions are disabled (withastro/astro#15802, reported 2026-03)](https://github.com/withastro/astro/issues/15802). Left as-is, a real `wrangler deploy` would auto-provision a KV namespace on the **first** deploy, then fail every deploy after that with `namespace already exists [code: 10014]` — which would have surfaced as a confusing failure in Phase 7, not Phase 6. Fixed in `astro.config.mjs`: `adapter: cloudflare({ imageService: "passthrough" })` + top-level `session: false`. Re-ran the dry-run: bindings table now shows only `env.ASSETS`. `npm run lint` and `npx astro check` both still pass clean. Committed as `df3c500`.
 
 ## Phase 6 — First deploy: preview version, not live traffic
 
