@@ -72,11 +72,11 @@ The repo currently has **no Supabase project wired up**. `supabase/config.toml` 
 
 ## Phase 4 — Secrets wiring (local + production)
 
-- [ ] `[HUMAN]` Provide (or already have) a Supabase project's `SUPABASE_URL` and `SUPABASE_KEY` (anon key — per `src/lib/supabase.ts` this is used client-session-equivalent via `@supabase/ssr`, not the service-role key).
-- [ ] `[AGENT]` Create `.dev.vars` locally (gitignored) with both values, for local `wrangler dev` parity testing.
-- [ ] `[HUMAN]` `npx wrangler secret put SUPABASE_URL` and `npx wrangler secret put SUPABASE_KEY` — interactive prompts that read the secret value from stdin; real credentials should not be typed/pasted into a shell command an agent runs and potentially logs.
+- [x] `[HUMAN]` `SUPABASE_URL`/`SUPABASE_KEY` (anon key, not service-role) obtained from the Supabase project.
+- [x] `[AGENT]` `.dev.vars` created locally with both values (gitignored) — done earlier in Phase 0b.
+- [x] `[HUMAN]` `npx wrangler secret put SUPABASE_URL` and `npx wrangler secret put SUPABASE_KEY` run interactively.
   > **Edge case**: per infrastructure.md, Workers secrets do **not** hot-reload. Any future rotation needs a fresh `wrangler secret put` **and** a fresh deploy, or the old value stays live.
-- [ ] `[VERIFY]` `npx wrangler secret list` shows both names (values are never echoed back).
+- [x] `[VERIFY]` `npx wrangler secret list` confirms both `SUPABASE_KEY` and `SUPABASE_URL` are set (type `secret_text`, values not echoed).
 
 ## Phase 5 — Config hardening before first deploy
 
