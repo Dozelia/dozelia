@@ -11,12 +11,13 @@ Status: proposed, not yet executed.
 3. **Two of infrastructure.md's risks are stale or incomplete**, found while double-checking GitHub issues and Cloudflare's changelog:
    - The bundle-size risk in the register (3 MiB compressed / free tier) is **outdated** — Cloudflare's [2026-09-04 changelog](https://developers.cloudflare.com/changelog/post/2026-09-04-increased-worker-size-limit/) raised the limit to **64 MiB uncompressed on all plans, including free**. Good news, but the register should be corrected so it doesn't cause a false alarm later.
    - Two **undocumented, stack-specific failure modes** exist that infrastructure.md's generic risk register doesn't cover, both sourced from live GitHub issues against this exact combination (Astro SSR + middleware + `@astrojs/cloudflare` + `nodejs_compat` + `@supabase/ssr`):
-     - **[withastro/astro#14511](https://github.com/withastro/astro/issues/14511)**: with `nodejs_compat` + `compatibility_date >= 2025-09-15` + **SSR routes that go through middleware** (this repo's `src/middleware.ts` runs on every request), non-prerendered routes can return literal `[object Object]` instead of rendered HTML. Fix is adding `disable_nodejs_process_v2` to `compatibility_flags`. This repo's `compatibility_date` (`2026-05-08`) is past the date where a related auto-fix (`fetch_iterable_type_support`) kicks in (`>= 2026-02-19`), so it *may* already be fine — but it must be verified on a real deploy, not assumed.
+     - **[withastro/astro#14511](https://github.com/withastro/astro/issues/14511)**: with `nodejs_compat` + `compatibility_date >= 2025-09-15` + **SSR routes that go through middleware** (this repo's `src/middleware.ts` runs on every request), non-prerendered routes can return literal `[object Object]` instead of rendered HTML. Fix is adding `disable_nodejs_process_v2` to `compatibility_flags`. This repo's `compatibility_date` (`2026-05-08`) is past the date where a related auto-fix (`fetch_iterable_type_support`) kicks in (`>= 2026-02-19`), so it _may_ already be fine — but it must be verified on a real deploy, not assumed.
      - **[supabase/supabase#37592](https://github.com/supabase/supabase/issues/37592)**: `@supabase/ssr` can throw `Dynamic require of "stream" is not supported` on Workers. The documented mitigation is exactly `nodejs_compat` (already set in `wrangler.jsonc:6`), so this is likely already covered — but again, only a real Workers-runtime deploy proves it. The repo's CI `smoke` job runs `astro preview` (Node dev server with a Cloudflare platform proxy), **not the real `workerd` runtime** — so a green CI run cannot rule either issue out. Only `wrangler dev`/a real preview deploy can.
 
 Net effect: this plan front-loads exactly the checks that would catch these two issues on a real deploy, before any traffic depends on it, instead of finding them in production during the 3-week budget.
 
 **Decisions locked in with the user:**
+
 - Git/GitHub: **create it** (git init → GitHub repo → push → wire repo secrets).
 - Deploy trigger: **manual, no GitHub Actions deploy job** — push to `master`, let CI (lint/build/smoke) go green, then a human runs `wrangler` deploy commands locally. No `CLOUDFLARE_API_TOKEN` ever goes into GitHub.
 - Domain: **`*.workers.dev` subdomain for MVP**, no custom domain/DNS work.
@@ -40,7 +41,7 @@ Before touching Cloudflare or git, get the two external dependencies (CLI toolin
 
 ### 0b. Supabase project (cloud)
 
-The repo currently has **no Supabase project wired up**. `supabase/config.toml` only configures the *local* CLI stack (`supabase start`), and there's nothing under `supabase/migrations/` yet (auth-only starter, no custom tables so far). Production needs a real hosted project.
+The repo currently has **no Supabase project wired up**. `supabase/config.toml` only configures the _local_ CLI stack (`supabase start`), and there's nothing under `supabase/migrations/` yet (auth-only starter, no custom tables so far). Production needs a real hosted project.
 
 - [x] `[HUMAN]` Supabase account and project created.
 - [x] `[VERIFY]` Provisioning finished, project dashboard loads.
@@ -52,16 +53,16 @@ The repo currently has **no Supabase project wired up**. `supabase/config.toml` 
 
 ## Phase 1 — Version control & repo plumbing
 
-- [ ] `[AGENT]` `git init`, initial commit of the current working tree (`.gitignore` already covers `.env`, `.dev.vars`, `node_modules`, `.wrangler` — verify before committing, don't blindly `git add -A`).
-- [ ] `[HUMAN]` Create the GitHub repository (empty, no README/license) under your account/org and share the remote URL, **or** install/authenticate the `gh` CLI so `gh repo create` can be used (not currently installed in this environment — `command not found: gh`).
-- [ ] `[AGENT]` Add the remote, push `master`.
-- [ ] `[HUMAN]` Add repo secrets in GitHub → Settings → Secrets and variables → Actions: `SUPABASE_URL`, `SUPABASE_KEY` (values from your Supabase project — needed by the existing `ci.yml` build job; the `smoke` job spins up its own local Supabase via the CLI and doesn't need these).
-- [ ] `[VERIFY]` Push triggers `.github/workflows/ci.yml`; both `ci` and `smoke` jobs go green on GitHub Actions.
+- [x] `[AGENT]` `git init`, initial commit of the current working tree. Reviewed staged files before committing (no `.env`/`.dev.vars`/`node_modules`/build output leaked — `.gitignore` confirmed working). Also found and fixed a real gap: `.husky/pre-commit` existed but `core.hooksPath` was never set (no git history existed to wire it into) — added `"prepare": "husky"` to `package.json` and ran it; verified lint-staged now runs on commit.
+- [x] `[HUMAN]` GitHub repository created: https://github.com/Vazumo/vazumo.
+- [x] `[AGENT]` Remote added (`origin` → `https://github.com/Vazumo/vazumo.git`), `master` pushed and tracking `origin/master`.
+- [ ] `[HUMAN]` Add repo secrets in GitHub → Settings → Secrets and variables → Actions: `SUPABASE_URL`, `SUPABASE_KEY` (same values as `.dev.vars`). **Confirmed not yet set** (`gh secret list` returned empty) — currently non-blocking since both are `optional: true` in `astro.config.mjs` and the `ci` job's build step passed without them; the `smoke` job spins up its own local Supabase via the CLI and never needed these. Still worth adding for consistency/parity.
+- [x] `[VERIFY]` Push triggered `.github/workflows/ci.yml` run `35790033693`: both `ci` (49s) and `smoke` (2m47s) jobs went green. Two harmless upstream annotations only (Node 20→24 runner deprecation, Ubuntu 24→26 migration notice) — no action needed.
 
 ## Phase 2 — Foundation-doc corrections (small, safe edits)
 
-- [ ] `[AGENT]` `context/foundation/infrastructure.md`: correct the bundle-size risk row — replace the "3MiB compressed free tier" framing with the current 64 MiB uncompressed limit (all plans), and add the two GitHub-issue-sourced risks above as new risk-register rows with source `Research finding`.
-- [ ] `[AGENT]` `context/foundation/tech-stack.md`: fix the stale `hints.deployment_target: cloudflare-pages` → `cloudflare-workers` (infrastructure.md already flagged this as an outstanding follow-up in its own risk register).
+- [x] `[AGENT]` `context/foundation/infrastructure.md`: bundle-size risk row struck through and marked superseded (64 MiB uncompressed, all plans, per Cloudflare's 2026-09-04 changelog); Supabase-SSR risk row enriched with the confirmed `supabase/supabase#37592` citation; new risk row added for the Astro-middleware `[object Object]` bug (`withastro/astro#14511`); stale-hint risk row marked resolved.
+- [x] `[AGENT]` `context/foundation/tech-stack.md`: `hints.deployment_target` corrected from `cloudflare-pages` to `cloudflare-workers`, with a one-line note explaining why.
 
 ## Phase 3 — Cloudflare account & Wrangler auth
 
@@ -82,7 +83,7 @@ The repo currently has **no Supabase project wired up**. `supabase/config.toml` 
 - [ ] `[AGENT]` Re-confirm `wrangler.jsonc` compatibility settings are deliberate, not just inherited defaults: `compatibility_date: "2026-05-08"`, `compatibility_flags: ["nodejs_compat"]`. Do **not** preemptively add `disable_nodejs_process_v2` yet — only add it if Phase 6's verification actually reproduces the `[object Object]` symptom (adding untested flags speculatively can introduce its own regressions).
 - [ ] `[AGENT]` `npm ls @astrojs/cloudflare` — confirm it resolves to a `14.x` release (Workers-targeting; infrastructure.md's "Getting Started" step 1).
 - [ ] `[VERIFY]` `npm run build` succeeds locally and produces `dist/` (adapter output for `wrangler`).
-- [ ] `[VERIFY]` `npx wrangler deploy --dry-run --outdir=/tmp/wrangler-dryrun` (or equivalent) to check the built Worker size *before* the first real deploy — cheap, non-destructive, catches bloat early even though the cap is now generous (64 MiB).
+- [ ] `[VERIFY]` `npx wrangler deploy --dry-run --outdir=/tmp/wrangler-dryrun` (or equivalent) to check the built Worker size _before_ the first real deploy — cheap, non-destructive, catches bloat early even though the cap is now generous (64 MiB).
 
 ## Phase 6 — First deploy: preview version, not live traffic
 
