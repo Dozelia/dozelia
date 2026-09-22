@@ -66,9 +66,9 @@ The repo currently has **no Supabase project wired up**. `supabase/config.toml` 
 
 ## Phase 3 — Cloudflare account & Wrangler auth
 
-- [ ] `[HUMAN]` Confirm you have (or create) a Cloudflare account, and which account/email it's under (needed to disambiguate if you have multiple accounts).
-- [ ] `[HUMAN]` `npx wrangler login` — opens a browser OAuth flow; must run interactively as you, not scriptable by an agent.
-- [ ] `[VERIFY]` `npx wrangler whoami` shows an authenticated account.
+- [x] `[HUMAN]` Cloudflare account confirmed: `lukasz.golojuch@gmail.com`'s Account (`a55fe2d3ffff77ae1a1767f7509c6393`).
+- [x] `[HUMAN]` `npx wrangler login` completed.
+- [x] `[VERIFY]` `npx wrangler whoami` confirms authenticated OAuth session. **Note**: default `wrangler login` grants a broad token (D1, Pages, AI, email, containers, etc.), not the narrowly-scoped "Workers-only" token `CLAUDE.md`'s production-access posture describes — acceptable for interactive personal use, but flagged so it isn't mistaken for a scoped token later (e.g. if ever put in CI). All commands in this plan stay Workers-only regardless.
 
 ## Phase 4 — Secrets wiring (local + production)
 
