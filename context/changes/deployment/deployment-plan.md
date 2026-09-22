@@ -115,8 +115,8 @@ Cloudflare Workers versioning lets you upload a build without routing any traffi
 
 ## Phase 9 — Operational documentation handoff
 
-- [ ] `[AGENT]` Write `context/deployment/deploy-plan.md` — the audit-trail artifact the Lesson 5 chain expects downstream, capturing: what was deployed, the two edge-case checks and their actual outcome (flags needed or not), the manual-promotion command sequence (`versions upload` → verify → `versions deploy`), rollback command reference, and the corrected risk register pointers from Phase 1.
-- [ ] `[AGENT]` Note in that file whether `disable_nodejs_process_v2` ended up being needed — this is the single most useful fact for the next person (or agent session) touching this deploy.
+- [x] `[AGENT]` Wrote `context/deployment/deploy-plan.md` — production URL, live version ID, deploy workflow, both edge-case outcomes, the 4 real bugs found/fixed, the rollback incident, and remaining non-blocking gaps.
+- [x] `[AGENT]` Confirmed in that file: `disable_nodejs_process_v2` was **not** needed.
 
 ---
 
