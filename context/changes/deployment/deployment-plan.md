@@ -107,8 +107,10 @@ Cloudflare Workers versioning lets you upload a build without routing any traffi
 
 ## Phase 8 — Rollback drill (do this once, before it's needed for real)
 
-- [ ] `[VERIFY]` `npx wrangler deployments list` — confirm the version history shows both the first and second deploys.
-- [ ] `[VERIFY]` Practice `npx wrangler rollback [deployment-id]` back to the first version, confirm the site reverts, then roll forward again. Cheap to do now while nothing depends on uptime; expensive to learn for the first time during an incident.
+- [x] `[VERIFY]` `npx wrangler deployments list` — confirmed only two real "deployment" entries existed: the Phase 4 placeholder (`e0a9c7ca`, auto-created by `wrangler secret put` before any real code was ever uploaded) and the real app (`c4b5fe95`, promoted in Phase 7).
+- [x] `[HUMAN]` Ran plain `npx wrangler rollback` (no explicit target). **Real incident, not a drill**: it rolled back to `e0a9c7ca` — the empty placeholder, since that was the only "previous" deployment in history — and **production went down** (`500`, Cloudflare error code `1101`) until rolled forward.
+  > **New finding, the actual lesson this drill was supposed to teach**: `wrangler rollback` with no argument targets whatever deployment immediately precedes the current one in history — it has no concept of "last known-good real version." On a Worker with only one real deploy behind it (true for any project early in its life, including this one), that "previous" deployment can be a throwaway placeholder rather than a meaningful prior build. **Always pass an explicit version ID** (`npx wrangler rollback <version-id>`) after checking `wrangler deployments list`, rather than trusting bare `wrangler rollback` to pick something sensible — especially on a young Worker.
+- [x] `[HUMAN]` Rolled forward: `npx wrangler rollback c4b5fe95-9beb-4346-9a98-b9b611aab13f --message "roll forward: restore real app after rollback drill"` — explicit target this time. Confirmed restored: production `200`, full `npm run smoke` (8/8) green again.
   > **Edge case** (already flagged in infrastructure.md): rollback reverts Worker code only, never Supabase migrations. If a bad deploy shipped alongside a schema change, the schema needs a separate manual migration rollback.
 
 ## Phase 9 — Operational documentation handoff
