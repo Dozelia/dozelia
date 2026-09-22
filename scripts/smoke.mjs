@@ -2,7 +2,10 @@
 // Zero dependencies on purpose. Run against a live server: BASE_URL=http://localhost:4321 node scripts/smoke.mjs
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:4321";
-const email = `smoke-${Date.now()}@example.com`;
+// example.com is an IETF-reserved domain (RFC 2606); local Supabase accepts it,
+// but hosted Supabase's GoTrue rejects it outright as "invalid" on signup.
+// Use a real, non-reserved domain so this test works against both.
+const email = `smoke-${Date.now()}@gmail.com`;
 const password = "Smoke-Test-Passw0rd!";
 const jar = new Map();
 
