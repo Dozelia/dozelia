@@ -1,6 +1,6 @@
 # Rebrand: Vazumo → Dozelia
 
-Status: proposed, not yet executed.
+Status: Phases 0, 1, 2, 6 done. **Phases 3–5 and 7 deliberately paused (2026-09-23), resume when convenient** — Phase 3's Cloudflare dashboard rename hit a real snag (see note in Phase 3 below) and the user chose to defer the remaining Cloudflare/GitHub/Supabase renames to a later session rather than push through now. Nothing is broken in the meantime: production is still live and unaffected under the old `10x-astro-starter` name/URL.
 
 ## Context
 
@@ -35,6 +35,8 @@ Every file that currently says "Vazumo" or "10x-astro-starter" (found via repo-w
 - [ ] **Do NOT touch**: `.claude/skills/**` (the 10x toolkit's own internal registry/config files — not project branding, referencing the original `10x-astro-starter` template by design), `src/lib/config-status.ts`'s docs URL (correctly points to the real upstream starter template's own README, not this project), `context/changes/bootstrap-verification/verification.md` (historical audit log of the actual bootstrap event — rewriting it would be revisionist; it's supposed to say what happened, not what's current).
 
 ## Phase 3 — Cloudflare Worker rename
+
+**Paused 2026-09-23, resume here.** Checked the actual dashboard (Settings → General → Name): the `10x-astro-starter` field showed no edit affordance, and "Danger zone" only offers "Delete Worker" — no "Rename". This contradicts some general web guidance about dashboard rename being available; either it's not exposed for this Worker/account, or it requires clicking directly into the text field (unconfirmed — we stopped before testing that further). **Next time**: try clicking directly into the Name field first: if it's genuinely not editable, skip straight to the documented fallback below (CLI recreate-and-migrate) rather than re-searching for a rename option that may not exist in the current dashboard.
 
 - [ ] `[HUMAN]` Rename the Worker via the **Cloudflare dashboard** (Workers & Pages → `10x-astro-starter` → Settings → rename to `dozelia`) — this is a true in-place rename: secrets, version history, and bindings carry over, and the `*.workers.dev` route updates automatically to `dozelia.<subdomain>.workers.dev`. This is the recommended path over the CLI, since changing `wrangler.jsonc`'s `name` and redeploying creates a **separate new Worker** rather than renaming the existing one.
 - [ ] `[AGENT]` After the dashboard rename, `wrangler.jsonc`'s `name` field (updated in Phase 2) must match, or Cloudflare will flag config drift on the next `wrangler deploy`.
