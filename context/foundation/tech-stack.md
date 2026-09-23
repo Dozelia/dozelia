@@ -1,7 +1,7 @@
 ---
 starter_id: 10x-astro-starter
 package_manager: npm
-project_name: vazumo
+project_name: dozelia
 hints:
   language_family: js
   team_size: solo
@@ -21,7 +21,7 @@ hints:
 
 ## Why this stack
 
-Vazumo is a medium-scale web app with a 3-week after-hours MVP budget, so it
+Dozelia is a medium-scale web app with a 3-week after-hours MVP budget, so it
 takes the recommended default for (web-app, js): the 10x Astro Starter (Astro +
 Supabase + Cloudflare). It clears all four agent-friendly gates and ships auth,
 a Postgres database, and edge deployment out of the box, which matches FR-001/

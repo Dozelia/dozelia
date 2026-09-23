@@ -1,4 +1,4 @@
-# Cloudflare Workers deployment plan — Vazumo
+# Cloudflare Workers deployment plan — Vazumo (renamed to Dozelia — see `context/changes/rebrand/rebrand-plan.md`)
 
 Status: proposed, not yet executed.
 

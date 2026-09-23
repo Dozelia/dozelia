@@ -1,5 +1,5 @@
 ---
-project: vazumo
+project: dozelia
 researched_at: 2026-09-21
 recommended_platform: Cloudflare Workers
 runner_up: Render
@@ -67,7 +67,7 @@ Best raw Astro developer experience of the three, but the Hobby tier's non-comme
 
 ### Pre-Mortem — How This Could Fail
 
-The team deployed Vazumo on Cloudflare Workers assuming "it just works" since the starter came pre-wired with the adapter. Early on, nobody configured `nodejs_compat_v2` correctly, and a transitive dependency of `@supabase/ssr` that read `process.env` at module scope crashed silently on the edge — but not in local dev, which ran on Node directly. The bug shipped and cost a week of after-hours debugging against production logs alone, eating most of the 3-week budget. Separately, nobody validated Cloudflare's EU data-residency posture; a user asked where their health data was processed, and the honest answer — "wherever Cloudflare's edge routes the request, possibly outside the EU by default" — became a compliance blocker right before the hard deadline. Meanwhile, as nausea-day meal images and icon assets were added, the bundle crept past the free-tier ceiling, forcing a rushed mid-sprint plan upgrade and dependency audit. What was sold as "zero-config" turned into two separate emergency fixes discovered only in production.
+The team deployed Dozelia on Cloudflare Workers assuming "it just works" since the starter came pre-wired with the adapter. Early on, nobody configured `nodejs_compat_v2` correctly, and a transitive dependency of `@supabase/ssr` that read `process.env` at module scope crashed silently on the edge — but not in local dev, which ran on Node directly. The bug shipped and cost a week of after-hours debugging against production logs alone, eating most of the 3-week budget. Separately, nobody validated Cloudflare's EU data-residency posture; a user asked where their health data was processed, and the honest answer — "wherever Cloudflare's edge routes the request, possibly outside the EU by default" — became a compliance blocker right before the hard deadline. Meanwhile, as nausea-day meal images and icon assets were added, the bundle crept past the free-tier ceiling, forcing a rushed mid-sprint plan upgrade and dependency audit. What was sold as "zero-config" turned into two separate emergency fixes discovered only in production.
 
 ### Unknown Unknowns
 

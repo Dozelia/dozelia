@@ -1,5 +1,5 @@
 ---
-project: "Vazumo"
+project: "Dozelia"
 context_type: greenfield
 created: 2026-09-14
 updated: 2026-09-14
@@ -79,15 +79,18 @@ zbliżającym się zakończeniu terapii.
 ## Success Criteria
 
 ### Primary
+
 - Cały przepływ pierwszej sesji działa end-to-end bez błędów: użytkownik zakłada
   konto, zapisuje pierwszą dawkę/iniekcję, widzi dzisiejszy jadłospis dopasowany
   do dnia cyklu terapii (cel białka + konkretne posiłki), i może oznaczyć „dziś
   nudności", co przełącza jadłospis na wariant lekkostrawny/wysokobiałkowy.
 
 ### Secondary
+
 - Przypomnienie o kolejnej dawce faktycznie dociera do użytkownika.
 
 ### Guardrails
+
 - Dane zdrowotne (dawki, jadłospis, dziennik nudności) jednego użytkownika nigdy
   nie są widoczne dla innego konta.
 - Błędny lub podwójny wpis dawki da się skorygować bez trwałego rozjechania się
@@ -102,14 +105,15 @@ przekierowywany do ekranu logowania.
 
 Role:
 
-| Rola  | Uprawnienia |
-| --- | --- |
+| Rola       | Uprawnienia                                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | Użytkownik | Pełny dostęp do własnych danych (dawki, jadłospis, dziennik nudności, plan wyjścia z terapii). Brak dostępu do danych innych użytkowników. |
-| Admin | Wsparcie/moderacja kont — przegląda i może wyłączyć konto użytkownika. Nie edytuje treści jadłospisów ani danych zdrowotnych użytkowników. |
+| Admin      | Wsparcie/moderacja kont — przegląda i może wyłączyć konto użytkownika. Nie edytuje treści jadłospisów ani danych zdrowotnych użytkowników. |
 
 ## Functional Requirements
 
 ### Autentykacja
+
 - FR-001: Użytkownik może założyć konto (e-mail/hasło lub OAuth). Priority: must-have
   > Socrates: Kontrargument rozważony: brak — FR stoi bez zmian.
 - FR-002: Użytkownik może się zalogować do swojego konta. Priority: must-have
@@ -119,6 +123,7 @@ Role:
   > pominięcie.
 
 ### Dziennik dawek
+
 - FR-003: Użytkownik może zapisać dawkę/iniekcję (lek, data). Priority: must-have
   > Socrates: Kontrargument rozważony: brak — FR stoi bez zmian.
 - FR-004: Zapisana dawka automatycznie ustawia dzień cyklu terapii użytkownika,
@@ -132,6 +137,7 @@ Role:
   > Socrates: Kontrargument rozważony: brak — FR stoi bez zmian.
 
 ### Jadłospis
+
 - FR-006: Użytkownik widzi dzisiejszy jadłospis dopasowany do dnia cyklu terapii
   (cel białka + konkretne posiłki), respektujący podstawowe wykluczenia żywieniowe
   z profilu użytkownika (FR-008). Priority: must-have
@@ -149,6 +155,7 @@ Role:
   > a FR jej wprowadzania nie istniał wcześniej.
 
 ### Plan wyjścia z terapii
+
 - FR-010: Użytkownik widzi sugerowany harmonogram stopniowego zmniejszania dawki
   (plan wyjścia z terapii). Priority: must-have
   > Socrates: dodany w Fazie 6 — był w pierwotnym pomyśle, pominięty w Fazie 4
@@ -166,6 +173,7 @@ Role:
   dopasowany do tego dnia (cel białka + konkretne posiłki)
 
 #### Acceptance Criteria
+
 - Zapis dawki bez wybranego leku lub daty jest odrzucany z czytelnym komunikatem
 - Jadłospis pojawia się natychmiast po zapisaniu dawki, bez dodatkowej akcji użytkownika
 - Oznaczenie „dziś nudności" na tym samym ekranie przełącza jadłospis na wariant
@@ -220,3 +228,9 @@ Robocza nazwa "Vazumo" wybrana pod kątem prostoty i dostępności domen — `va
 i `vazumo.pl` wyglądały na wolne w heurystycznym sprawdzeniu DNS (NXDOMAIN) w dniu
 2026-09-14. To nie jest formalne potwierdzenie u rejestratora — zweryfikuj przed
 zakupem domeny.
+
+**Aktualizacja 2026-09-23**: ostrzeżenie powyżej się potwierdziło — `vazumo.com`
+okazał się faktycznie zarejestrowany (real WHOIS, nie tylko heurystyka DNS).
+Projekt przemianowany na **Dozelia**; `dozelia.com` i `dozelia.pl` potwierdzone
+jako wolne przez bezpośrednie zapytania WHOIS do rejestrów Verisign/NASK.
+Szczegóły: `context/changes/rebrand/rebrand-plan.md`.

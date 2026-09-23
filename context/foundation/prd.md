@@ -1,5 +1,5 @@
 ---
-project: "Vazumo"
+project: "Dozelia"
 version: 1
 status: draft
 created: 2026-09-14
@@ -40,15 +40,18 @@ zbliżającym się zakończeniu terapii.
 ## Success Criteria
 
 ### Primary
+
 - Cały przepływ pierwszej sesji działa end-to-end bez błędów: użytkownik zakłada
   konto, zapisuje pierwszą dawkę/iniekcję, widzi dzisiejszy jadłospis dopasowany
   do dnia cyklu terapii (cel białka + konkretne posiłki), i może oznaczyć „dziś
   nudności", co przełącza jadłospis na wariant lekkostrawny/wysokobiałkowy.
 
 ### Secondary
+
 - Przypomnienie o kolejnej dawce faktycznie dociera do użytkownika.
 
 ### Guardrails
+
 - Dane zdrowotne (dawki, jadłospis, dziennik nudności) jednego użytkownika nigdy
   nie są widoczne dla innego konta.
 - Błędny lub podwójny wpis dawki da się skorygować bez trwałego rozjechania się
@@ -64,6 +67,7 @@ zbliżającym się zakończeniu terapii.
   dopasowany do tego dnia (cel białka + konkretne posiłki)
 
 #### Acceptance Criteria
+
 - Zapis dawki bez wybranego leku lub daty jest odrzucany z czytelnym komunikatem
 - Jadłospis pojawia się natychmiast po zapisaniu dawki, bez dodatkowej akcji użytkownika
 - Oznaczenie „dziś nudności" na tym samym ekranie przełącza jadłospis na wariant
@@ -72,6 +76,7 @@ zbliżającym się zakończeniu terapii.
 ## Functional Requirements
 
 ### Autentykacja
+
 - FR-001: Użytkownik może założyć konto (e-mail/hasło lub OAuth). Priority: must-have
   > Socrates: Kontrargument rozważony: brak — FR stoi bez zmian.
 - FR-002: Użytkownik może się zalogować do swojego konta. Priority: must-have
@@ -81,6 +86,7 @@ zbliżającym się zakończeniu terapii.
   > pominięcie.
 
 ### Dziennik dawek
+
 - FR-003: Użytkownik może zapisać dawkę/iniekcję (lek, data). Priority: must-have
   > Socrates: Kontrargument rozważony: brak — FR stoi bez zmian.
 - FR-004: Zapisana dawka automatycznie ustawia dzień cyklu terapii użytkownika,
@@ -94,6 +100,7 @@ zbliżającym się zakończeniu terapii.
   > Socrates: Kontrargument rozważony: brak — FR stoi bez zmian.
 
 ### Jadłospis
+
 - FR-006: Użytkownik widzi dzisiejszy jadłospis dopasowany do dnia cyklu terapii
   (cel białka + konkretne posiłki), respektujący podstawowe wykluczenia żywieniowe
   z profilu użytkownika (FR-008). Priority: must-have
@@ -111,6 +118,7 @@ zbliżającym się zakończeniu terapii.
   > wagi jako danej wejściowej, a FR jej wprowadzania nie istniał wcześniej.
 
 ### Plan wyjścia z terapii
+
 - FR-010: Użytkownik widzi sugerowany harmonogram stopniowego zmniejszania dawki
   (plan wyjścia z terapii). Priority: must-have
   > Socrates: dodany podczas framingu produktu — był w pierwotnym pomyśle,
@@ -155,10 +163,10 @@ przekierowywany do ekranu logowania.
 
 Role:
 
-| Rola  | Uprawnienia |
-| --- | --- |
+| Rola       | Uprawnienia                                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | Użytkownik | Pełny dostęp do własnych danych (dawki, jadłospis, dziennik nudności, plan wyjścia z terapii). Brak dostępu do danych innych użytkowników. |
-| Admin | Wsparcie/moderacja kont — przegląda i może wyłączyć konto użytkownika. Nie edytuje treści jadłospisów ani danych zdrowotnych użytkowników. |
+| Admin      | Wsparcie/moderacja kont — przegląda i może wyłączyć konto użytkownika. Nie edytuje treści jadłospisów ani danych zdrowotnych użytkowników. |
 
 ## Non-Goals
 

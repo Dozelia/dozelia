@@ -1,5 +1,5 @@
 ---
-project: vazumo
+project: dozelia
 deployed_at: 2026-09-22
 platform: Cloudflare Workers
 production_url: https://10x-astro-starter.lukasz-golojuch-a55.workers.dev
@@ -8,7 +8,9 @@ worker_name: 10x-astro-starter
 live_version: c4b5fe95-9beb-4346-9a98-b9b611aab13f
 ---
 
-# Deploy plan — Vazumo on Cloudflare Workers
+# Deploy plan — Dozelia on Cloudflare Workers
+
+> Renamed from Vazumo (2026-09-23) — `vazumo.com` turned out to be already registered despite an earlier heuristic DNS check suggesting otherwise; `dozelia.com`/`dozelia.pl` confirmed available via real WHOIS. See `context/changes/rebrand/rebrand-plan.md`. The Worker/GitHub org references below still say `10x-astro-starter`/`Vazumo` until rebrand Phases 3–4 (Cloudflare/GitHub renames) actually execute — they're accurate as of this deploy, not yet updated.
 
 Audit trail of what was actually deployed and verified, per `context/foundation/infrastructure.md`'s recommendation. Full step-by-step execution log (including everything found and fixed along the way) lives at `context/changes/deployment/deployment-plan.md`; this file is the summary for downstream milestone-planning skills.
 
