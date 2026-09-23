@@ -14,7 +14,7 @@ Tracking convention: `[AGENT]` = executable directly, `[HUMAN]` = needs your acc
 
 ## Phase 0 — Register the domains
 
-- [ ] `[HUMAN]` Register `dozelia.com` and `dozelia.pl` at a registrar of your choice. `.pl` requires a NASK-accredited registrar (most major registrars — OVH, home.pl, nazwa.pl — support it; some US-only registrars don't carry `.pl`).
+- [x] `[HUMAN]` Registered `dozelia.com`, `dozelia.pl`, and `dozelia.com.pl` (bonus defensive registration, not in the original plan) via home.pl. `[VERIFY]`: confirmed live via direct registry WHOIS (Verisign / NASK), all created 2026-09-23.
 
 ## Phase 1 — Decide rename scope
 
