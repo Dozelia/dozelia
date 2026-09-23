@@ -1,4 +1,4 @@
-# 10x Astro Starter
+# Dozelia
 
 ![](./public/template.png)
 
