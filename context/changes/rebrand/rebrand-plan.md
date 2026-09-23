@@ -24,13 +24,14 @@ Tracking convention: `[AGENT]` = executable directly, `[HUMAN]` = needs your acc
 
 Every file that currently says "Vazumo" or "10x-astro-starter" (found via repo-wide grep, not guessed):
 
-- [ ] `[AGENT]` `package.json`: `"name": "10x-astro-starter"` → `"name": "dozelia"`.
-- [ ] `[AGENT]` `wrangler.jsonc`: `"name": "10x-astro-starter"` → `"name": "dozelia"` (this is the Worker identity — see Phase 3 for what changing it actually does on Cloudflare's side).
-- [ ] `[AGENT]` `src/layouts/Layout.astro:10`: default page `<title>` `"10x Astro Starter"` → `"Dozelia"`.
-- [ ] `[AGENT]` `src/components/Welcome.astro:23`: visible homepage text `"10x Astro Starter"` → `"Dozelia"`.
-- [ ] `[AGENT]` `supabase/config.toml`: `project_id = "10x-astro-starter"` → `"dozelia"` (cosmetic, local Supabase CLI identifier only, no production impact).
-- [ ] `[AGENT]` `astro.config.mjs`: sitemap integration currently warns `The Sitemap integration requires the site option. Skipping.` — set `site: "https://dozelia.com"` (or the final production domain once Phase 5 custom-domain wiring is done) while touching this file anyway.
-- [ ] `[AGENT]` `README.md`: currently the generic starter README — update project name references; full content rewrite is lower priority and can happen separately.
+- [x] `[AGENT]` `package.json`: `"name": "10x-astro-starter"` → `"name": "dozelia"`.
+- [x] `[AGENT]` `wrangler.jsonc`: `"name": "10x-astro-starter"` → `"name": "dozelia"` (does **not** touch Cloudflare by itself — the live Worker is still `10x-astro-starter` until Phase 3's dashboard rename).
+- [x] `[AGENT]` `src/layouts/Layout.astro:10`: default page `<title>` `"10x Astro Starter"` → `"Dozelia"`.
+- [x] `[AGENT]` `src/components/Welcome.astro:23`: visible homepage text `"10x Astro Starter"` → `"Dozelia"`.
+- [x] `[AGENT]` `supabase/config.toml`: `project_id = "10x-astro-starter"` → `"dozelia"`.
+- [x] `[AGENT]` `astro.config.mjs`: set `site: "https://dozelia.com"` — bonus fix, sitemap integration now actually generates `sitemap-index.xml` instead of skipping (it was silently skipping before due to the missing option, unrelated to the rebrand but caught while touching this file).
+- [x] `[AGENT]` `README.md`: title swapped to "Dozelia"; rest of the content (setup/deploy instructions) left as-is per the out-of-scope note below.
+- [x] `[VERIFY]` `npm run build`, `npm run lint`, `npx astro check` all pass. Built server chunk (`dist/server/chunks/index_*.mjs`) contains only `"Dozelia"`, no leftover `"10x Astro Starter"`. Committed as `736a9bd`.
 - [ ] **Do NOT touch**: `.claude/skills/**` (the 10x toolkit's own internal registry/config files — not project branding, referencing the original `10x-astro-starter` template by design), `src/lib/config-status.ts`'s docs URL (correctly points to the real upstream starter template's own README, not this project), `context/changes/bootstrap-verification/verification.md` (historical audit log of the actual bootstrap event — rewriting it would be revisionist; it's supposed to say what happened, not what's current).
 
 ## Phase 3 — Cloudflare Worker rename
@@ -57,13 +58,14 @@ Every file that currently says "Vazumo" or "10x-astro-starter" (found via repo-w
 
 Update every file the earlier grep found referencing "Vazumo" (all are living docs, safe to edit — unlike the bootstrap verification log):
 
-- [ ] `[AGENT]` `CLAUDE.md` — project description.
-- [ ] `[AGENT]` `context/foundation/prd.md` — frontmatter `project: "Vazumo"` and any body mentions.
-- [ ] `[AGENT]` `context/foundation/tech-stack.md` — frontmatter `project_name: vazumo`.
-- [ ] `[AGENT]` `context/foundation/infrastructure.md` — frontmatter `project: vazumo` and body mentions.
-- [ ] `[AGENT]` `context/foundation/shape-notes.md`.
-- [ ] `[AGENT]` `context/deployment/deploy-plan.md` — frontmatter (`project`, `production_url`, `worker_name`, `live_version` — the last three change per Phase 3) and body.
-- [ ] `[AGENT]` `context/changes/deployment/deployment-plan.md` — title and references (this is a working log; update rather than rewrite history within it).
+- [x] `[AGENT]` `CLAUDE.md` — project description updated.
+- [x] `[AGENT]` `context/foundation/prd.md` — frontmatter `project` updated.
+- [x] `[AGENT]` `context/foundation/tech-stack.md` — frontmatter `project_name` and prose updated.
+- [x] `[AGENT]` `context/foundation/infrastructure.md` — frontmatter `project` and the Pre-Mortem narrative's product-name mention updated.
+- [x] `[AGENT]` `context/foundation/shape-notes.md` — frontmatter updated; the original naming-rationale paragraph (lines 219–222) left intact as history, with a dated correction note appended explaining `vazumo.com` turned out to be registered despite the earlier heuristic check.
+- [x] `[AGENT]` `context/deployment/deploy-plan.md` — frontmatter `project` and title updated, correction note added; `production_url`/`worker_name`/`live_version`/GitHub URL deliberately left as-is (still accurate until Phase 3/4 execute).
+- [x] `[AGENT]` `context/changes/deployment/deployment-plan.md` — title updated with a pointer to this rebrand; historical GitHub URL references left untouched.
+- [x] `[VERIFY]` `npm run lint` clean; repo-wide grep confirms every remaining "Vazumo" mention is intentional (historical records or not-yet-executed Phase 3/4 references). Committed as `9e96284`.
 
 ## Phase 7 — Re-verify end to end
 
