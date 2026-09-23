@@ -18,7 +18,7 @@ Tracking convention: `[AGENT]` = executable directly, `[HUMAN]` = needs your acc
 
 ## Phase 1 — Decide rename scope
 
-- [ ] `[HUMAN]` Decide: does the **GitHub org/user** itself (`github.com/Vazumo`) rename to `Dozelia`, or does only the **repo** rename (staying under the `Vazumo` account/org, e.g. `github.com/Vazumo/dozelia`)? This affects every clone URL and is a bigger, separate decision from the repo rename in Phase 4 — flagging rather than assuming.
+- [x] `[HUMAN]` Decided: rename **both** the GitHub org/account and the repo. `github.com/Vazumo` → `github.com/Dozelia`, repo → `github.com/Dozelia/dozelia`.
 
 ## Phase 2 — Codebase rebrand
 
@@ -40,11 +40,13 @@ Every file that currently says "Vazumo" or "10x-astro-starter" (found via repo-w
 - [ ] `[VERIFY]` `npx wrangler deployments list` still shows the full deployment history (confirms it was a true rename, not a fresh Worker with lost history).
 - [ ] **Fallback, only if dashboard rename isn't available for some reason**: deploy fresh under the new name (`wrangler versions upload` + `wrangler versions deploy`), re-set both secrets (`wrangler secret put SUPABASE_URL`/`SUPABASE_KEY` — secrets do **not** carry over to a genuinely new Worker), verify, then delete the old `10x-astro-starter` Worker from the dashboard once confirmed working.
 
-## Phase 4 — GitHub repo rename
+## Phase 4 — GitHub org + repo rename
 
-- [ ] `[HUMAN]` Rename the repo (Settings → repository name) per the Phase 1 decision. GitHub auto-creates a redirect from the old name.
-- [ ] `[AGENT]` `git remote set-url origin <new-url>` locally to point at the renamed repo directly (the redirect works, but explicit is better than relying on it).
+- [ ] `[HUMAN]` Rename the org/account first: GitHub → Settings → Account (or Organization settings) → change username/org name from `Vazumo` to `Dozelia`. GitHub warns about this affecting anything hardcoded to the old name (e.g. other people's forks, external links) — low risk here since this is a brand-new account/org.
+- [ ] `[HUMAN]` Rename the repo: Settings → repository name → `vazumo` → `dozelia`. GitHub auto-creates redirects from both the old org and old repo name.
+- [ ] `[AGENT]` `git remote set-url origin https://github.com/Dozelia/dozelia.git` locally to point at the renamed repo directly (the redirect works, but explicit is better than relying on it).
 - [ ] `[VERIFY]` `git push` still works against the new remote URL.
+- [ ] `[HUMAN]` If `gh` CLI auth or any other local tool has the old org name cached/configured, re-check `gh repo view` resolves correctly against the new path.
 
 ## Phase 5 — Supabase project rename + redirect URL check
 
