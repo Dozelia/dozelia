@@ -193,20 +193,20 @@ This is the first domain migration in the project. The migration includes an ide
 
 #### Automated
 
-- [x] 1.1 `npx supabase db reset` applies the migration with no errors
-- [x] 1.2 RLS enabled on `profiles` (`pg_class.relrowsecurity = t`)
-- [x] 1.3 Signup auto-creates exactly one matching `profiles` row with null weight/goal_weight and empty `dietary_exclusions`
-- [x] 1.4 CHECK constraint rejects a `dietary_exclusions` value outside the allowed set
-- [x] 1.5 `npm run lint` passes
-- [x] 1.7 `README.md:116`'s "no migrations required" line no longer appears in the file
+- [x] 1.1 `npx supabase db reset` applies the migration with no errors — 6f62ee1
+- [x] 1.2 RLS enabled on `profiles` (`pg_class.relrowsecurity = t`) — 6f62ee1
+- [x] 1.3 Signup auto-creates exactly one matching `profiles` row with null weight/goal_weight and empty `dietary_exclusions` — 6f62ee1
+- [x] 1.4 CHECK constraint rejects a `dietary_exclusions` value outside the allowed set — 6f62ee1
+- [x] 1.5 `npm run lint` passes — 6f62ee1
+- [x] 1.7 `README.md:116`'s "no migrations required" line no longer appears in the file — 6f62ee1
 
 #### Manual
 
-- [x] 1.6 Sign up a new user via `/auth/signup` against local Supabase and confirm the `profiles` row was created automatically
+- [x] 1.6 Sign up a new user via `/auth/signup` against local Supabase and confirm the `profiles` row was created automatically — 6f62ee1
 
 ### Phase 2: Shared Profile type
 
 #### Automated
 
-- [ ] 2.1 `npx astro check` passes with no type errors
-- [ ] 2.2 `npm run lint` passes
+- [x] 2.1 `npx astro check` passes with no type errors
+- [x] 2.2 `npm run lint` passes
