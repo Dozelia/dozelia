@@ -1,9 +1,9 @@
 ---
 change_id: profile-weight-goal
 title: Profile weight and goal weight
-status: implementing
+status: implemented
 created: 2026-09-24
-updated: 2026-09-24
+updated: 2026-09-25
 archived_at: null
 ---
 
