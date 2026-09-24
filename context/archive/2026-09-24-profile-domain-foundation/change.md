@@ -1,10 +1,10 @@
 ---
 change_id: profile-domain-foundation
 title: Profile domain foundation
-status: implemented
+status: archived
 created: 2026-09-24
 updated: 2026-09-24
-archived_at: null
+archived_at: 2026-09-24T21:31:03Z
 ---
 
 ## Notes
