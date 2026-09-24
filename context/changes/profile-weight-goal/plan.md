@@ -210,12 +210,12 @@ None — F-01 already created `weight`/`goal_weight`; this change only reads and
 
 #### Automated
 
-- [ ] 2.1 `npx astro check` passes
-- [ ] 2.2 `npm run lint` passes
+- [x] 2.1 `npx astro check` passes
+- [x] 2.2 `npm run lint` passes
 
 #### Manual
 
-- [ ] 2.3 `/profile` shows the form pre-filled with the current stored values
-- [ ] 2.4 Valid submission shows a success message and persists after refresh
-- [ ] 2.5 Out-of-range submission shows an inline error and the stored value is unchanged after refresh
-- [ ] 2.6 "Edit profile" link on `/dashboard` navigates to `/profile`
+- [x] 2.3 `/profile` shows the form pre-filled with the current stored values
+- [x] 2.4 Valid submission shows a success message and persists after refresh
+- [x] 2.5 Out-of-range submission shows an inline error and the stored value is unchanged after refresh
+- [x] 2.6 "Edit profile" link on `/dashboard` navigates to `/profile`
