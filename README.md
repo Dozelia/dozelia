@@ -113,7 +113,7 @@ npx supabase stop
 
 The local Studio UI is available at `http://localhost:54323`.
 
-No database tables or migrations are required — this project uses Supabase Auth's built-in `auth.users` table only.
+Database schema is managed via `supabase/migrations/`, applied automatically by `npx supabase start` (fresh bootstrap) or `npx supabase db reset` (existing local instance) — no additional manual setup step is required.
 
 ### Using a cloud Supabase project instead
 
