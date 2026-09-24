@@ -196,15 +196,15 @@ None — F-01 already created `weight`/`goal_weight`; this change only reads and
 
 #### Automated
 
-- [ ] 1.1 `npm run lint` passes
-- [ ] 1.2 `npx astro check` passes
+- [x] 1.1 `npm run lint` passes — db4434c
+- [x] 1.2 `npx astro check` passes — db4434c
 
 #### Manual
 
-- [ ] 1.3 Browser-console `fetch` with valid weight/empty goal_weight updates the row correctly
-- [ ] 1.4 Out-of-range weight (350) is rejected and the stored row is unchanged
-- [ ] 1.5 Bad-precision goal_weight (45.67) is rejected and the stored row is unchanged
-- [ ] 1.6 Unauthenticated request to `/profile` redirects to `/auth/signin`
+- [x] 1.3 Browser-console `fetch` with valid weight/empty goal_weight updates the row correctly — db4434c
+- [x] 1.4 Out-of-range weight (350) is rejected and the stored row is unchanged — db4434c
+- [x] 1.5 Bad-precision goal_weight (45.67) is rejected and the stored row is unchanged — db4434c
+- [x] 1.6 Unauthenticated request to `/profile` redirects to `/auth/signin` — db4434c
 
 ### Phase 2: Profile page, form UI, and dashboard nav link
 
