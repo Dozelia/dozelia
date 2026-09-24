@@ -208,5 +208,5 @@ This is the first domain migration in the project. The migration includes an ide
 
 #### Automated
 
-- [x] 2.1 `npx astro check` passes with no type errors
-- [x] 2.2 `npm run lint` passes
+- [x] 2.1 `npx astro check` passes with no type errors — 43d3928
+- [x] 2.2 `npm run lint` passes — 43d3928
