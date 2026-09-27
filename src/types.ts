@@ -1,4 +1,4 @@
-export type DietaryExclusion = "lactose_intolerance" | "vegetarian" | "vegan";
+export type DietaryExclusion = "lactose_intolerance" | "vegetarian" | "vegan" | "gluten_free";
 
 export interface Profile {
   id: string;

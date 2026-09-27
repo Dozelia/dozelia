@@ -13,14 +13,16 @@ const decimalKg = z
 const ProfileUpdateSchema = z.object({
   weight: decimalKg,
   goal_weight: z.union([z.literal(""), decimalKg]),
+  dietary_exclusions: z.array(z.enum(["lactose_intolerance", "vegetarian", "vegan", "gluten_free"])),
 });
 
 export const POST: APIRoute = async (context) => {
   const form = await context.request.formData();
   const weight = form.get("weight") as string;
   const goal_weight = form.get("goal_weight") as string;
+  const dietary_exclusions = form.getAll("dietary_exclusions");
 
-  const parsed = ProfileUpdateSchema.safeParse({ weight, goal_weight });
+  const parsed = ProfileUpdateSchema.safeParse({ weight, goal_weight, dietary_exclusions });
   if (!parsed.success) {
     const message = parsed.error.issues[0]?.message ?? "Invalid input";
     return context.redirect(`/profile?error=${encodeURIComponent(message)}`);
@@ -36,13 +38,18 @@ export const POST: APIRoute = async (context) => {
     return context.redirect(`/profile?error=${encodeURIComponent("You must be signed in")}`);
   }
 
-  const { weight: parsedWeight, goal_weight: parsedGoalWeight } = parsed.data;
+  const {
+    weight: parsedWeight,
+    goal_weight: parsedGoalWeight,
+    dietary_exclusions: parsedDietaryExclusions,
+  } = parsed.data;
 
   const { error } = await supabase
     .from("profiles")
     .update({
       weight: parsedWeight,
       goal_weight: parsedGoalWeight === "" ? null : parsedGoalWeight,
+      dietary_exclusions: parsedDietaryExclusions,
     })
     .eq("id", user.id);
 
