@@ -8,18 +8,25 @@ const supabase = createClient(Astro.request.headers, Astro.cookies);
 
 let weight: number | null = null;
 let goalWeight: number | null = null;
+let dietaryExclusions: string[] = [];
 
 interface ProfileRow {
   weight: number | null;
   goal_weight: number | null;
+  dietary_exclusions: string[];
 }
 
 if (supabase && user) {
-  const { data } = await supabase.from("profiles").select("weight, goal_weight").eq("id", user.id).single();
+  const { data } = await supabase
+    .from("profiles")
+    .select("weight, goal_weight, dietary_exclusions")
+    .eq("id", user.id)
+    .single();
   const row: ProfileRow | null = data;
   if (row) {
     weight = row.weight;
     goalWeight = row.goal_weight;
+    dietaryExclusions = row.dietary_exclusions;
   }
 }
 
@@ -33,7 +40,14 @@ const error = Astro.url.searchParams.get("error");
       <h1 class="mb-6 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-center text-2xl font-bold text-transparent">
         Profile
       </h1>
-      <ProfileForm weight={weight} goalWeight={goalWeight} success={success} error={error} client:load />
+      <ProfileForm
+        weight={weight}
+        goalWeight={goalWeight}
+        dietaryExclusions={dietaryExclusions}
+        success={success}
+        error={error}
+        client:load
+      />
       <p class="mt-4 text-center text-sm text-blue-100/60">
         <a href="/dashboard" class="text-purple-300 hover:underline">
           {" "}

@@ -191,27 +191,27 @@ This widens (does not replace) F-01's existing CHECK constraint. Existing rows a
 
 #### Automated
 
-- [x] 1.1 `npx supabase db reset` applies the new migration with no errors
-- [x] 1.2 `npx astro check` passes
-- [x] 1.3 `npm run lint` passes
+- [x] 1.1 `npx supabase db reset` applies the new migration with no errors — ecb36a4
+- [x] 1.2 `npx astro check` passes — ecb36a4
+- [x] 1.3 `npm run lint` passes — ecb36a4
 
 #### Manual
 
-- [x] 1.4 Single-value submission (`vegan`) stores `{vegan}` correctly
-- [x] 1.5 Multi-value submission (`vegan` + `gluten_free`) stores both
-- [x] 1.6 Empty submission (no `dietary_exclusions` key) stores `{}`
-- [x] 1.7 CHECK constraint still rejects a disallowed value (`nut_allergy`) via `psql`
+- [x] 1.4 Single-value submission (`vegan`) stores `{vegan}` correctly — ecb36a4
+- [x] 1.5 Multi-value submission (`vegan` + `gluten_free`) stores both — ecb36a4
+- [x] 1.6 Empty submission (no `dietary_exclusions` key) stores `{}` — ecb36a4
+- [x] 1.7 CHECK constraint still rejects a disallowed value (`nut_allergy`) via `psql` — ecb36a4
 
 ### Phase 2: Checkbox UI and profile page wiring
 
 #### Automated
 
-- [ ] 2.1 `npx astro check` passes
-- [ ] 2.2 `npm run lint` passes
+- [x] 2.1 `npx astro check` passes
+- [x] 2.2 `npm run lint` passes
 
 #### Manual
 
-- [ ] 2.3 `/profile` shows checkboxes pre-checked matching stored values
-- [ ] 2.4 "Vegetarian" and "Vegan" can both be checked simultaneously with no error or auto-toggle
-- [ ] 2.5 Submitting two checked boxes persists both after refresh
-- [ ] 2.6 Unchecking all boxes and submitting persists an empty array after refresh
+- [x] 2.3 `/profile` shows checkboxes pre-checked matching stored values
+- [x] 2.4 "Vegetarian" and "Vegan" can both be checked simultaneously with no error or auto-toggle
+- [x] 2.5 Submitting two checked boxes persists both after refresh
+- [x] 2.6 Unchecking all boxes and submitting persists an empty array after refresh
