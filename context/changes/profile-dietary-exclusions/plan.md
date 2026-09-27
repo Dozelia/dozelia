@@ -206,12 +206,12 @@ This widens (does not replace) F-01's existing CHECK constraint. Existing rows a
 
 #### Automated
 
-- [x] 2.1 `npx astro check` passes
-- [x] 2.2 `npm run lint` passes
+- [x] 2.1 `npx astro check` passes — fd80e75
+- [x] 2.2 `npm run lint` passes — fd80e75
 
 #### Manual
 
-- [x] 2.3 `/profile` shows checkboxes pre-checked matching stored values
-- [x] 2.4 "Vegetarian" and "Vegan" can both be checked simultaneously with no error or auto-toggle
-- [x] 2.5 Submitting two checked boxes persists both after refresh
-- [x] 2.6 Unchecking all boxes and submitting persists an empty array after refresh
+- [x] 2.3 `/profile` shows checkboxes pre-checked matching stored values — fd80e75
+- [x] 2.4 "Vegetarian" and "Vegan" can both be checked simultaneously with no error or auto-toggle — fd80e75
+- [x] 2.5 Submitting two checked boxes persists both after refresh — fd80e75
+- [x] 2.6 Unchecking all boxes and submitting persists an empty array after refresh — fd80e75
