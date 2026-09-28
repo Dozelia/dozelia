@@ -276,28 +276,28 @@ Both tables are new; no backfill needed. Widening `drug`/cycle-day support to Mo
 
 #### Automated
 
-- [x] 2.1 `npx astro check` passes
-- [x] 2.2 `npm run lint` passes
+- [x] 2.1 `npx astro check` passes — f3c16a7
+- [x] 2.2 `npm run lint` passes — f3c16a7
 
 #### Manual
 
-- [x] 2.3 `POST /api/doses` inserts a dose row and redirects to `/dashboard?success=1`
-- [x] 2.4 A same-day duplicate `POST /api/doses` call succeeds and inserts a second row
-- [x] 2.5 `POST /api/doses/delete` removes the targeted row
-- [x] 2.6 `POST /api/doses` with `drug:'mounjaro'` is rejected via `?error=...`
+- [x] 2.3 `POST /api/doses` inserts a dose row and redirects to `/dashboard?success=1` — f3c16a7
+- [x] 2.4 A same-day duplicate `POST /api/doses` call succeeds and inserts a second row — f3c16a7
+- [x] 2.5 `POST /api/doses/delete` removes the targeted row — f3c16a7
+- [x] 2.6 `POST /api/doses` with `drug:'mounjaro'` is rejected via `?error=...` — f3c16a7
 
 ### Phase 3: Dashboard UI — dose log, meal plan, nausea toggle
 
 #### Automated
 
-- [ ] 3.1 `npx astro check` passes
-- [ ] 3.2 `npm run lint` passes
+- [x] 3.1 `npx astro check` passes
+- [x] 3.2 `npm run lint` passes
 
 #### Manual
 
-- [ ] 3.3 Fresh account shows the weight-prompt message and dose-log form with no crash
-- [ ] 3.4 Logging a dose with weight set immediately shows correct cycle day, protein goal, and filtered meal list
-- [ ] 3.5 Nausea toggle narrows/restores the meal list correctly
-- [ ] 3.6 Back-dating a dose updates the displayed cycle day on refresh
-- [ ] 3.7 "Remove this dose" reverts the view to the dose-log form
-- [ ] 3.8 Save-to-plan round trip feels within the 1-2s NFR
+- [x] 3.3 Fresh account shows the weight-prompt message and dose-log form with no crash
+- [x] 3.4 Logging a dose with weight set immediately shows correct cycle day, protein goal, and filtered meal list
+- [x] 3.5 Nausea toggle narrows/restores the meal list correctly
+- [x] 3.6 Back-dating a dose updates the displayed cycle day on refresh
+- [x] 3.7 "Remove this dose" reverts the view to the dose-log form
+- [x] 3.8 Save-to-plan round trip feels within the 1-2s NFR

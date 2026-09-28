@@ -1,25 +1,184 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import { createClient } from "@/lib/supabase";
+import { cycleDayForDose, proteinGoalForWeight, filterMeals } from "@/lib/services/mealplan";
+import type { DietaryExclusion, Dose, Meal } from "@/types";
 
 const { user } = Astro.locals;
+const supabase = createClient(Astro.request.headers, Astro.cookies);
+
+interface ProfileRow {
+  weight: number | null;
+  goal_weight: number | null;
+  dietary_exclusions: DietaryExclusion[];
+}
+
+let weight: number | null = null;
+let dietaryExclusions: DietaryExclusion[] = [];
+let dose: Dose | null = null;
+let meals: Meal[] = [];
+
+if (supabase && user) {
+  const { data: profileData } = await supabase
+    .from("profiles")
+    .select("weight, goal_weight, dietary_exclusions")
+    .eq("id", user.id)
+    .single();
+  const profileRow: ProfileRow | null = profileData;
+  if (profileRow) {
+    weight = profileRow.weight;
+    dietaryExclusions = profileRow.dietary_exclusions;
+  }
+
+  const { data: doseData } = await supabase
+    .from("doses")
+    .select("id, dose_date")
+    .order("dose_date", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  dose = doseData;
+
+  const { data: mealsData } = await supabase
+    .from("meals")
+    .select("id, name, protein_g, description, dietary_tags, nausea_friendly");
+  meals = mealsData ?? [];
+}
+
+const nausea = Astro.url.searchParams.get("nausea") === "1";
+const success = Astro.url.searchParams.get("success") === "1";
+const error = Astro.url.searchParams.get("error");
+
+const showWeightPrompt = weight === null;
+const showDoseForm = !dose;
+const showPlan = dose !== null && weight !== null;
+
+let cycleDay: number | null = null;
+let proteinGoal: number | null = null;
+let filteredMeals: Meal[] = [];
+
+if (showPlan && dose && weight !== null) {
+  cycleDay = cycleDayForDose(dose.dose_date, new Date());
+  proteinGoal = proteinGoalForWeight(weight);
+  filteredMeals = filterMeals(meals, dietaryExclusions, nausea);
+}
+
+const todayIso = new Date().toISOString().slice(0, 10);
 ---
 
 <Layout title="Dashboard">
   <div class="bg-cosmic flex min-h-screen items-center justify-center p-4">
-    <div class="rounded-2xl border border-white/10 bg-white/10 p-8 text-center text-white backdrop-blur-xl">
+    <div class="w-full max-w-md rounded-2xl border border-white/10 bg-white/10 p-8 text-white backdrop-blur-xl">
       <h1 class="mb-4 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
         Dashboard
       </h1>
       <p class="text-blue-100/80">
         Welcome, <span class="font-semibold text-white">{user?.email}</span>
       </p>
-      <p class="mt-2 text-sm text-blue-100/50">This page is only for authenticated users.</p>
-      <p class="mt-4">
+
+      {success ? (
+        <p class="mt-4 rounded-lg border border-emerald-500/30 bg-emerald-900/30 px-3 py-2 text-sm text-emerald-300">
+          Saved.
+        </p>
+      ) : null}
+      {error ? (
+        <p class="mt-4 rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 text-sm text-red-300">{error}</p>
+      ) : null}
+
+      {showWeightPrompt ? (
+        <p class="mt-4 text-sm text-blue-100/80">
+          Set your weight in{" "}
+          <a href="/profile" class="text-purple-300 hover:underline">
+            your profile
+          </a>{" "}
+          to see your protein goal and meal plan.
+        </p>
+      ) : null}
+
+      {showDoseForm ? (
+        <form method="POST" action="/api/doses" class="mt-6 space-y-3">
+          <input type="hidden" name="drug" value="ozempic" />
+          <div>
+            <label for="dose_date" class="mb-1 block text-sm text-blue-100/80">
+              Dose date (Ozempic)
+            </label>
+            <input
+              id="dose_date"
+              name="dose_date"
+              type="date"
+              required
+              max={todayIso}
+              class="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white outline-none focus:border-purple-300"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm transition-colors hover:bg-white/20"
+          >
+            Log dose
+          </button>
+        </form>
+      ) : null}
+
+      {showPlan ? (
+        <div class="mt-6 space-y-4">
+          <div class="rounded-lg border border-white/10 bg-white/5 p-4">
+            <p class="text-sm text-blue-100/60">Cycle day</p>
+            <p class="text-2xl font-bold">{cycleDay} / 7</p>
+            <p class="mt-2 text-sm text-blue-100/60">Today&apos;s protein goal</p>
+            <p class="text-2xl font-bold">{proteinGoal}g</p>
+          </div>
+
+          <form method="GET" action="/dashboard">
+            <label class="flex items-center gap-2 text-sm text-blue-100/80">
+              <input
+                type="checkbox"
+                name="nausea"
+                value="1"
+                checked={nausea}
+                onchange="this.form.requestSubmit()"
+                class="size-4 rounded border-white/20 bg-white/10"
+              />
+              Nauseous today (show lighter meals only)
+            </label>
+          </form>
+
+          <div>
+            <p class="mb-2 text-sm text-blue-100/60">Meals for today</p>
+            {filteredMeals.length === 0 ? (
+              <p class="text-sm text-blue-100/60">No meals match your exclusions right now.</p>
+            ) : (
+              <ul class="space-y-2">
+                {filteredMeals.map((meal) => (
+                  <li class="rounded-lg border border-white/10 bg-white/5 p-3">
+                    <p class="font-semibold">
+                      {meal.name} <span class="font-normal text-blue-100/60">— {meal.protein_g}g protein</span>
+                    </p>
+                    <p class="text-sm text-blue-100/70">{meal.description}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <form method="POST" action="/api/doses/delete">
+            <input type="hidden" name="dose_id" value={dose?.id} />
+            <button
+              type="submit"
+              class="w-full rounded-lg border border-red-500/30 bg-red-900/20 px-4 py-2 text-sm text-red-300 transition-colors hover:bg-red-900/40"
+            >
+              Remove this dose
+            </button>
+          </form>
+        </div>
+      ) : null}
+
+      <p class="mt-6">
         <a href="/profile" class="text-purple-300 hover:underline">
           Edit profile
         </a>
       </p>
-      <form method="POST" action="/api/auth/signout" class="mt-6">
+      <form method="POST" action="/api/auth/signout" class="mt-4">
         <button
           type="submit"
           class="rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm transition-colors hover:bg-white/20"
