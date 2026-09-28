@@ -263,28 +263,28 @@ Both tables are new; no backfill needed. Widening `drug`/cycle-day support to Mo
 
 #### Automated
 
-- [x] 1.1 `npx supabase db reset` applies the new migration with no errors
-- [x] 1.2 `npx astro check` passes
-- [x] 1.3 `npm run lint` passes
+- [x] 1.1 `npx supabase db reset` applies the new migration with no errors — 850c6ee
+- [x] 1.2 `npx astro check` passes — 850c6ee
+- [x] 1.3 `npm run lint` passes — 850c6ee
 
 #### Manual
 
-- [x] 1.4 `meals` seed data has at least 10 rows with valid `dietary_tags` values
-- [x] 1.5 CHECK constraint rejects a `doses` row with `drug = 'mounjaro'`
+- [x] 1.4 `meals` seed data has at least 10 rows with valid `dietary_tags` values — 850c6ee
+- [x] 1.5 CHECK constraint rejects a `doses` row with `drug = 'mounjaro'` — 850c6ee
 
 ### Phase 2: Business logic and dose API
 
 #### Automated
 
-- [ ] 2.1 `npx astro check` passes
-- [ ] 2.2 `npm run lint` passes
+- [x] 2.1 `npx astro check` passes
+- [x] 2.2 `npm run lint` passes
 
 #### Manual
 
-- [ ] 2.3 `POST /api/doses` inserts a dose row and redirects to `/dashboard?success=1`
-- [ ] 2.4 A same-day duplicate `POST /api/doses` call succeeds and inserts a second row
-- [ ] 2.5 `POST /api/doses/delete` removes the targeted row
-- [ ] 2.6 `POST /api/doses` with `drug:'mounjaro'` is rejected via `?error=...`
+- [x] 2.3 `POST /api/doses` inserts a dose row and redirects to `/dashboard?success=1`
+- [x] 2.4 A same-day duplicate `POST /api/doses` call succeeds and inserts a second row
+- [x] 2.5 `POST /api/doses/delete` removes the targeted row
+- [x] 2.6 `POST /api/doses` with `drug:'mounjaro'` is rejected via `?error=...`
 
 ### Phase 3: Dashboard UI — dose log, meal plan, nausea toggle
 
