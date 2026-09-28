@@ -1,7 +1,8 @@
 import type { DietaryExclusion, Meal } from "@/types";
 
 export function cycleDayForDose(doseDate: string, today: Date): number {
-  const diffDays = Math.floor((today.getTime() - Date.parse(doseDate)) / 86_400_000);
+  const todayDateOnly = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const diffDays = Math.floor((Date.parse(todayDateOnly) - Date.parse(doseDate)) / 86_400_000);
   return (diffDays % 7) + 1;
 }
 

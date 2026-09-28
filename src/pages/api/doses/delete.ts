@@ -28,7 +28,7 @@ export const POST: APIRoute = async (context) => {
     return context.redirect(`/dashboard?error=${encodeURIComponent("You must be signed in")}`);
   }
 
-  const { error } = await supabase.from("doses").delete().eq("id", parsed.data.dose_id);
+  const { error } = await supabase.from("doses").delete().eq("id", parsed.data.dose_id).eq("user_id", user.id);
 
   if (error) {
     return context.redirect(`/dashboard?error=${encodeURIComponent(error.message)}`);

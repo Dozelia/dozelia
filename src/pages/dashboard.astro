@@ -19,29 +19,24 @@ let dose: Dose | null = null;
 let meals: Meal[] = [];
 
 if (supabase && user) {
-  const { data: profileData } = await supabase
-    .from("profiles")
-    .select("weight, goal_weight, dietary_exclusions")
-    .eq("id", user.id)
-    .single();
+  const [{ data: profileData }, { data: doseData }, { data: mealsData }] = await Promise.all([
+    supabase.from("profiles").select("weight, goal_weight, dietary_exclusions").eq("id", user.id).single(),
+    supabase
+      .from("doses")
+      .select("id, dose_date")
+      .order("dose_date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase.from("meals").select("id, name, protein_g, description, dietary_tags, nausea_friendly"),
+  ]);
+
   const profileRow: ProfileRow | null = profileData;
   if (profileRow) {
     weight = profileRow.weight;
     dietaryExclusions = profileRow.dietary_exclusions;
   }
-
-  const { data: doseData } = await supabase
-    .from("doses")
-    .select("id, dose_date")
-    .order("dose_date", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
   dose = doseData;
-
-  const { data: mealsData } = await supabase
-    .from("meals")
-    .select("id, name, protein_g, description, dietary_tags, nausea_friendly");
   meals = mealsData ?? [];
 }
 
