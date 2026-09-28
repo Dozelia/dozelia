@@ -290,14 +290,14 @@ Both tables are new; no backfill needed. Widening `drug`/cycle-day support to Mo
 
 #### Automated
 
-- [x] 3.1 `npx astro check` passes
-- [x] 3.2 `npm run lint` passes
+- [x] 3.1 `npx astro check` passes — d25b457
+- [x] 3.2 `npm run lint` passes — d25b457
 
 #### Manual
 
-- [x] 3.3 Fresh account shows the weight-prompt message and dose-log form with no crash
-- [x] 3.4 Logging a dose with weight set immediately shows correct cycle day, protein goal, and filtered meal list
-- [x] 3.5 Nausea toggle narrows/restores the meal list correctly
-- [x] 3.6 Back-dating a dose updates the displayed cycle day on refresh
-- [x] 3.7 "Remove this dose" reverts the view to the dose-log form
-- [x] 3.8 Save-to-plan round trip feels within the 1-2s NFR
+- [x] 3.3 Fresh account shows the weight-prompt message and dose-log form with no crash — d25b457
+- [x] 3.4 Logging a dose with weight set immediately shows correct cycle day, protein goal, and filtered meal list — d25b457
+- [x] 3.5 Nausea toggle narrows/restores the meal list correctly — d25b457
+- [x] 3.6 Back-dating a dose updates the displayed cycle day on refresh — d25b457
+- [x] 3.7 "Remove this dose" reverts the view to the dose-log form — d25b457
+- [x] 3.8 Save-to-plan round trip feels within the 1-2s NFR — d25b457

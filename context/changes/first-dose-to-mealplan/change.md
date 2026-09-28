@@ -1,7 +1,7 @@
 ---
 change_id: first-dose-to-mealplan
 title: First dose to mealplan
-status: implementing
+status: implemented
 created: 2026-09-28
 updated: 2026-09-28
 archived_at: null
