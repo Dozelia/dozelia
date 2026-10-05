@@ -45,6 +45,8 @@ export interface Meal {
   nausea_friendly: boolean;
 }
 
+export type MealPhase = "post_injection" | "mid_cycle" | "pre_next_dose";
+
 export interface TaperStep {
   weekStart: number;
   weekEnd: number;
