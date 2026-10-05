@@ -1,7 +1,7 @@
 ---
 change_id: therapy-exit-tapering-plan
 title: Therapy-exit tapering schedule page
-status: implemented
+status: impl_reviewed
 created: 2026-10-05
 updated: 2026-10-05
 archived_at: null
