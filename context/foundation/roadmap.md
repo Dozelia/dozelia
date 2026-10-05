@@ -3,7 +3,7 @@ project: "Dozelia"
 version: 1
 status: draft
 created: 2026-09-23
-updated: 2026-10-05
+updated: 2026-10-06
 prd_version: 1
 main_goal: speed
 top_blocker: decisions
@@ -40,12 +40,12 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID            | Outcome (user can …)                                                                                                 | Prerequisites | PRD refs       | Status  |
-| ---- | -------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------- | -------------- | ------- |
-| S-06 | multi-drug-dose-log  | log a dose with Ozempic, Mounjaro or Wegovy                                                                          | —             | FR-003, US-01  | done    |
-| S-07 | drug-aware-cycle-day | see a cycle day, next-dose-due and overdue state computed from a per-drug rule table, never wrapping to a fake day 1 | S-06          | FR-004         | done    |
-| S-08 | taper-multi-drug     | view the tapering schedule on the correct dose ladder for their drug                                                 | S-06          | FR-010         | done    |
-| S-09 | cycle-day-meal-plan  | get a meal plan that varies with their cycle day, not only exclusions and nausea                                     | S-07          | FR-006, FR-004 | blocked |
+| ID   | Change ID            | Outcome (user can …)                                                                                                 | Prerequisites | PRD refs       | Status      |
+| ---- | -------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------- | -------------- | ----------- |
+| S-06 | multi-drug-dose-log  | log a dose with Ozempic, Mounjaro or Wegovy                                                                          | —             | FR-003, US-01  | done        |
+| S-07 | drug-aware-cycle-day | see a cycle day, next-dose-due and overdue state computed from a per-drug rule table, never wrapping to a fake day 1 | S-06          | FR-004         | done        |
+| S-08 | taper-multi-drug     | view the tapering schedule on the correct dose ladder for their drug                                                 | S-06          | FR-010         | done        |
+| S-09 | cycle-day-meal-plan  | get a meal plan that varies with their cycle day, not only exclusions and nausea                                     | S-07          | FR-006, FR-004 | in-progress |
 
 ## Streams
 
@@ -123,7 +123,7 @@ Nothing below needs re-scaffolding.
 - **Unknowns:**
   - Which meals or meal properties apply on which cycle days, and whether the rule differs per drug — Owner: user, possibly a dietitian. Block: yes (without a rule the slice cannot be planned).
 - **Risk:** Today `filterMeals` ignores the cycle day, so the product's core promise ("the plan matches your cycle day") is not yet true; this slice makes it true, but only once a defensible cycle-day rule exists.
-- **Status:** blocked
+- **Status:** in-progress
 
 ## Backlog Handoff
 
