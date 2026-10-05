@@ -39,14 +39,14 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID                  | Outcome (user can …)                                                                     | Prerequisites          | PRD refs                                              | Status      |
-| ---- | -------------------------- | ---------------------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------- | ----------- |
-| F-01 | profile-domain-foundation  | (foundation) minimal `profiles` extension (weight, goal weight, exclusions) with RLS     | —                      | FR-008, FR-009                                        | done        |
-| S-01 | profile-weight-goal        | set their weight (and optional goal weight) in profile                                   | F-01                   | FR-009                                                | done        |
-| S-02 | profile-dietary-exclusions | set basic dietary exclusions in profile                                                  | F-01                   | FR-008                                                | done        |
-| S-03 | first-dose-to-mealplan     | log a dose and immediately see today's cycle-day-matched meal plan, with a nausea toggle | S-01, S-02             | US-01, FR-001, FR-002, FR-003, FR-004, FR-006, FR-007 | done        |
-| S-04 | therapy-exit-tapering-plan | view a suggested tapering (dose step-down) schedule                                      | —                      | FR-010                                                | in-progress |
-| S-05 | account-and-data-deletion  | permanently delete their account and all associated data                                 | S-01, S-02, S-03, S-04 | NFR (right to deletion)                               | done        |
+| ID   | Change ID                  | Outcome (user can …)                                                                     | Prerequisites          | PRD refs                                              | Status |
+| ---- | -------------------------- | ---------------------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------- | ------ |
+| F-01 | profile-domain-foundation  | (foundation) minimal `profiles` extension (weight, goal weight, exclusions) with RLS     | —                      | FR-008, FR-009                                        | done   |
+| S-01 | profile-weight-goal        | set their weight (and optional goal weight) in profile                                   | F-01                   | FR-009                                                | done   |
+| S-02 | profile-dietary-exclusions | set basic dietary exclusions in profile                                                  | F-01                   | FR-008                                                | done   |
+| S-03 | first-dose-to-mealplan     | log a dose and immediately see today's cycle-day-matched meal plan, with a nausea toggle | S-01, S-02             | US-01, FR-001, FR-002, FR-003, FR-004, FR-006, FR-007 | done   |
+| S-04 | therapy-exit-tapering-plan | view a suggested tapering (dose step-down) schedule                                      | —                      | FR-010                                                | done   |
+| S-05 | account-and-data-deletion  | permanently delete their account and all associated data                                 | S-01, S-02, S-03, S-04 | NFR (right to deletion)                               | done   |
 
 ## Streams
 
@@ -134,7 +134,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Unknowns:**
   - Concrete tapering rule/schedule for FR-010 — Owner: user, possibly needs a medically-informed consult. Block: yes (PRD Open Question #2 — FR-010 literally cannot be implemented without this rule).
 - **Risk:** Blocked until the tapering rule is defined. Once resolved, implementation is low-risk since it's explicitly a static, informational schedule with no automatic dosing changes (PRD Socratic note: "bez automatycznej zmiany dawkowania").
-- **Status:** in-progress
+- **Status:** done
 
 ### S-05: User can permanently delete their account and all associated data
 
@@ -185,3 +185,4 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **S-02: set basic dietary exclusions in profile** — Archived 2026-09-28 → `context/archive/2026-09-27-profile-dietary-exclusions/`. Lesson: —.
 - **S-03: log a dose and immediately see today's cycle-day-matched meal plan, with a nausea toggle** — Archived 2026-09-28 → `context/archive/2026-09-28-first-dose-to-mealplan/`. Lesson: —.
 - **S-05: permanently delete their account and all associated data** — Archived 2026-10-05 → `context/archive/2026-09-28-account-and-data-deletion/`. Lesson: —.
+- **S-04: view a suggested tapering (dose step-down) schedule** — Archived 2026-10-05 → `context/archive/2026-10-05-therapy-exit-tapering-plan/`. Lesson: —.
