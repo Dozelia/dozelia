@@ -1,10 +1,10 @@
 ---
 change_id: drug-aware-cycle-day
 title: Drug aware cycle day
-status: impl_reviewed
+status: archived
 created: 2026-10-05
 updated: 2026-10-05
-archived_at: null
+archived_at: 2026-10-05T22:03:01Z
 ---
 
 ## Notes
