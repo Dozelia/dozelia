@@ -215,9 +215,9 @@ None. No schema or data changes.
 
 #### Automated
 
-- [x] 1.1 Unit tests pass: `npm test`
-- [x] 1.2 Lint passes: `npm run lint`
-- [x] 1.3 Type check passes: `npx astro check`
+- [x] 1.1 Unit tests pass: `npm test` — f25f932
+- [x] 1.2 Lint passes: `npm run lint` — f25f932
+- [x] 1.3 Type check passes: `npx astro check` — f25f932
 
 #### Manual
 
@@ -227,10 +227,10 @@ None. No schema or data changes.
 
 #### Automated
 
-- [x] 2.1 Unit tests pass: `npm test`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Type check passes: `npx astro check`
-- [x] 2.4 Production build succeeds: `npm run build`
+- [x] 2.1 Unit tests pass: `npm test` — f25f932
+- [x] 2.2 Lint passes: `npm run lint` — f25f932
+- [x] 2.3 Type check passes: `npx astro check` — f25f932
+- [x] 2.4 Production build succeeds: `npm run build` — f25f932
 
 #### Manual
 
