@@ -6,8 +6,8 @@ import type { Drug, TaperStep } from "@/types";
 export const TAPER_LADDERS_MG: Record<Drug, readonly number[]> = {
   ozempic: [0.25, 0.5, 1, 2],
   mounjaro: [2.5, 5, 7.5, 10, 12.5, 15],
-  // Wegovy SmPC §4.2 (https://www.medicines.org.uk/emc/product/102093/smpc): escalation 0.25/0.5/1/1.7, maintenance 2.4, optional 7.2.
-  wegovy: [0.25, 0.5, 1, 1.7, 2.4, 7.2],
+  // Wegovy SmPC §4.2 (https://www.medicines.org.uk/emc/product/102093/smpc): escalation 0.25/0.5/1/1.7, maintenance 2.4. The optional 7.2 mg level is excluded until verified.
+  wegovy: [0.25, 0.5, 1, 1.7, 2.4],
 };
 export const TAPER_STEP_WEEKS = 4;
 

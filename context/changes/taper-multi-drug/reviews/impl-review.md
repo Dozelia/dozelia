@@ -33,7 +33,7 @@ Automated checks re-run: `npm run lint` (0 errors), `npx astro check` (0 errors/
 - **Detail**: Plan expected 0.25/0.5/1/1.7/2.4 mg unless the SmPC differs. The implementation adds 7.2 mg (described in the commit as an optional maintenance level in SmPC §4.2). That deviation is documented, but it could not be re-verified in this review (no web check). The generic "one ladder step per 4 weeks" rule makes 7.2 → 2.4 a single jump, unlike every other step, and it is shown behind a placeholder, unvalidated rule.
 - **Fix**: Confirm 7.2 mg against the current SmPC. If confirmed, keep it, or drop it from the taper ladder until a clinician confirms the rule for that level.
 - **Recommendation**: **skip for now / human check** — not a defect in code, needs a clinical/label check by the user. Not Critical: the page already carries the "not medical advice, unconfirmed placeholder" notice.
-- **Decision**: SKIPPED (listed, recommendation above)
+- **Decision**: FIXED — dropped 7.2 mg from the Wegovy ladder (user decision)
 
 ### F2 — Manual verification items 1.5, 1.6, 2.4–2.10 not yet checked
 
@@ -44,7 +44,7 @@ Automated checks re-run: `npm run lint` (0 errors), `npx astro check` (0 errors/
 - **Detail**: All manual boxes are `[ ]`; no rubber-stamping, but they are pending. The code paths read as correct for the invalid-input cases (`drug=foo`, `drug=ozempic&dose=15`) and the Mounjaro/Ozempic ladders.
 - **Fix**: User ticks them after a browser pass.
 - **Recommendation**: **fix (user action)** — not done by the agent; no browser/Supabase run here.
-- **Decision**: SKIPPED (pending user)
+- **Decision**: SKIPPED (user: skip; manual checks remain pending)
 
 ### F3 — Switching drug needs two submits (stale dose select)
 
@@ -55,4 +55,4 @@ Automated checks re-run: `npm run lint` (0 errors), `npx astro check` (0 errors/
 - **Detail**: No-JS GET form submits the previous drug's dose, so the first submit only refreshes dose options. Already accepted in plan review (F2) and in the plan's Manual Testing step 2.
 - **Fix**: None.
 - **Recommendation**: **skip** — accepted by plan scope (no client JS).
-- **Decision**: ACCEPTED
+- **Decision**: ACCEPTED as risk (no client JS by plan scope)
