@@ -40,12 +40,12 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID            | Outcome (user can …)                                                                                                 | Prerequisites | PRD refs       | Status   |
-| ---- | -------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------- | -------------- | -------- |
-| S-06 | multi-drug-dose-log  | log a dose with Ozempic, Mounjaro or Wegovy                                                                          | —             | FR-003, US-01  | done     |
-| S-07 | drug-aware-cycle-day | see a cycle day, next-dose-due and overdue state computed from a per-drug rule table, never wrapping to a fake day 1 | S-06          | FR-004         | done     |
-| S-08 | taper-multi-drug     | view the tapering schedule on the correct dose ladder for their drug                                                 | S-06          | FR-010         | proposed |
-| S-09 | cycle-day-meal-plan  | get a meal plan that varies with their cycle day, not only exclusions and nausea                                     | S-07          | FR-006, FR-004 | blocked  |
+| ID   | Change ID            | Outcome (user can …)                                                                                                 | Prerequisites | PRD refs       | Status  |
+| ---- | -------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------- | -------------- | ------- |
+| S-06 | multi-drug-dose-log  | log a dose with Ozempic, Mounjaro or Wegovy                                                                          | —             | FR-003, US-01  | done    |
+| S-07 | drug-aware-cycle-day | see a cycle day, next-dose-due and overdue state computed from a per-drug rule table, never wrapping to a fake day 1 | S-06          | FR-004         | done    |
+| S-08 | taper-multi-drug     | view the tapering schedule on the correct dose ladder for their drug                                                 | S-06          | FR-010         | done    |
+| S-09 | cycle-day-meal-plan  | get a meal plan that varies with their cycle day, not only exclusions and nausea                                     | S-07          | FR-006, FR-004 | blocked |
 
 ## Streams
 
@@ -110,7 +110,7 @@ Nothing below needs re-scaffolding.
 - **Unknowns:**
   - The 4-week step-down rule is still an unconfirmed placeholder — Owner: user, possibly a clinician. Block: no (ships behind the existing "not medical advice" notice).
 - **Risk:** Ladders differ a lot (Mounjaro has six levels up to 15 mg), so the schedule length varies by drug; keep the ladders as data in one place next to the cycle rule table.
-- **Status:** proposed
+- **Status:** done
 
 ### S-09: User gets a meal plan that varies with their cycle day
 
@@ -166,3 +166,4 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **S-04: view a suggested tapering (dose step-down) schedule** — Archived 2026-10-05 → `context/archive/2026-10-05-therapy-exit-tapering-plan/`. Lesson: —.
 - **S-06: log a dose with Ozempic, Mounjaro or Wegovy** — Archived 2026-10-05 → `context/archive/2026-10-05-multi-drug-dose-log/`. Lesson: F3 — keep SQL check constraint and TS allowed-value list in sync (`context/foundation/lessons.md`).
 - **S-07: see a cycle day, next-dose-due and overdue state computed from a per-drug rule table, never wrapping to a fake day 1** — Archived 2026-10-05 → `context/archive/2026-10-05-drug-aware-cycle-day/`. Lesson: F4 — use `todayInWarsaw`, never `new Date()`, for "today" logic (`context/foundation/lessons.md`).
+- **S-08: view the tapering schedule on the correct dose ladder for their drug** — Archived 2026-10-05 → `context/archive/2026-10-05-taper-multi-drug/`. Lesson: —.

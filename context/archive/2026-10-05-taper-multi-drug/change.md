@@ -1,10 +1,10 @@
 ---
 change_id: taper-multi-drug
 title: View the tapering schedule on the correct dose ladder for each drug
-status: impl_reviewed
+status: archived
 created: 2026-10-05
 updated: 2026-10-05
-archived_at: null
+archived_at: 2026-10-05T22:04:22Z
 ---
 
 ## Notes
