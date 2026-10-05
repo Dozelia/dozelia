@@ -16,3 +16,6 @@ FOLLOW-UP: roadmap M-3 "Starting point" says neither dashboard notice mentions a
 - implement — Roadmap S-11 flipped to in-progress (roadmap.md was already dirty from planning; committed with this slice).
 
 NEEDS HUMAN CHECK: 1.6 notice above protein goal with meals; 1.7 notice with empty meal list; 1.8 notice with `?nausea=1`; 1.9 visual check in browser. No runtime verification was possible: no .dev.vars/.env and no Supabase CLI in this worktree, so a signed-in dose+weight user could not be rendered. The notice is unconditional inside `showPlan`, outside the `filteredMeals`/nausea branches.
+
+- impl-review — Proceed option after report → Triage findings now (auto) — only 2 OBSERVATIONs, both SKIPPED per triage rule (not a class already in lessons.md or another review; F1 is a human check, F2 an explicit plan non-goal). 0 CRITICAL, 0 WARNING; nothing accepted as risk.
+- impl-review — Gates re-run: astro check 0 errors, lint clean, npm test 53 pass, build OK, grep = 1.
