@@ -194,10 +194,10 @@ Forward-only and backward-compatible. Existing rows are all `ozempic` and satisf
 
 #### Automated
 
-- [x] 2.1 Linting passes: `npm run lint`
-- [x] 2.2 Type checking passes: `npx astro check`
-- [x] 2.3 Production build succeeds: `npm run build`
-- [x] 2.4 Auth smoke test still passes against the dev server: `npm run smoke`
+- [x] 2.1 Linting passes: `npm run lint` — d0dfa02
+- [x] 2.2 Type checking passes: `npx astro check` — d0dfa02
+- [x] 2.3 Production build succeeds: `npm run build` — d0dfa02
+- [x] 2.4 Auth smoke test still passes against the dev server: `npm run smoke` — d0dfa02
 
 #### Manual
 
