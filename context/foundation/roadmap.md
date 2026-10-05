@@ -9,7 +9,7 @@ main_goal: speed
 top_blocker: decisions
 milestone_id: all-three-drugs-supported
 milestone_seq: 2
-milestone_status: open
+milestone_status: done
 ---
 
 # Roadmap: Dozelia
@@ -20,7 +20,7 @@ milestone_status: open
 
 ## Milestone
 
-**M-2: All three GLP-1 drugs supported end to end** — Status: open
+**M-2: All three GLP-1 drugs supported end to end** — Status: done
 
 - **Intent:** Make the product's central promise — the meal plan matches the user's cycle day — true for every drug the PRD names (Ozempic, Mounjaro, Wegovy), not just Ozempic. Today only Ozempic can be logged, the cycle day wraps back to "day 1" after a missed dose, and the meal plan ignores the cycle day entirely.
 - **Source materials:** `context/foundation/prd.md` (v1) — the next tranche of FR-004 and PRD Open Question #1 — plus the user's M-2 description (drug-specific dose cycles; check against official prescribing information; ship all three or label the unsupported ones).
@@ -155,6 +155,7 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 ## Milestone History
 
 - **M-1: First usable dose-to-meal-plan flow** (`first-dose-to-mealplan-flow`) — closed 2026-10-05. A user can log a dose and immediately see a cycle-day-matched meal plan with a nausea toggle, backed by profile inputs and account deletion; the tapering schedule shipped with an unconfirmed placeholder rule.
+- **M-2: All three GLP-1 drugs supported end to end** (`all-three-drugs-supported`) — closed 2026-10-05. Ozempic, Mounjaro and Wegovy can be logged; cycle day, next-dose-due and overdue/missed state follow a per-drug rule table; /taper uses the per-drug dose ladder; the meal plan varies by cycle phase (placeholder rule, needs dietitian review).
 
 ## Done
 
