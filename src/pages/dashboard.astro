@@ -2,6 +2,7 @@
 import Layout from "@/layouts/Layout.astro";
 import { createClient } from "@/lib/supabase";
 import { cycleDayForDose, proteinGoalForWeight, filterMeals } from "@/lib/services/mealplan";
+import { DRUGS, DRUG_LABELS } from "@/lib/drugs";
 import type { DietaryExclusion, Dose, Meal } from "@/types";
 
 const { user } = Astro.locals;
@@ -23,7 +24,7 @@ if (supabase && user) {
     supabase.from("profiles").select("weight, goal_weight, dietary_exclusions").eq("id", user.id).single(),
     supabase
       .from("doses")
-      .select("id, dose_date")
+      .select("id, dose_date, drug")
       .order("dose_date", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(1)
@@ -92,10 +93,18 @@ const todayIso = new Date().toISOString().slice(0, 10);
 
       {showDoseForm ? (
         <form method="POST" action="/api/doses" class="mt-6 space-y-3">
-          <input type="hidden" name="drug" value="ozempic" />
+          <fieldset class="space-y-2">
+            <legend class="mb-1 text-sm text-blue-100/80">Medication</legend>
+            {DRUGS.map((drug) => (
+              <label class="flex items-center gap-2 text-sm text-blue-100/80">
+                <input type="radio" name="drug" value={drug} required class="size-4 border-white/20 bg-white/10" />
+                {DRUG_LABELS[drug]}
+              </label>
+            ))}
+          </fieldset>
           <div>
             <label for="dose_date" class="mb-1 block text-sm text-blue-100/80">
-              Dose date (Ozempic)
+              Dose date
             </label>
             <input
               id="dose_date"
@@ -118,7 +127,9 @@ const todayIso = new Date().toISOString().slice(0, 10);
       {showPlan ? (
         <div class="mt-6 space-y-4">
           <div class="rounded-lg border border-white/10 bg-white/5 p-4">
-            <p class="text-sm text-blue-100/60">Cycle day</p>
+            <p class="text-sm text-blue-100/60">Medication</p>
+            <p class="text-2xl font-bold">{dose ? DRUG_LABELS[dose.drug] : null}</p>
+            <p class="mt-2 text-sm text-blue-100/60">Cycle day</p>
             <p class="text-2xl font-bold">{cycleDay} / 7</p>
             <p class="mt-2 text-sm text-blue-100/60">Today&apos;s protein goal</p>
             <p class="text-2xl font-bold">{proteinGoal}g</p>

@@ -1,11 +1,12 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase";
+import { DRUGS } from "@/lib/drugs";
 
 export const prerender = false;
 
 const DoseCreateSchema = z.object({
-  drug: z.literal("ozempic"),
+  drug: z.enum(DRUGS, { error: "Choose your medication" }),
   dose_date: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date")
@@ -14,7 +15,7 @@ const DoseCreateSchema = z.object({
 
 export const POST: APIRoute = async (context) => {
   const form = await context.request.formData();
-  const drug = form.get("drug") as string;
+  const drug = form.get("drug");
   const dose_date = form.get("dose_date") as string;
 
   const parsed = DoseCreateSchema.safeParse({ drug, dose_date });

@@ -7,10 +7,11 @@ export interface Profile {
   dietary_exclusions: DietaryExclusion[];
 }
 
-export type Drug = "ozempic";
+export type Drug = "ozempic" | "mounjaro" | "wegovy";
 
 export interface Dose {
   id: string;
+  drug: Drug;
   dose_date: string;
 }
 
