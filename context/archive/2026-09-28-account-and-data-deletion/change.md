@@ -1,10 +1,10 @@
 ---
 change_id: account-and-data-deletion
 title: Account and data deletion
-status: impl_reviewed
+status: archived
 created: 2026-09-28
 updated: 2026-10-05
-archived_at: null
+archived_at: 2026-10-05T20:58:43Z
 ---
 
 ## Notes
