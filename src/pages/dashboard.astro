@@ -23,7 +23,7 @@ if (supabase && user) {
     supabase.from("profiles").select("weight, goal_weight, dietary_exclusions").eq("id", user.id).single(),
     supabase
       .from("doses")
-      .select("id, dose_date")
+      .select("id, dose_date, drug")
       .order("dose_date", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(1)
