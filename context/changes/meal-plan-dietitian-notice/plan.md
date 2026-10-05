@@ -115,11 +115,11 @@ None — no data or schema change.
 
 #### Automated
 
-- [ ] 1.1 Lint passes: `npm run lint`
-- [ ] 1.2 Astro type check passes: `npx astro check`
-- [ ] 1.3 Unit tests pass: `npm test`
-- [ ] 1.4 Production build succeeds: `npm run build`
-- [ ] 1.5 `tr -s '[:space:]' ' ' < src/pages/dashboard.astro | grep -o "does not replace advice from a dietitian or doctor" | wc -l` returns 1 (whitespace-normalised, because prettier may wrap the sentence across lines)
+- [x] 1.1 Lint passes: `npm run lint` — 87a8c3e
+- [x] 1.2 Astro type check passes: `npx astro check` — 87a8c3e
+- [x] 1.3 Unit tests pass: `npm test` — 87a8c3e
+- [x] 1.4 Production build succeeds: `npm run build` — 87a8c3e
+- [x] 1.5 `tr -s '[:space:]' ' ' < src/pages/dashboard.astro | grep -o "does not replace advice from a dietitian or doctor" | wc -l` returns 1 (whitespace-normalised, because prettier may wrap the sentence across lines) — 87a8c3e
 
 #### Manual
 

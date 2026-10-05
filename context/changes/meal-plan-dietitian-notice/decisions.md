@@ -10,3 +10,9 @@ FOLLOW-UP: roadmap M-3 "Starting point" says neither dashboard notice mentions a
 - plan-review — F1 grep criterion fragile to prettier line wrapping → fix applied (whitespace-normalised grep) — avoids false failure of 1.5.
 - plan-review — F2 plan dropped existing "Follow your prescriber's and dietitian's guidance" sentence → kept it in the notice text (safer option) — removing existing safety wording is out of scope.
 - plan-review — Overall verdict SOUND after fixes; no triage questions needed beyond these.
+- implement — Phase 1 exec mode (delegate vs in context) → in context — two small edits in one file; a subagent would cost more than it saves (deliberately deviates from the "(Recommended)" label).
+- implement — Phase-end manual confirmation gate → not waited on (unattended) — manual rows 1.6–1.9 left unticked.
+- implement — Gates: `npm run lint` first failed on the fresh worktree (22 unresolved `import.meta.env` errors from missing generated `.astro` types); it passes after `npx astro check` generated them. astro check 0 errors, npm test 53 pass, build OK, grep count = 1.
+- implement — Roadmap S-11 flipped to in-progress (roadmap.md was already dirty from planning; committed with this slice).
+
+NEEDS HUMAN CHECK: 1.6 notice above protein goal with meals; 1.7 notice with empty meal list; 1.8 notice with `?nausea=1`; 1.9 visual check in browser. No runtime verification was possible: no .dev.vars/.env and no Supabase CLI in this worktree, so a signed-in dose+weight user could not be rendered. The notice is unconditional inside `showPlan`, outside the `filteredMeals`/nausea branches.
