@@ -40,7 +40,7 @@
 - **Location**: src/pages/api/account/delete.ts:36
 - **Detail**: `deleteUser` failures redirect with `error.message` verbatim. Consistent with `api/profile.ts`, and only reaches the signed-in user, but may expose backend wording.
 - **Fix**: Redirect with a generic "Could not delete account, try again" and log the real error.
-- **Decision**: PENDING
+- **Decision**: SKIPPED (low impact; consistent with api/profile.ts)
 
 ### F3 — Phase 2 route shipped inside the Phase 3 commit
 
@@ -50,4 +50,4 @@
 - **Location**: commit 569e44c
 - **Detail**: `delete.ts` was staged during Phase 2 but first committed with Phase 3, so Phase 2 rows share that SHA. No code impact.
 - **Fix**: None needed; accept.
-- **Decision**: PENDING
+- **Decision**: SKIPPED (accepted; no code impact)
