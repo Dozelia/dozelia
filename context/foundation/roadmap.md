@@ -3,7 +3,7 @@ project: "Dozelia"
 version: 1
 status: draft
 created: 2026-09-23
-updated: 2026-10-05
+updated: 2026-10-06
 prd_version: 1
 main_goal: quality
 top_blocker: decisions
@@ -44,12 +44,12 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID                  | Outcome (user can …)                                                                                                                                | Prerequisites | PRD refs             | Status  |
-| ---- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------------- | ------- |
-| S-10 | protein-rule-sourced       | see their daily protein target together with the rule behind it and a source for that rule                                                          | —             | MS-01, FR-009        | blocked |
-| S-11 | meal-plan-dietitian-notice | see, in every state of the meal plan, a notice that it is informational only and does not replace a dietitian or doctor                             | —             | MS-02, MS-04, FR-006 | ready   |
-| S-12 | protein-target-guard       | see a capped target, or a "talk to your doctor or dietitian" message, instead of an unguarded number when their weight or target is in an edge case | S-10          | MS-03, FR-009        | blocked |
-| S-13 | health-condition-opt-out   | tell the app they have a condition such as kidney disease and get no protein target, with a pointer to their doctor                                 | S-12          | MS-03                | blocked |
+| ID   | Change ID                  | Outcome (user can …)                                                                                                                                | Prerequisites | PRD refs             | Status   |
+| ---- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------------- | -------- |
+| S-10 | protein-rule-sourced       | see their daily protein target together with the rule behind it and a source for that rule                                                          | —             | MS-01, FR-009        | blocked  |
+| S-11 | meal-plan-dietitian-notice | see, in every state of the meal plan, a notice that it is informational only and does not replace a dietitian or doctor                             | —             | MS-02, MS-04, FR-006 | planning |
+| S-12 | protein-target-guard       | see a capped target, or a "talk to your doctor or dietitian" message, instead of an unguarded number when their weight or target is in an edge case | S-10          | MS-03, FR-009        | blocked  |
+| S-13 | health-condition-opt-out   | tell the app they have a condition such as kidney disease and get no protein target, with a pointer to their doctor                                 | S-12          | MS-03                | blocked  |
 
 ## Streams
 
@@ -101,7 +101,7 @@ Nothing below needs re-scaffolding.
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** The dashboard already carries two "not medical advice" notices that never mention a dietitian, so the change is wording and placement; the risk is clutter or a state where the notice is missing, not a technical one.
-- **Status:** ready
+- **Status:** planning
 
 ### S-12: User with an edge-case weight or target sees a guarded protein target
 
