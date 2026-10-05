@@ -1,10 +1,10 @@
 ---
 change_id: cycle-day-meal-plan
 title: Meal plan varies with the user's cycle day (roadmap S-09)
-status: impl_reviewed
+status: archived
 created: 2026-10-06
-updated: 2026-10-06
-archived_at: null
+updated: 2026-10-05
+archived_at: 2026-10-05T22:23:31Z
 ---
 
 ## Notes
