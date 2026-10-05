@@ -26,7 +26,7 @@ milestone_status: open
 - **Source materials:** `context/foundation/prd.md` (v1) — the next tranche of FR-004 and PRD Open Question #1 — plus the user's M-2 description (drug-specific dose cycles; check against official prescribing information; ship all three or label the unsupported ones).
 - **Done when:** every S-NN below is `done`.
 - **Scope anchors:** FR-003, FR-004, FR-006, FR-010, US-01.
-- **Prescribing-information check (2026-10-05):** all three drugs are dosed once weekly, so the 7-day cycle length is already correct for each. They differ in dose ladders (Ozempic 0.25 → 0.5 → 1 → 2 mg; Wegovy 0.25 → 0.5 → 1 → 1.7 → 2.4 mg; Mounjaro 2.5 mg stepping up by 2.5 mg to 15 mg, each step held at least 4 weeks) and in the missed-dose window (5 days for Ozempic and Wegovy, 4 days for Mounjaro). All three allow changing the injection day if doses are at least 3 days apart. Sources: Ozempic SmPC (medicines.org.uk/emc/product/9750/smpc), Mounjaro US label (DailyMed set d2d7da5d-ad07-4228-955f-cf7e355c8cc0), Wegovy SmPC (medicines.org.uk/emc/product/102093/smpc). The Wegovy figures were read from a search summary and need re-verification before S-07/S-08 ship.
+- **Prescribing-information check (2026-10-05):** all three drugs are dosed once weekly, so the 7-day cycle length is already correct for each. They differ in dose ladders (Ozempic 0.25 → 0.5 → 1 → 2 mg; Wegovy 0.25 → 0.5 → 1 → 1.7 → 2.4 mg; Mounjaro 2.5 mg stepping up by 2.5 mg to 15 mg, each step held at least 4 weeks) and in the missed-dose window (5 days for Ozempic and Wegovy, 4 days for Mounjaro). All three allow changing the injection day if doses are at least 3 days apart. Sources: Ozempic SmPC (medicines.org.uk/emc/product/9750/smpc), Mounjaro US label (DailyMed set d2d7da5d-ad07-4228-955f-cf7e355c8cc0), Wegovy SmPC (medicines.org.uk/emc/product/102093/smpc). The Wegovy missed-dose window (5 days) was verified against the primary SmPC section 4.2 on 2026-10-05; the Wegovy dose ladder still needs re-verification before S-08 ships.
 
 ## Vision recap
 
@@ -40,12 +40,12 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID            | Outcome (user can …)                                                                                                 | Prerequisites | PRD refs       | Status   |
-| ---- | -------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------- | -------------- | -------- |
-| S-06 | multi-drug-dose-log  | log a dose with Ozempic, Mounjaro or Wegovy                                                                          | —             | FR-003, US-01  | done     |
-| S-07 | drug-aware-cycle-day | see a cycle day, next-dose-due and overdue state computed from a per-drug rule table, never wrapping to a fake day 1 | S-06          | FR-004         | proposed |
-| S-08 | taper-multi-drug     | view the tapering schedule on the correct dose ladder for their drug                                                 | S-06          | FR-010         | proposed |
-| S-09 | cycle-day-meal-plan  | get a meal plan that varies with their cycle day, not only exclusions and nausea                                     | S-07          | FR-006, FR-004 | blocked  |
+| ID   | Change ID            | Outcome (user can …)                                                                                                 | Prerequisites | PRD refs       | Status      |
+| ---- | -------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------- | -------------- | ----------- |
+| S-06 | multi-drug-dose-log  | log a dose with Ozempic, Mounjaro or Wegovy                                                                          | —             | FR-003, US-01  | done        |
+| S-07 | drug-aware-cycle-day | see a cycle day, next-dose-due and overdue state computed from a per-drug rule table, never wrapping to a fake day 1 | S-06          | FR-004         | in-progress |
+| S-08 | taper-multi-drug     | view the tapering schedule on the correct dose ladder for their drug                                                 | S-06          | FR-010         | proposed    |
+| S-09 | cycle-day-meal-plan  | get a meal plan that varies with their cycle day, not only exclusions and nausea                                     | S-07          | FR-006, FR-004 | blocked     |
 
 ## Streams
 
@@ -95,9 +95,9 @@ Nothing below needs re-scaffolding.
 - **Parallel with:** S-08
 - **Blockers:** —
 - **Unknowns:**
-  - Re-verify the Wegovy figures (5-day missed-dose window, dose ladder) against the primary label before shipping — Owner: user or implementer. Block: no.
+  - Re-verify the Wegovy dose ladder against the primary label before S-08 ships (the 5-day missed-dose window is verified) — Owner: user or implementer. Block: no.
 - **Risk:** This is the north star: if the rule table is wrong, every downstream view is wrong. Keep the rule in one reviewed file with a source reference per drug, and replace today's modulo-7 wrap with an explicit overdue state.
-- **Status:** proposed
+- **Status:** planning
 
 ### S-08: User can view the tapering schedule for their own drug
 
