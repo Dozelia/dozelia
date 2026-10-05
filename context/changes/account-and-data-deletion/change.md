@@ -1,7 +1,7 @@
 ---
 change_id: account-and-data-deletion
 title: Account and data deletion
-status: implemented
+status: impl_reviewed
 created: 2026-09-28
 updated: 2026-10-05
 archived_at: null

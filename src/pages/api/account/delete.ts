@@ -16,23 +16,23 @@ export const POST: APIRoute = async (context) => {
   const parsed = DeleteAccountSchema.safeParse({ confirm });
   if (!parsed.success) {
     const message = parsed.error.issues[0]?.message ?? "Invalid input";
-    return context.redirect(`/profile?error=${encodeURIComponent(message)}`);
+    return context.redirect(`/profile?delete_error=${encodeURIComponent(message)}`);
   }
 
   const user = context.locals.user;
   if (!user) {
-    return context.redirect(`/profile?error=${encodeURIComponent("You must be signed in")}`);
+    return context.redirect(`/profile?delete_error=${encodeURIComponent("You must be signed in")}`);
   }
 
   const supabase = createClient(context.request.headers, context.cookies);
   const admin = createAdminClient();
   if (!supabase || !admin) {
-    return context.redirect(`/profile?error=${encodeURIComponent("Account deletion is not configured")}`);
+    return context.redirect(`/profile?delete_error=${encodeURIComponent("Account deletion is not configured")}`);
   }
 
   const { error } = await admin.auth.admin.deleteUser(user.id);
   if (error) {
-    return context.redirect(`/profile?error=${encodeURIComponent(error.message)}`);
+    return context.redirect(`/profile?delete_error=${encodeURIComponent(error.message)}`);
   }
 
   await supabase.auth.signOut();
