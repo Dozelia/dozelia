@@ -187,15 +187,15 @@ No schema changes, so nothing to migrate. When a clinician confirms or replaces 
 
 #### Automated
 
-- [x] 2.1 `npx astro check` passes
-- [x] 2.2 `npm run lint` passes
-- [x] 2.3 `npm run build` succeeds
+- [x] 2.1 `npx astro check` passes — 14b61c0
+- [x] 2.2 `npm run lint` passes — 14b61c0
+- [x] 2.3 `npm run build` succeeds — 14b61c0
 
 #### Manual
 
-- [x] 2.4 Signed out, opening `/taper` redirects to `/auth/signin`
-- [x] 2.5 Signed in, `/taper` shows the notice and the dose select with no schedule until a dose is chosen
-- [x] 2.6 Choosing 1 mg shows weeks 1–4 at 1 mg, 5–8 at 0.5 mg, 9–12 at 0.25 mg, then a stop row; choosing 2 mg shows 16 held weeks plus stop
-- [x] 2.7 Choosing 0.25 mg shows a single held step plus stop
-- [x] 2.8 A tampered URL such as `/taper?dose=9` shows the select with no schedule and no error
-- [x] 2.9 The dashboard shows the new link and it opens `/taper`
+- [x] 2.4 Signed out, opening `/taper` redirects to `/auth/signin` — 14b61c0
+- [x] 2.5 Signed in, `/taper` shows the notice and the dose select with no schedule until a dose is chosen — 14b61c0
+- [x] 2.6 Choosing 1 mg shows weeks 1–4 at 1 mg, 5–8 at 0.5 mg, 9–12 at 0.25 mg, then a stop row; choosing 2 mg shows 16 held weeks plus stop — 14b61c0
+- [x] 2.7 Choosing 0.25 mg shows a single held step plus stop — 14b61c0
+- [x] 2.8 A tampered URL such as `/taper?dose=9` shows the select with no schedule and no error — 14b61c0
+- [x] 2.9 The dashboard shows the new link and it opens `/taper` — 14b61c0
