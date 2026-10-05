@@ -9,7 +9,7 @@ main_goal: speed
 top_blocker: time
 milestone_id: first-dose-to-mealplan-flow
 milestone_seq: 1
-milestone_status: open
+milestone_status: done
 ---
 
 # Roadmap: Dozelia
@@ -20,7 +20,7 @@ milestone_status: open
 
 ## Milestone
 
-**M-1: First usable dose-to-meal-plan flow** — Status: open
+**M-1: First usable dose-to-meal-plan flow** — Status: done
 
 - **Intent:** Ship the PRD's Primary Success Criterion end-to-end — an account holder logs a dose, immediately sees a cycle-day-matched meal plan (protein goal + concrete meals) that respects their weight and dietary exclusions, and can toggle a nausea-adapted variant. This is the flow that proves the core hypothesis — the central bet this product must validate — that a GLP-1-therapy-aware meal plan beats generic calorie-deficit diet tools.
 - **Source materials:** `context/foundation/prd.md` (v1)
@@ -176,7 +176,7 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 
 ## Milestone History
 
-(Empty — this is the first milestone.)
+- **M-1: First usable dose-to-meal-plan flow** (`first-dose-to-mealplan-flow`) — closed 2026-10-05. A user can log a dose and immediately see a cycle-day-matched meal plan with a nausea toggle, backed by profile inputs and account deletion; the tapering schedule shipped with an unconfirmed placeholder rule.
 
 ## Done
 
