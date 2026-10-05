@@ -15,6 +15,27 @@ export interface Dose {
   dose_date: string;
 }
 
+export interface DrugCycleRule {
+  cycleLengthDays: number;
+  missedDoseWindowDays: number;
+  source: { label: string; url: string };
+}
+
+interface DoseCycleStatusBase {
+  cycleDay: number;
+  daysSinceDose: number;
+  cycleLengthDays: number;
+  nextDoseDue: string;
+  missedDoses: number;
+  longGap: boolean;
+}
+
+export type DoseCycleStatus =
+  | (DoseCycleStatusBase & { state: "on_track" })
+  | (DoseCycleStatusBase & { state: "due_today" })
+  | (DoseCycleStatusBase & { state: "overdue"; overdueByDays: number; windowClosesOn: string })
+  | (DoseCycleStatusBase & { state: "missed"; missedDoseDate: string });
+
 export interface Meal {
   id: string;
   name: string;

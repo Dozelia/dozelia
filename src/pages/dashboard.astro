@@ -1,8 +1,10 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import { createClient } from "@/lib/supabase";
-import { cycleDayForDose, proteinGoalForWeight, filterMeals } from "@/lib/services/mealplan";
-import { DRUGS, DRUG_LABELS } from "@/lib/drugs";
+import { proteinGoalForWeight, filterMeals } from "@/lib/services/mealplan";
+import { doseCycleStatus, todayInWarsaw } from "@/lib/services/cycle";
+import { DRUG_CYCLE_RULES, DRUG_LABELS } from "@/lib/drugs";
+import DoseLogForm from "@/components/DoseLogForm.astro";
 import type { DietaryExclusion, Dose, Meal } from "@/types";
 
 const { user } = Astro.locals;
@@ -46,20 +48,29 @@ const success = Astro.url.searchParams.get("success") === "1";
 const error = Astro.url.searchParams.get("error");
 
 const showWeightPrompt = weight === null;
-const showDoseForm = !dose;
 const showPlan = dose !== null && weight !== null;
 
-let cycleDay: number | null = null;
 let proteinGoal: number | null = null;
 let filteredMeals: Meal[] = [];
 
 if (showPlan && dose && weight !== null) {
-  cycleDay = cycleDayForDose(dose.dose_date, new Date());
   proteinGoal = proteinGoalForWeight(weight);
   filteredMeals = filterMeals(meals, dietaryExclusions, nausea);
 }
 
-const todayIso = new Date().toISOString().slice(0, 10);
+const todayIso = todayInWarsaw(new Date());
+const cycle = dose ? doseCycleStatus(dose, todayIso) : null;
+const drugLabel = dose ? DRUG_LABELS[dose.drug] : "";
+const windowDays = dose ? DRUG_CYCLE_RULES[dose.drug].missedDoseWindowDays : 0;
+
+function formatDate(iso: string): string {
+  return new Date(Date.parse(iso)).toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+}
 ---
 
 <Layout title="Dashboard">
@@ -91,47 +102,62 @@ const todayIso = new Date().toISOString().slice(0, 10);
         </p>
       ) : null}
 
-      {showDoseForm ? (
-        <form method="POST" action="/api/doses" class="mt-6 space-y-3">
-          <fieldset class="space-y-2">
-            <legend class="mb-1 text-sm text-blue-100/80">Medication</legend>
-            {DRUGS.map((drug) => (
-              <label class="flex items-center gap-2 text-sm text-blue-100/80">
-                <input type="radio" name="drug" value={drug} required class="size-4 border-white/20 bg-white/10" />
-                {DRUG_LABELS[drug]}
-              </label>
-            ))}
-          </fieldset>
-          <div>
-            <label for="dose_date" class="mb-1 block text-sm text-blue-100/80">
-              Dose date
-            </label>
-            <input
-              id="dose_date"
-              name="dose_date"
-              type="date"
-              required
-              max={todayIso}
-              class="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white outline-none focus:border-purple-300"
-            />
-          </div>
-          <button
-            type="submit"
-            class="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm transition-colors hover:bg-white/20"
-          >
-            Log dose
-          </button>
-        </form>
+      {!dose ? <DoseLogForm todayIso={todayIso} submitLabel="Log dose" /> : null}
+
+      {dose && cycle ? (
+        <div class="mt-6 rounded-lg border border-white/10 bg-white/5 p-4">
+          <p class="text-sm text-blue-100/60">Medication</p>
+          <p class="text-2xl font-bold">{drugLabel}</p>
+          {cycle.state === "on_track" ? (
+            <>
+              <p class="mt-2 text-2xl font-bold">
+                Day {cycle.cycleDay} / {cycle.cycleLengthDays}
+              </p>
+              <p class="text-sm text-blue-100/80">Next dose due {formatDate(cycle.nextDoseDue)}</p>
+            </>
+          ) : (
+            <>
+              <p class="mt-2 text-2xl font-bold">Day {cycle.cycleDay} since your last dose</p>
+              {cycle.state === "due_today" ? <p class="text-sm text-blue-100/80">Next dose due today</p> : null}
+              {cycle.state === "overdue" ? (
+                <>
+                  <p class="mt-1 font-semibold text-amber-200">
+                    Overdue by {cycle.overdueByDays} {cycle.overdueByDays === 1 ? "day" : "days"}
+                  </p>
+                  <p class="text-sm text-blue-100/80">
+                    According to the {drugLabel} label, a missed dose can still be taken within {windowDays} days of the
+                    scheduled day — by {formatDate(cycle.windowClosesOn)}.
+                  </p>
+                </>
+              ) : null}
+              {cycle.state === "missed" ? (
+                <p class="mt-1 text-sm text-blue-100/80">
+                  According to the {drugLabel} label, the window for the dose due {formatDate(cycle.missedDoseDate)} has
+                  closed: skip it and take your next dose on your usual day, {formatDate(cycle.nextDoseDue)}.
+                </p>
+              ) : null}
+            </>
+          )}
+          {cycle.longGap ? (
+            <p class="mt-2 text-sm text-amber-200">
+              You have missed several doses. Talk to your doctor before restarting — your dose may need to be adjusted.
+            </p>
+          ) : null}
+          {cycle.state !== "on_track" ? (
+            <p
+              role="note"
+              class="mt-3 rounded-lg border border-amber-500/30 bg-amber-900/30 px-3 py-2 text-sm text-amber-200"
+            >
+              <strong>Informational only — not medical advice.</strong> Follow your prescriber&apos;s instructions.
+            </p>
+          ) : null}
+        </div>
       ) : null}
 
       {showPlan ? (
         <div class="mt-6 space-y-4">
           <div class="rounded-lg border border-white/10 bg-white/5 p-4">
-            <p class="text-sm text-blue-100/60">Medication</p>
-            <p class="text-2xl font-bold">{dose ? DRUG_LABELS[dose.drug] : null}</p>
-            <p class="mt-2 text-sm text-blue-100/60">Cycle day</p>
-            <p class="text-2xl font-bold">{cycleDay} / 7</p>
-            <p class="mt-2 text-sm text-blue-100/60">Today&apos;s protein goal</p>
+            <p class="text-sm text-blue-100/60">Today&apos;s protein goal</p>
             <p class="text-2xl font-bold">{proteinGoal}g</p>
           </div>
 
@@ -178,6 +204,8 @@ const todayIso = new Date().toISOString().slice(0, 10);
           </form>
         </div>
       ) : null}
+
+      {dose ? <DoseLogForm todayIso={todayIso} defaultDrug={dose.drug} submitLabel="Log next dose" /> : null}
 
       <p class="mt-6">
         <a href="/profile" class="text-purple-300 hover:underline">
