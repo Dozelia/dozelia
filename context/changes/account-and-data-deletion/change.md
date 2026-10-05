@@ -1,9 +1,9 @@
 ---
 change_id: account-and-data-deletion
 title: Account and data deletion
-status: implementing
+status: implemented
 created: 2026-09-28
-updated: 2026-09-29
+updated: 2026-10-05
 archived_at: null
 ---
 

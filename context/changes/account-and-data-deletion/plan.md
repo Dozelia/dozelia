@@ -243,27 +243,27 @@ No schema changes in this slice — it relies entirely on the `on delete cascade
 
 #### Automated
 
-- [x] 2.1 `npx astro check` passes
-- [x] 2.2 `npm run lint` passes
+- [x] 2.1 `npx astro check` passes — 569e44c
+- [x] 2.2 `npm run lint` passes — 569e44c
 
 #### Manual
 
-- [ ] 2.3 Wrong confirmation text redirects to `/profile?error=...`, account intact
-- [ ] 2.4 Correct confirmation (`DELETE`) redirects to `/?deleted=1`
-- [ ] 2.5 `auth.users`/`profiles`/`doses` rows are all gone for the deleted account
-- [ ] 2.6 Sign-in with the deleted account's credentials fails
+- [x] 2.3 Wrong confirmation text redirects to `/profile?error=...`, account intact — 569e44c
+- [x] 2.4 Correct confirmation (`DELETE`) redirects to `/?deleted=1` — 569e44c
+- [x] 2.5 `auth.users`/`profiles`/`doses` rows are all gone for the deleted account — 569e44c
+- [x] 2.6 Sign-in with the deleted account's credentials fails — 569e44c
 
 ### Phase 3: Danger-zone UI and post-delete banner
 
 #### Automated
 
-- [x] 3.1 `npx astro check` passes
-- [x] 3.2 `npm run lint` passes
+- [x] 3.1 `npx astro check` passes — 569e44c
+- [x] 3.2 `npm run lint` passes — 569e44c
 
 #### Manual
 
-- [x] 3.3 Danger zone renders below the profile form, visually distinct
-- [x] 3.4 Delete button stays disabled until input exactly matches `DELETE`
-- [x] 3.5 Successful deletion signs out, redirects to `/`, shows the deletion banner
-- [x] 3.6 Refreshing `/` afterward no longer shows the banner
-- [x] 3.7 Incorrect confirmation still redirects to `/profile?error=...` with account intact
+- [x] 3.3 Danger zone renders below the profile form, visually distinct — 569e44c
+- [x] 3.4 Delete button stays disabled until input exactly matches `DELETE` — 569e44c
+- [x] 3.5 Successful deletion signs out, redirects to `/`, shows the deletion banner — 569e44c
+- [x] 3.6 Refreshing `/` afterward no longer shows the banner — 569e44c
+- [x] 3.7 Incorrect confirmation still redirects to `/profile?error=...` with account intact — 569e44c
