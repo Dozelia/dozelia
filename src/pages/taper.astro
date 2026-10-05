@@ -1,0 +1,79 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { TAPER_DOSE_LADDER_MG, parseTaperDose, taperScheduleFor } from "@/lib/services/taper";
+
+const selectedDose = parseTaperDose(Astro.url.searchParams.get("dose"));
+const schedule = selectedDose !== null ? taperScheduleFor(selectedDose) : [];
+const doseOptions = [...TAPER_DOSE_LADDER_MG].reverse();
+---
+
+<Layout title="Therapy exit plan">
+  <div class="bg-cosmic flex min-h-screen items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-white/10 bg-white/10 p-8 text-white backdrop-blur-xl">
+      <h1 class="mb-4 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-2xl font-bold text-transparent">
+        Therapy exit plan
+      </h1>
+
+      <p
+        role="note"
+        class="mb-6 rounded-lg border border-amber-500/30 bg-amber-900/30 px-3 py-2 text-sm text-amber-200"
+      >
+        <strong>Informational only — not medical advice.</strong> This is a placeholder schedule that has not been
+        confirmed by a clinician. Agree any change to your dose with your prescriber.
+      </p>
+
+      <form method="GET" action="/taper" class="space-y-3">
+        <label for="dose" class="block text-sm text-blue-100/80">
+          Current Ozempic dose (weekly)
+        </label>
+        <select
+          id="dose"
+          name="dose"
+          class="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white"
+        >
+          <option value="" class="text-black" selected={selectedDose === null}>
+            Select your dose…
+          </option>
+          {doseOptions.map((dose) => (
+            <option value={String(dose)} class="text-black" selected={dose === selectedDose}>
+              {dose} mg
+            </option>
+          ))}
+        </select>
+        <button
+          type="submit"
+          class="w-full rounded-lg bg-purple-600 px-4 py-2 font-medium text-white transition-colors hover:bg-purple-500"
+        >
+          Show schedule
+        </button>
+      </form>
+
+      {schedule.length > 0 ? (
+        <table class="mt-6 w-full text-left text-sm">
+          <thead class="text-blue-100/60">
+            <tr>
+              <th class="pb-2 font-medium">When</th>
+              <th class="pb-2 font-medium">Dose</th>
+            </tr>
+          </thead>
+          <tbody>
+            {schedule.map((step) => (
+              <tr class="border-t border-white/10">
+                <td class="py-2">
+                  {step.doseMg === null ? `From week ${step.weekStart}` : `Weeks ${step.weekStart}–${step.weekEnd}`}
+                </td>
+                <td class="py-2">{step.doseMg === null ? "Stop" : `${step.doseMg} mg, once weekly`}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
+
+      <p class="mt-6 text-center text-sm text-blue-100/60">
+        <a href="/dashboard" class="text-purple-300 hover:underline">
+          Back to dashboard
+        </a>
+      </p>
+    </div>
+  </div>
+</Layout>
