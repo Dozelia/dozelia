@@ -231,20 +231,20 @@ No schema changes in this slice — it relies entirely on the `on delete cascade
 
 #### Automated
 
-- [x] 1.1 `npx astro check` passes
-- [x] 1.2 `npm run lint` passes
+- [x] 1.1 `npx astro check` passes — f43465c
+- [x] 1.2 `npm run lint` passes — f43465c
 
 #### Manual
 
-- [x] 1.3 `.env.example`/`.dev.vars` have `SUPABASE_SERVICE_ROLE_KEY` set (human-completed)
-- [x] 1.4 `npm run dev` starts without an env-schema error
+- [x] 1.3 `.env.example`/`.dev.vars` have `SUPABASE_SERVICE_ROLE_KEY` set (human-completed) — f43465c
+- [x] 1.4 `npm run dev` starts without an env-schema error — f43465c
 
 ### Phase 2: Delete-account API route
 
 #### Automated
 
-- [ ] 2.1 `npx astro check` passes
-- [ ] 2.2 `npm run lint` passes
+- [x] 2.1 `npx astro check` passes
+- [x] 2.2 `npm run lint` passes
 
 #### Manual
 
@@ -257,13 +257,13 @@ No schema changes in this slice — it relies entirely on the `on delete cascade
 
 #### Automated
 
-- [ ] 3.1 `npx astro check` passes
-- [ ] 3.2 `npm run lint` passes
+- [x] 3.1 `npx astro check` passes
+- [x] 3.2 `npm run lint` passes
 
 #### Manual
 
-- [ ] 3.3 Danger zone renders below the profile form, visually distinct
-- [ ] 3.4 Delete button stays disabled until input exactly matches `DELETE`
-- [ ] 3.5 Successful deletion signs out, redirects to `/`, shows the deletion banner
-- [ ] 3.6 Refreshing `/` afterward no longer shows the banner
-- [ ] 3.7 Incorrect confirmation still redirects to `/profile?error=...` with account intact
+- [x] 3.3 Danger zone renders below the profile form, visually distinct
+- [x] 3.4 Delete button stays disabled until input exactly matches `DELETE`
+- [x] 3.5 Successful deletion signs out, redirects to `/`, shows the deletion banner
+- [x] 3.6 Refreshing `/` afterward no longer shows the banner
+- [x] 3.7 Incorrect confirmation still redirects to `/profile?error=...` with account intact

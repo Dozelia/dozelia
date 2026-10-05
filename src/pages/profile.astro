@@ -1,6 +1,7 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import ProfileForm from "@/components/profile/ProfileForm";
+import DeleteAccountForm from "@/components/profile/DeleteAccountForm";
 import { createClient } from "@/lib/supabase";
 
 const { user } = Astro.locals;
@@ -48,6 +49,10 @@ const error = Astro.url.searchParams.get("error");
         error={error}
         client:load
       />
+      <section class="mt-8 border-t border-red-500/20 pt-6">
+        <h2 class="mb-3 text-lg font-semibold text-red-300">Danger zone</h2>
+        <DeleteAccountForm error={error} client:load />
+      </section>
       <p class="mt-4 text-center text-sm text-blue-100/60">
         <a href="/dashboard" class="text-purple-300 hover:underline">
           {" "}
