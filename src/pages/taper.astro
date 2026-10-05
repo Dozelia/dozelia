@@ -1,10 +1,33 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import { TAPER_DOSE_LADDER_MG, parseTaperDose, taperScheduleFor } from "@/lib/services/taper";
+import { createClient } from "@/lib/supabase";
+import { DRUGS, DRUG_LABELS } from "@/lib/drugs";
+import { TAPER_LADDERS_MG, parseTaperDose, parseTaperDrug, taperScheduleFor } from "@/lib/services/taper";
+import type { Dose, Drug } from "@/types";
 
-const selectedDose = parseTaperDose(Astro.url.searchParams.get("dose"));
-const schedule = selectedDose !== null ? taperScheduleFor(selectedDose) : [];
-const doseOptions = [...TAPER_DOSE_LADDER_MG].reverse();
+const drugParam = Astro.url.searchParams.get("drug");
+let selectedDrug: Drug | null = null;
+
+if (drugParam) {
+  selectedDrug = parseTaperDrug(drugParam);
+} else {
+  const supabase = createClient(Astro.request.headers, Astro.cookies);
+  if (supabase && Astro.locals.user) {
+    const { data: doseData } = await supabase
+      .from("doses")
+      .select("drug")
+      .order("dose_date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const latestDose: Pick<Dose, "drug"> | null = doseData;
+    selectedDrug = parseTaperDrug(latestDose?.drug ?? null);
+  }
+}
+
+const selectedDose = selectedDrug ? parseTaperDose(selectedDrug, Astro.url.searchParams.get("dose")) : null;
+const schedule = selectedDrug && selectedDose !== null ? taperScheduleFor(selectedDrug, selectedDose) : [];
+const doseOptions = selectedDrug ? [...TAPER_LADDERS_MG[selectedDrug]].reverse() : [];
 ---
 
 <Layout title="Therapy exit plan">
@@ -23,23 +46,44 @@ const doseOptions = [...TAPER_DOSE_LADDER_MG].reverse();
       </p>
 
       <form method="GET" action="/taper" class="space-y-3">
-        <label for="dose" class="block text-sm text-blue-100/80">
-          Current Ozempic dose (weekly)
+        <label for="drug" class="block text-sm text-blue-100/80">
+          Medication
         </label>
         <select
-          id="dose"
-          name="dose"
+          id="drug"
+          name="drug"
           class="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white"
         >
-          <option value="" class="text-black" selected={selectedDose === null}>
-            Select your dose…
+          <option value="" class="text-black" selected={selectedDrug === null}>
+            Select your medication…
           </option>
-          {doseOptions.map((dose) => (
-            <option value={String(dose)} class="text-black" selected={dose === selectedDose}>
-              {dose} mg
+          {DRUGS.map((drug) => (
+            <option value={drug} class="text-black" selected={drug === selectedDrug}>
+              {DRUG_LABELS[drug]}
             </option>
           ))}
         </select>
+        {selectedDrug && (
+          <>
+            <label for="dose" class="block text-sm text-blue-100/80">
+              Current {DRUG_LABELS[selectedDrug]} dose (weekly)
+            </label>
+            <select
+              id="dose"
+              name="dose"
+              class="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white"
+            >
+              <option value="" class="text-black" selected={selectedDose === null}>
+                Select your dose…
+              </option>
+              {doseOptions.map((dose) => (
+                <option value={String(dose)} class="text-black" selected={dose === selectedDose}>
+                  {dose} mg
+                </option>
+              ))}
+            </select>
+          </>
+        )}
         <button
           type="submit"
           class="w-full rounded-lg bg-purple-600 px-4 py-2 font-medium text-white transition-colors hover:bg-purple-500"

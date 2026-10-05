@@ -45,10 +45,8 @@ export interface Meal {
   nausea_friendly: boolean;
 }
 
-export type OzempicDoseMg = 0.25 | 0.5 | 1 | 2;
-
 export interface TaperStep {
   weekStart: number;
   weekEnd: number;
-  doseMg: OzempicDoseMg | null;
+  doseMg: number | null;
 }
