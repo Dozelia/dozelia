@@ -1,7 +1,7 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import { createClient } from "@/lib/supabase";
-import { proteinGoalForWeight, filterMeals } from "@/lib/services/mealplan";
+import { proteinGoalForWeight, filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS } from "@/lib/services/mealplan";
 import { doseCycleStatus, todayInWarsaw } from "@/lib/services/cycle";
 import { DRUG_CYCLE_RULES, DRUG_LABELS } from "@/lib/drugs";
 import DoseLogForm from "@/components/DoseLogForm.astro";
@@ -50,16 +50,18 @@ const error = Astro.url.searchParams.get("error");
 const showWeightPrompt = weight === null;
 const showPlan = dose !== null && weight !== null;
 
-let proteinGoal: number | null = null;
-let filteredMeals: Meal[] = [];
-
-if (showPlan && dose && weight !== null) {
-  proteinGoal = proteinGoalForWeight(weight);
-  filteredMeals = filterMeals(meals, dietaryExclusions, nausea);
-}
-
 const todayIso = todayInWarsaw(new Date());
 const cycle = dose ? doseCycleStatus(dose, todayIso) : null;
+
+let proteinGoal: number | null = null;
+let filteredMeals: Meal[] = [];
+const mealPhase = cycle ? mealPhaseForCycleDay(cycle.cycleDay) : null;
+
+if (showPlan && weight !== null && mealPhase) {
+  proteinGoal = proteinGoalForWeight(weight);
+  filteredMeals = filterMeals(meals, dietaryExclusions, nausea, mealPhase);
+}
+
 const drugLabel = dose ? DRUG_LABELS[dose.drug] : "";
 const windowDays = dose ? DRUG_CYCLE_RULES[dose.drug].missedDoseWindowDays : 0;
 
@@ -176,9 +178,14 @@ function formatDate(iso: string): string {
           </form>
 
           <div>
+            {mealPhase ? (
+              <p class="text-sm font-semibold text-purple-200">
+                {MEAL_PHASE_LABELS[mealPhase].label} · {MEAL_PHASE_LABELS[mealPhase].days}
+              </p>
+            ) : null}
             <p class="mb-2 text-sm text-blue-100/60">Meals for today</p>
             {filteredMeals.length === 0 ? (
-              <p class="text-sm text-blue-100/60">No meals match your exclusions right now.</p>
+              <p class="text-sm text-blue-100/60">No meals match your exclusions for this phase right now.</p>
             ) : (
               <ul class="space-y-2">
                 {filteredMeals.map((meal) => (
@@ -191,6 +198,13 @@ function formatDate(iso: string): string {
                 ))}
               </ul>
             )}
+            <p
+              role="note"
+              class="mt-3 rounded-lg border border-amber-500/30 bg-amber-900/30 px-3 py-2 text-sm text-amber-200"
+            >
+              <strong>Informational only — not medical advice.</strong> Meal suggestions by cycle phase are general and
+              have not been reviewed by a dietitian. Follow your prescriber&apos;s and dietitian&apos;s guidance.
+            </p>
           </div>
 
           <form method="POST" action="/api/doses/delete">
