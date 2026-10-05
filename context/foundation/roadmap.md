@@ -42,7 +42,7 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 | ID   | Change ID            | Outcome (user can …)                                                                                                 | Prerequisites | PRD refs       | Status   |
 | ---- | -------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------- | -------------- | -------- |
-| S-06 | multi-drug-dose-log  | log a dose with Ozempic, Mounjaro or Wegovy                                                                          | —             | FR-003, US-01  | ready    |
+| S-06 | multi-drug-dose-log  | log a dose with Ozempic, Mounjaro or Wegovy                                                                          | —             | FR-003, US-01  | done     |
 | S-07 | drug-aware-cycle-day | see a cycle day, next-dose-due and overdue state computed from a per-drug rule table, never wrapping to a fake day 1 | S-06          | FR-004         | proposed |
 | S-08 | taper-multi-drug     | view the tapering schedule on the correct dose ladder for their drug                                                 | S-06          | FR-010         | proposed |
 | S-09 | cycle-day-meal-plan  | get a meal plan that varies with their cycle day, not only exclusions and nausea                                     | S-07          | FR-006, FR-004 | blocked  |
@@ -84,7 +84,7 @@ Nothing below needs re-scaffolding.
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Touches four places that all hard-code Ozempic (database check constraint, `Drug` type, API schema, dashboard form), so it must widen them together; the DB migration must keep existing Ozempic rows valid.
-- **Status:** ready
+- **Status:** done
 
 ### S-07: Cycle day, next-dose-due and the missed-dose window follow a per-drug rule
 
@@ -164,3 +164,4 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **S-03: log a dose and immediately see today's cycle-day-matched meal plan, with a nausea toggle** — Archived 2026-09-28 → `context/archive/2026-09-28-first-dose-to-mealplan/`. Lesson: —.
 - **S-05: permanently delete their account and all associated data** — Archived 2026-10-05 → `context/archive/2026-09-28-account-and-data-deletion/`. Lesson: —.
 - **S-04: view a suggested tapering (dose step-down) schedule** — Archived 2026-10-05 → `context/archive/2026-10-05-therapy-exit-tapering-plan/`. Lesson: —.
+- **S-06: log a dose with Ozempic, Mounjaro or Wegovy** — Archived 2026-10-05 → `context/archive/2026-10-05-multi-drug-dose-log/`. Lesson: F3 — keep SQL check constraint and TS allowed-value list in sync (`context/foundation/lessons.md`).

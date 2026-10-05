@@ -1,10 +1,10 @@
 ---
 change_id: multi-drug-dose-log
 title: Log a dose with Ozempic, Mounjaro or Wegovy
-status: impl_reviewed
+status: archived
 created: 2026-10-05
 updated: 2026-10-05
-archived_at: null
+archived_at: 2026-10-05T21:46:22Z
 ---
 
 ## Notes
