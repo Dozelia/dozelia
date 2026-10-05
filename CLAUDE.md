@@ -12,6 +12,7 @@ This repo currently ships as an auth-only starter; the target product is **Dozel
 - `npm run lint` — ESLint with type-checked rules
 - `npm run lint:fix` — auto-fix lint issues
 - `npx astro check` — type-checks `.astro` files (not an npm script; runs as its own CI step)
+- `npm test` — Vitest unit tests for pure logic in `src/lib/` (colocated `*.test.ts`)
 - `npm run format` — Prettier (includes prettier-plugin-astro + prettier-plugin-tailwindcss)
 - `npm run smoke` — dependency-free auth-flow smoke test (`scripts/smoke.mjs`) against a running server, `BASE_URL` env (default `http://localhost:4321`). Run after dependency upgrades; CI runs it against the production preview with a local Supabase.
 

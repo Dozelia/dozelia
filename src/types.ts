@@ -7,12 +7,34 @@ export interface Profile {
   dietary_exclusions: DietaryExclusion[];
 }
 
-export type Drug = "ozempic";
+export type Drug = "ozempic" | "mounjaro" | "wegovy";
 
 export interface Dose {
   id: string;
+  drug: Drug;
   dose_date: string;
 }
+
+export interface DrugCycleRule {
+  cycleLengthDays: number;
+  missedDoseWindowDays: number;
+  source: { label: string; url: string };
+}
+
+interface DoseCycleStatusBase {
+  cycleDay: number;
+  daysSinceDose: number;
+  cycleLengthDays: number;
+  nextDoseDue: string;
+  missedDoses: number;
+  longGap: boolean;
+}
+
+export type DoseCycleStatus =
+  | (DoseCycleStatusBase & { state: "on_track" })
+  | (DoseCycleStatusBase & { state: "due_today" })
+  | (DoseCycleStatusBase & { state: "overdue"; overdueByDays: number; windowClosesOn: string })
+  | (DoseCycleStatusBase & { state: "missed"; missedDoseDate: string });
 
 export interface Meal {
   id: string;
@@ -23,10 +45,10 @@ export interface Meal {
   nausea_friendly: boolean;
 }
 
-export type OzempicDoseMg = 0.25 | 0.5 | 1 | 2;
+export type MealPhase = "post_injection" | "mid_cycle" | "pre_next_dose";
 
 export interface TaperStep {
   weekStart: number;
   weekEnd: number;
-  doseMg: OzempicDoseMg | null;
+  doseMg: number | null;
 }
