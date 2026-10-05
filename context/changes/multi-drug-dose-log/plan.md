@@ -180,10 +180,10 @@ Forward-only and backward-compatible. Existing rows are all `ozempic` and satisf
 
 #### Automated
 
-- [x] 1.1 Migration applies cleanly on local Supabase: `npx supabase db reset`
-- [x] 1.2 Linting passes: `npm run lint`
-- [x] 1.3 Type checking passes: `npx astro check`
-- [x] 1.4 Production build succeeds: `npm run build`
+- [x] 1.1 Migration applies cleanly on local Supabase: `npx supabase db reset` — 1b0bf47
+- [x] 1.2 Linting passes: `npm run lint` — 1b0bf47
+- [x] 1.3 Type checking passes: `npx astro check` — 1b0bf47
+- [x] 1.4 Production build succeeds: `npm run build` — 1b0bf47
 
 #### Manual
 
@@ -194,10 +194,10 @@ Forward-only and backward-compatible. Existing rows are all `ozempic` and satisf
 
 #### Automated
 
-- [ ] 2.1 Linting passes: `npm run lint`
-- [ ] 2.2 Type checking passes: `npx astro check`
-- [ ] 2.3 Production build succeeds: `npm run build`
-- [ ] 2.4 Auth smoke test still passes against the dev server: `npm run smoke`
+- [x] 2.1 Linting passes: `npm run lint`
+- [x] 2.2 Type checking passes: `npx astro check`
+- [x] 2.3 Production build succeeds: `npm run build`
+- [x] 2.4 Auth smoke test still passes against the dev server: `npm run smoke`
 
 #### Manual
 
