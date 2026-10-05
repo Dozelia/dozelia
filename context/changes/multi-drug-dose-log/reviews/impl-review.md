@@ -60,7 +60,7 @@
 - **Detail**: The allowed values live in both the check constraint and `DRUGS`. Explicitly accepted by the plan ("No Postgres enum or lookup table"), and mirrors the dietary-exclusions pattern. Risk: a future drug added to one side only.
 - **Fix**: none now.
 - **Recommendation**: lesson — "When widening an allowed-value set, change the SQL check constraint and its TS source of truth (`src/lib/*.ts` tuple + type) in the same change" (applies to plan, implement, impl-review).
-- **Decision**: PENDING
+- **Decision**: ACCEPTED-AS-RULE: Change SQL check constraints and their TS source together
 
 ### F4 — Redundant `dose ?` guard in the cycle-day card
 
