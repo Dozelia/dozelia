@@ -123,7 +123,7 @@ None — no data or schema change.
 
 #### Manual
 
-- [ ] 1.6 Signed-in user with a dose and weight sees the notice above the protein goal when meals are listed
+- [x] 1.6 Signed-in user with a dose and weight sees the notice above the protein goal when meals are listed — verified by orchestrator via curl on local preview (see decisions.md)
 - [ ] 1.7 Same user sees the notice when the meal list is empty (exclusions leave no meal for the phase)
-- [ ] 1.8 Same user sees the notice with `?nausea=1`
+- [x] 1.8 Same user sees the notice with `?nausea=1` — verified by orchestrator via curl on local preview (see decisions.md)
 - [ ] 1.9 Notice reads clearly and does not visually crowd the protein goal (browser check)
