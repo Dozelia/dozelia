@@ -183,28 +183,28 @@ None; no schema or data change.
 
 #### Automated
 
-- [x] 1.1 Unit tests pass: `npm test`
-- [x] 1.2 Lint passes: `npm run lint`
-- [x] 1.3 Type check passes: `npx astro check`
-- [x] 1.4 Build passes: `npm run build`
-- [x] 1.5 The rule literal exists only in the new module
+- [x] 1.1 Unit tests pass: `npm test` — 3d0cd0a
+- [x] 1.2 Lint passes: `npm run lint` — 3d0cd0a
+- [x] 1.3 Type check passes: `npx astro check` — 3d0cd0a
+- [x] 1.4 Build passes: `npm run build` — 3d0cd0a
+- [x] 1.5 The rule literal exists only in the new module — 3d0cd0a
 
 #### Manual
 
-- [x] 1.6 Dashboard shows the same goal number as before the change for the same weight
+- [x] 1.6 Dashboard shows the same goal number as before the change for the same weight — 3d0cd0a
 
 ### Phase 2: Show the rule, its source and the disclaimer on the dashboard
 
 #### Automated
 
-- [x] 2.1 Unit tests pass: `npm test`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Type check passes: `npx astro check`
-- [x] 2.4 Build passes: `npm run build`
-- [x] 2.5 The template does not hard-code the rule or the source URLs
+- [x] 2.1 Unit tests pass: `npm test` — 1054185
+- [x] 2.2 Lint passes: `npm run lint` — 1054185
+- [x] 2.3 Type check passes: `npx astro check` — 1054185
+- [x] 2.4 Build passes: `npm run build` — 1054185
+- [x] 2.5 The template does not hard-code the rule or the source URLs — 1054185
 
 #### Manual
 
-- [x] 2.6 Curl of `/dashboard` shows goal, rule, both source URLs and the disclaimer text
-- [x] 2.7 Curl of `/dashboard` for a user without a weight shows no protein card or rule text
+- [x] 2.6 Curl of `/dashboard` shows goal, rule, both source URLs and the disclaimer text — 1054185
+- [x] 2.7 Curl of `/dashboard` for a user without a weight shows no protein card or rule text — 1054185
 - [ ] 2.8 Visual check: phone-width layout and links open in a new tab

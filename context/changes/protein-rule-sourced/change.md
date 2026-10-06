@@ -1,7 +1,7 @@
 ---
 change_id: protein-rule-sourced
 title: Source the protein goal rule and show it as unreviewed general guidance
-status: implementing
+status: implemented
 created: 2026-10-06
 updated: 2026-10-06
 archived_at: null
