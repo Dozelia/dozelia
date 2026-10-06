@@ -46,7 +46,7 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 | ID   | Change ID                  | Outcome (user can …)                                                                                                                                | Prerequisites | PRD refs             | Status  |
 | ---- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------------- | ------- |
-| S-10 | protein-rule-sourced       | see their daily protein target together with the rule behind it and a source for that rule                                                          | —             | MS-01, FR-009        | blocked |
+| S-10 | protein-rule-sourced       | see their daily protein target together with the rule behind it and a source for that rule                                                          | —             | MS-01, FR-009        | ready   |
 | S-11 | meal-plan-dietitian-notice | see, in every state of the meal plan, a notice that it is informational only and does not replace a dietitian or doctor                             | —             | MS-02, MS-04, FR-006 | done    |
 | S-12 | protein-target-guard       | see a capped target, or a "talk to your doctor or dietitian" message, instead of an unguarded number when their weight or target is in an edge case | S-10          | MS-03, FR-009        | blocked |
 | S-13 | health-condition-opt-out   | tell the app they have a condition such as kidney disease and get no protein target, with a pointer to their doctor                                 | S-12          | MS-03                | blocked |
@@ -87,9 +87,9 @@ Nothing below needs re-scaffolding.
 - **Parallel with:** S-11
 - **Blockers:** —
 - **Unknowns:**
-  - Which clinical source, and which grams-per-kilogram value, supports the rule (the code uses 1.2 g/kg today with no recorded source)? — Owner: user, possibly a dietitian. Block: yes (a citation nobody has verified is worse than none).
+  - Resolved 2026-10-06 by a literature check (`context/foundation/protein-rule-sources.md`): 1.2 g/kg is the lower bound of the 1.2–1.6 g/kg range proposed during active weight reduction in the 2025 joint advisory of four professional societies, so the number stays and gets its source. Not reviewed by a dietitian — the slice must say so. Known limitation: the sources use adjusted body weight and the profile has no height. — Owner: user, possibly a dietitian (to confirm). Block: no.
 - **Risk:** A number shown with a source implies clinical backing, so a wrong or unverifiable citation does harm; the rule and its source must live in one reviewed place that the other slices in this milestone reuse.
-- **Status:** blocked
+- **Status:** ready
 
 ### S-11: User sees a clear "informational, not a replacement for a dietitian" notice on the meal plan
 
@@ -112,7 +112,7 @@ Nothing below needs re-scaffolding.
 - **Parallel with:** S-11
 - **Blockers:** —
 - **Unknowns:**
-  - What daily cap and what weight threshold count as edge cases, and what is shown in their place? — Owner: user, possibly a dietitian. Block: yes (these are clinical numbers the slice cannot invent).
+  - Sourced so far (`context/foundation/protein-rule-sources.md`): a goal above 2.0 g/kg/day should never be shown. Still open: no source gives a body-weight threshold for "very low weight", and a BMI-based one needs height, which the profile does not store. Which threshold, and is adding height in scope? — Owner: user, possibly a dietitian. Block: yes (a clinical number the slice cannot invent).
 - **Risk:** Withholding a number must be explicit and explained, never a silent blank; the thresholds sit next to the sourced rule from S-10 so the two cannot drift apart.
 - **Status:** blocked
 
@@ -132,19 +132,19 @@ Nothing below needs re-scaffolding.
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID                  | Suggested issue title                                                      | Ready for `/10x-plan` | Notes                                                      |
-| ---------- | -------------------------- | -------------------------------------------------------------------------- | --------------------- | ---------------------------------------------------------- |
-| S-10       | protein-rule-sourced       | Show the protein target with its rule and source                           | no                    | Blocked on the sourced g/kg value (Open Question 1).       |
-| S-11       | meal-plan-dietitian-notice | Say on the meal plan that it does not replace a dietitian                  | yes                   | Run `/10x-plan meal-plan-dietitian-notice`                 |
-| S-12       | protein-target-guard       | Cap or withhold the protein target for edge-case weights                   | no                    | Blocked on S-10 and on the cap and threshold values (Q2).  |
-| S-13       | health-condition-opt-out   | Let users opt out of the protein target for conditions like kidney disease | no                    | Blocked on S-12 and on whether to collect conditions (Q3). |
+| Roadmap ID | Change ID                  | Suggested issue title                                                      | Ready for `/10x-plan` | Notes                                                                            |
+| ---------- | -------------------------- | -------------------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------- |
+| S-10       | protein-rule-sourced       | Show the protein target with its rule and source                           | yes                   | Run `/10x-plan protein-rule-sourced`. Source check done; not dietitian-reviewed. |
+| S-11       | meal-plan-dietitian-notice | Say on the meal plan that it does not replace a dietitian                  | yes                   | Run `/10x-plan meal-plan-dietitian-notice`                                       |
+| S-12       | protein-target-guard       | Cap or withhold the protein target for edge-case weights                   | no                    | Blocked on S-10 and on the cap and threshold values (Q2).                        |
+| S-13       | health-condition-opt-out   | Let users opt out of the protein target for conditions like kidney disease | no                    | Blocked on S-12 and on whether to collect conditions (Q3).                       |
 
 This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Include one row for every `F-NN` and `S-NN`. It should be compact enough to copy into issues, but it must not duplicate the detailed roadmap body.
 
 ## Open Roadmap Questions
 
-1. **Which clinical source, and which grams-per-kilogram value, supports the daily protein rule (MS-01)?** — Owner: user, possibly a dietitian. Block: S-10, S-12.
-2. **What daily cap and what weight threshold count as edge cases for the protein target, and what is shown instead (MS-03)?** — Owner: user, possibly a dietitian. Block: S-12.
+1. **(Resolved 2026-10-06, pending dietitian confirmation.)** Daily protein rule: 1.2 g/kg, from the 2025 joint advisory (1.2–1.6 g/kg during active weight reduction). Sources and limits in `context/foundation/protein-rule-sources.md`. — Owner: user, possibly a dietitian (to confirm). Block: no.
+2. **No source gives a body-weight threshold for "very low weight"; the sourced upper bound is 2.0 g/kg/day. Which low-weight threshold does the app use, and is adding height (for BMI or adjusted body weight) in scope (MS-03)?** — Owner: user, possibly a dietitian. Block: S-12.
 3. **May the app collect health conditions such as kidney disease? This needs a functional requirement the PRD does not have, and which conditions to offer (MS-03).** — Owner: user. Block: S-13.
 4. **The per-phase meal rule shipped in M-2 (S-09) is an unreviewed placeholder: should a dietitian review become its own slice in this milestone?** — Owner: user. Block: no. (Not sliced because none of the M-3 scope anchors name it; say so and it becomes a slice.)
 5. **Is the 4-week step-down tapering rule (placeholder, FR-010) acceptable, or does a clinician need to confirm or replace it? The Wegovy dose ladder in the tapering schedule is also still unverified against the primary label.** — Owner: user. Block: no (the schedule ships behind a disclaimer).
