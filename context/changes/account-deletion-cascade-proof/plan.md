@@ -192,19 +192,19 @@ None — no schema change.
 
 #### Automated
 
-- [x] 1.1 `npm run test:db` passes both files against a local Supabase
-- [x] 1.2 Committed no-cascade table makes the new file fail; dropping it returns to PASS
-- [x] 1.3 `npm run test:db` output contains the tapering diag line
-- [x] 1.4 lint, unit tests and astro check still pass
+- [x] 1.1 `npm run test:db` passes both files against a local Supabase — de92f6c
+- [x] 1.2 Committed no-cascade table makes the new file fail; dropping it returns to PASS — de92f6c
+- [x] 1.3 `npm run test:db` output contains the tapering diag line — de92f6c
+- [x] 1.4 lint, unit tests and astro check still pass — de92f6c
 
 ### Phase 2: Real deletion path in CI + docs
 
 #### Automated
 
-- [ ] 2.1 lint, unit tests, astro check and build pass
-- [ ] 2.2 Local smoke run passes all steps including deletion
-- [ ] 2.3 After local smoke, no smoke-user rows in auth.users, profiles, doses
-- [ ] 2.4 `npm run test:db` still passes
+- [x] 2.1 lint, unit tests, astro check and build pass
+- [x] 2.2 Local smoke run passes all steps including deletion
+- [x] 2.3 After local smoke, no smoke-user rows in auth.users, profiles, doses
+- [x] 2.4 `npm run test:db` still passes
 
 #### Manual
 

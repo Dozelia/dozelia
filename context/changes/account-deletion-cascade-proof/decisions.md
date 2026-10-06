@@ -25,3 +25,10 @@ FOLLOW-UP: making the CI `smoke` job a required check on master is a branch-prot
 - implement — Exec mode for phase 1 → "Implement in this context" — small single-file phase; lead said no pauses (no "(Recommended)" label chosen; subagent overhead not worth it).
 - implement — Phase 1 manual confirmation gate → skipped — plan has no manual rows for Phase 1; orchestrator said not to pause between phases.
 - implement — Phase 1 deliberate-break check → done via plan row 1.2: committed `public.tmp_no_cascade` made tests 1,4,5,8,14 fail; dropped, back to PASS (41/41).
+- implement — Phase 2 local smoke run (rows 2.2, 2.3) → run by the USER by hand, not by the agent (agent could not write `.env`; permission denied) — user reported `npm run smoke` passed all steps incl. sign in again / POST /api/account/delete / sign-in rejected, and `select count(*)` on auth.users, public.profiles, public.doses = 0|0|0 via docker exec. Rows ticked on that reported evidence.
+- implement — Phase 2 gates run by agent: test:db 41/41 PASS, lint, astro check 0 errors, npm test 84/84, build complete. No test files changed in Phase 2, so no deliberate-break check.
+- implement — Phase 2 manual confirmation gate → skipped per orchestrator; only row 2.5 left for a human.
+
+## NEEDS HUMAN CHECK
+
+- 2.5 — CI run on the PR: `smoke` job green including `test:db`, the smoke deletion steps and the "Database is empty after the smoke account was deleted" step (new `psql "$DB_URL"` step; relies on psql present on ubuntu-latest runner and `DB_URL` from `supabase status -o env`). Not verifiable locally.

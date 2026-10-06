@@ -1,4 +1,5 @@
-// Smoke test: proves the built app, the Cloudflare adapter and the Supabase auth flow still work together.
+// Smoke test: proves the built app, the Cloudflare adapter and the Supabase auth flow (including account deletion) still work together.
+// Account deletion needs SUPABASE_SERVICE_ROLE_KEY on the server under test.
 // Zero dependencies on purpose. Run against a live server: BASE_URL=http://localhost:4321 node scripts/smoke.mjs
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:4321";
@@ -59,6 +60,21 @@ const steps = [
   ["dashboard renders for signed-in user", () => request("/dashboard"), { status: 200 }],
   ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, location: "/" }],
   ["dashboard redirects after signout", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
+  [
+    "signin again before deleting the account",
+    () => request("/api/auth/signin", { method: "POST", form: { email, password } }),
+    { status: 302, location: "/" },
+  ],
+  [
+    "account deletion removes the account",
+    () => request("/api/account/delete", { method: "POST", form: { confirm: "DELETE" } }),
+    { status: 302, location: "/?deleted=1" },
+  ],
+  [
+    "signin is rejected after account deletion",
+    () => request("/api/auth/signin", { method: "POST", form: { email, password } }),
+    { status: 302, location: "/auth/signin?error=" },
+  ],
 ];
 
 let failed = 0;
