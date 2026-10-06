@@ -1,7 +1,8 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import { createClient } from "@/lib/supabase";
-import { proteinGoalForWeight, filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS } from "@/lib/services/mealplan";
+import { filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS } from "@/lib/services/mealplan";
+import { proteinGoalForWeight } from "@/lib/services/protein";
 import { doseCycleStatus, todayInWarsaw } from "@/lib/services/cycle";
 import { DRUG_CYCLE_RULES, DRUG_LABELS } from "@/lib/drugs";
 import DoseLogForm from "@/components/DoseLogForm.astro";
