@@ -1,7 +1,8 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import { createClient } from "@/lib/supabase";
-import { proteinGoalForWeight, filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS } from "@/lib/services/mealplan";
+import { filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS } from "@/lib/services/mealplan";
+import { proteinGoalForWeight, PROTEIN_RULE } from "@/lib/services/protein";
 import { doseCycleStatus, todayInWarsaw } from "@/lib/services/cycle";
 import { DRUG_CYCLE_RULES, DRUG_LABELS } from "@/lib/drugs";
 import DoseLogForm from "@/components/DoseLogForm.astro";
@@ -166,6 +167,40 @@ function formatDate(iso: string): string {
           <div class="rounded-lg border border-white/10 bg-white/5 p-4">
             <p class="text-sm text-blue-100/60">Today&apos;s protein goal</p>
             <p class="text-2xl font-bold">{proteinGoal}g</p>
+            <p class="mt-2 text-sm text-blue-100/70">
+              {PROTEIN_RULE.gramsPerKg} g of protein per kg of your body weight ({weight} kg).
+            </p>
+            <p class="mt-1 text-sm text-blue-100/70">
+              Source:{" "}
+              <a
+                href={PROTEIN_RULE.source.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-purple-300 hover:underline"
+              >
+                {PROTEIN_RULE.source.label}
+              </a>
+              .
+            </p>
+            <p class="mt-1 text-sm text-blue-100/70">
+              For comparison, the Polish adult RDA is {PROTEIN_RULE.referenceIntake.gramsPerKg} g/kg (
+              <a
+                href={PROTEIN_RULE.referenceIntake.source.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-purple-300 hover:underline"
+              >
+                {PROTEIN_RULE.referenceIntake.source.label}
+              </a>
+              ).
+            </p>
+            <p class="mt-1 text-sm text-blue-100/70">
+              The sources base this target on adjusted body weight for people with obesity; this app uses your actual
+              weight.
+            </p>
+            <p class="mt-1 text-sm text-blue-100/70">
+              This is general guidance from published sources. It has not been reviewed by a dietitian.
+            </p>
           </div>
 
           <form method="GET" action="/dashboard">

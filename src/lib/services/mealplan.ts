@@ -1,9 +1,5 @@
 import type { DietaryExclusion, Meal, MealPhase } from "@/types";
 
-export function proteinGoalForWeight(weightKg: number): number {
-  return Math.round(weightKg * 1.2);
-}
-
 export function mealPhaseForCycleDay(cycleDay: number): MealPhase {
   if (cycleDay <= 2) return "post_injection";
   if (cycleDay <= 5) return "mid_cycle";
