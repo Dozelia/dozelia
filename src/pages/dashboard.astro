@@ -2,7 +2,7 @@
 import Layout from "@/layouts/Layout.astro";
 import { createClient } from "@/lib/supabase";
 import { filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS } from "@/lib/services/mealplan";
-import { proteinGoalForWeight, PROTEIN_RULE } from "@/lib/services/protein";
+import { proteinTargetForWeight, PROTEIN_GUARD, PROTEIN_RULE, type ProteinTarget } from "@/lib/services/protein";
 import { doseCycleStatus, todayInWarsaw } from "@/lib/services/cycle";
 import { DRUG_CYCLE_RULES, DRUG_LABELS } from "@/lib/drugs";
 import DoseLogForm from "@/components/DoseLogForm.astro";
@@ -54,13 +54,15 @@ const showPlan = dose !== null && weight !== null;
 const todayIso = todayInWarsaw(new Date());
 const cycle = dose ? doseCycleStatus(dose, todayIso) : null;
 
-let proteinGoal: number | null = null;
+let proteinTarget: ProteinTarget | null = null;
 let filteredMeals: Meal[] = [];
 const mealPhase = cycle ? mealPhaseForCycleDay(cycle.cycleDay) : null;
 
-if (showPlan && weight !== null && mealPhase) {
-  proteinGoal = proteinGoalForWeight(weight);
-  filteredMeals = filterMeals(meals, dietaryExclusions, nausea, mealPhase);
+if (showPlan && weight !== null) {
+  proteinTarget = proteinTargetForWeight(weight);
+  if (proteinTarget.kind === "goal" && mealPhase) {
+    filteredMeals = filterMeals(meals, dietaryExclusions, nausea, mealPhase);
+  }
 }
 
 const drugLabel = dose ? DRUG_LABELS[dose.drug] : "";
@@ -164,81 +166,94 @@ function formatDate(iso: string): string {
             dietitian or doctor. Meal suggestions by cycle phase are general and have not been reviewed by a dietitian.
             Follow your prescriber&apos;s and dietitian&apos;s guidance.
           </p>
-          <div class="rounded-lg border border-white/10 bg-white/5 p-4">
-            <p class="text-sm text-blue-100/60">Today&apos;s protein goal</p>
-            <p class="text-2xl font-bold">{proteinGoal}g</p>
-            <p class="mt-2 text-sm text-blue-100/70">
-              {PROTEIN_RULE.gramsPerKg} g of protein per kg of your body weight ({weight} kg).
-            </p>
-            <p class="mt-1 text-sm text-blue-100/70">
-              Source:{" "}
-              <a
-                href={PROTEIN_RULE.source.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-purple-300 hover:underline"
-              >
-                {PROTEIN_RULE.source.label}
-              </a>
-              .
-            </p>
-            <p class="mt-1 text-sm text-blue-100/70">
-              For comparison, the Polish adult RDA is {PROTEIN_RULE.referenceIntake.gramsPerKg} g/kg (
-              <a
-                href={PROTEIN_RULE.referenceIntake.source.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-purple-300 hover:underline"
-              >
-                {PROTEIN_RULE.referenceIntake.source.label}
-              </a>
-              ).
-            </p>
-            <p class="mt-1 text-sm text-blue-100/70">
-              The sources base this target on adjusted body weight for people with obesity; this app uses your actual
-              weight.
-            </p>
-            <p class="mt-1 text-sm text-blue-100/70">
-              This is general guidance from published sources. It has not been reviewed by a dietitian.
-            </p>
-          </div>
+          {proteinTarget?.kind === "goal" ? (
+            <>
+              <div class="rounded-lg border border-white/10 bg-white/5 p-4">
+                <p class="text-sm text-blue-100/60">Today&apos;s protein goal</p>
+                <p class="text-2xl font-bold">{proteinTarget.grams}g</p>
+                <p class="mt-2 text-sm text-blue-100/70">
+                  {PROTEIN_RULE.gramsPerKg} g of protein per kg of your body weight ({weight} kg).
+                </p>
+                {proteinTarget.capped ? <p class="mt-1 text-sm text-blue-100/70">{PROTEIN_GUARD.capNote}</p> : null}
+                <p class="mt-1 text-sm text-blue-100/70">
+                  Source:{" "}
+                  <a
+                    href={PROTEIN_RULE.source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-purple-300 hover:underline"
+                  >
+                    {PROTEIN_RULE.source.label}
+                  </a>
+                  .
+                </p>
+                <p class="mt-1 text-sm text-blue-100/70">
+                  For comparison, the Polish adult RDA is {PROTEIN_RULE.referenceIntake.gramsPerKg} g/kg (
+                  <a
+                    href={PROTEIN_RULE.referenceIntake.source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-purple-300 hover:underline"
+                  >
+                    {PROTEIN_RULE.referenceIntake.source.label}
+                  </a>
+                  ).
+                </p>
+                <p class="mt-1 text-sm text-blue-100/70">
+                  The sources base this target on adjusted body weight for people with obesity; this app uses your
+                  actual weight.
+                </p>
+                <p class="mt-1 text-sm text-blue-100/70">
+                  This is general guidance from published sources. It has not been reviewed by a dietitian.
+                </p>
+              </div>
 
-          <form method="GET" action="/dashboard">
-            <label class="flex items-center gap-2 text-sm text-blue-100/80">
-              <input
-                type="checkbox"
-                name="nausea"
-                value="1"
-                checked={nausea}
-                onchange="this.form.requestSubmit()"
-                class="size-4 rounded border-white/20 bg-white/10"
-              />
-              Nauseous today (show lighter meals only)
-            </label>
-          </form>
+              <form method="GET" action="/dashboard">
+                <label class="flex items-center gap-2 text-sm text-blue-100/80">
+                  <input
+                    type="checkbox"
+                    name="nausea"
+                    value="1"
+                    checked={nausea}
+                    onchange="this.form.requestSubmit()"
+                    class="size-4 rounded border-white/20 bg-white/10"
+                  />
+                  Nauseous today (show lighter meals only)
+                </label>
+              </form>
 
-          <div>
-            {mealPhase ? (
-              <p class="text-sm font-semibold text-purple-200">
-                {MEAL_PHASE_LABELS[mealPhase].label} · {MEAL_PHASE_LABELS[mealPhase].days}
-              </p>
-            ) : null}
-            <p class="mb-2 text-sm text-blue-100/60">Meals for today</p>
-            {filteredMeals.length === 0 ? (
-              <p class="text-sm text-blue-100/60">No meals match your exclusions for this phase right now.</p>
-            ) : (
-              <ul class="space-y-2">
-                {filteredMeals.map((meal) => (
-                  <li class="rounded-lg border border-white/10 bg-white/5 p-3">
-                    <p class="font-semibold">
-                      {meal.name} <span class="font-normal text-blue-100/60">— {meal.protein_g}g protein</span>
-                    </p>
-                    <p class="text-sm text-blue-100/70">{meal.description}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+              <div>
+                {mealPhase ? (
+                  <p class="text-sm font-semibold text-purple-200">
+                    {MEAL_PHASE_LABELS[mealPhase].label} · {MEAL_PHASE_LABELS[mealPhase].days}
+                  </p>
+                ) : null}
+                <p class="mb-2 text-sm text-blue-100/60">Meals for today</p>
+                {filteredMeals.length === 0 ? (
+                  <p class="text-sm text-blue-100/60">No meals match your exclusions for this phase right now.</p>
+                ) : (
+                  <ul class="space-y-2">
+                    {filteredMeals.map((meal) => (
+                      <li class="rounded-lg border border-white/10 bg-white/5 p-3">
+                        <p class="font-semibold">
+                          {meal.name} <span class="font-normal text-blue-100/60">— {meal.protein_g}g protein</span>
+                        </p>
+                        <p class="text-sm text-blue-100/70">{meal.description}</p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </>
+          ) : null}
+          {proteinTarget?.kind === "withheld" ? (
+            <p
+              role="note"
+              class="rounded-lg border border-amber-500/30 bg-amber-900/30 px-3 py-2 text-sm text-amber-200"
+            >
+              {proteinTarget.message}
+            </p>
+          ) : null}
 
           <form method="POST" action="/api/doses/delete">
             <input type="hidden" name="dose_id" value={dose?.id} />

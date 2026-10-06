@@ -197,21 +197,21 @@ None. No schema or data change.
 
 #### Automated
 
-- [x] 1.1 Unit tests pass: `npm test`
-- [x] 1.2 Lint passes: `npm run lint`
-- [x] 1.3 `protein.test.ts` pins `minWeightKg` 50, `maxGramsPerKg` 2.0 and the exact `lowWeightMessage` and `capNote` strings
-- [x] 1.4 Existing `proteinGoalForWeight` tests pass unchanged
+- [x] 1.1 Unit tests pass: `npm test` — 2eb72e1
+- [x] 1.2 Lint passes: `npm run lint` — 2eb72e1
+- [x] 1.3 `protein.test.ts` pins `minWeightKg` 50, `maxGramsPerKg` 2.0 and the exact `lowWeightMessage` and `capNote` strings — 2eb72e1
+- [x] 1.4 Existing `proteinGoalForWeight` tests pass unchanged — 2eb72e1
 
 ### Phase 2: Dashboard renders the guarded target
 
 #### Automated
 
-- [ ] 2.1 Type check passes: `npx astro check`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Build passes: `npm run build`
-- [ ] 2.4 Unit tests pass: `npm test`
-- [ ] 2.5 curl on `/dashboard` for a 50 kg user shows the unchanged goal state
-- [ ] 2.6 curl on `/dashboard` for a 45 kg user shows the withheld state
+- [x] 2.1 Type check passes: `npx astro check`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Build passes: `npm run build`
+- [x] 2.4 Unit tests pass: `npm test`
+- [x] 2.5 curl on `/dashboard` for a 50 kg user shows the unchanged goal state
+- [x] 2.6 curl on `/dashboard` for a 45 kg user shows the withheld state
 
 #### Manual
 

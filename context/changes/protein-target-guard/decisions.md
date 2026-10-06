@@ -14,3 +14,15 @@ FOLLOW-UP: the existing `showWeightPrompt` text "to see your protein goal and me
 - plan-review — F2 (WARNING): `proteinTarget` was gated on `mealPhase`, leaving a null target reachable in the template → Fix in plan: compute whenever `showPlan && weight !== null`, filter meals only for goal + mealPhase — safer and type-checks.
 - plan-review — F3 (OBSERVATION): cap-note render path unreachable with live 1.2 g/kg rule, covered by unit test only → Accept risk — required by decision 2, no cheap way to exercise it in the UI.
 - plan-review — Deep-mode sub-agent skipped; riskiest claims (paths, line ranges, callers of proteinGoalForWeight, weight validation) checked directly by grep/read — blast radius is one file.
+- implement — Phase 1 exec mode (delegate vs in-context) → in context — small slice, unattended; subagent adds no value
+- implement — Phase 1 commit message approval → approve as proposed (Recommended) — default
+- implement — Phase 2 exec mode / commit message approval → in context / approve as proposed (Recommended) — small slice, unattended.
+- implement — verified 2.5 (50 kg): curl /dashboard on `npm run preview` (local Supabase, throwaway confirmed user, dose today) → contains `60g`, "1.2 g of protein per kg", both source URLs, S-11 notice, `Today&apos;s protein goal`, nausea input, "Meals for today", "Remove this dose"; no low-weight message.
+- implement — verified 2.6 (45 kg): whitespace-collapsed HTML contains the exact low-weight message and S-11 notice and "Remove this dose"; no `60g`, no "Meals for today", no `name="nausea"`, no source URLs, no protein card heading.
+- implement — local preview needed `.env` + `.dev.vars` (as in CI) and a rebuild; both gitignored files were created temporarily and deleted afterwards. Form POSTs via curl need an `Origin` header (Astro CSRF check).
+- implement — roadmap.md had pre-existing uncommitted edits before this run; S-12 table status flipped to in-progress in the working tree but NOT staged or committed.
+
+NEEDS HUMAN CHECK:
+
+- 2.7 Browser visual check at phone width of the withheld message box (no empty gap where card and meal list were).
+- 2.8 Browser check: a 50 kg user sees the same dashboard as before this change.
