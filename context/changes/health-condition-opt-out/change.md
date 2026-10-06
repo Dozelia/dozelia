@@ -1,7 +1,7 @@
 ---
 change_id: health-condition-opt-out
 title: Health-condition opt-out hides the protein goal (roadmap S-13)
-status: implementing
+status: implemented
 created: 2026-10-06
 updated: 2026-10-06
 archived_at: null
