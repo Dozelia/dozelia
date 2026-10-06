@@ -1,7 +1,7 @@
 ---
 change_id: account-deletion-cascade-proof
 title: Account deletion cascade proof
-status: implementing
+status: impl_reviewed
 created: 2026-10-06
 updated: 2026-10-06
 archived_at: null

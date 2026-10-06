@@ -32,3 +32,13 @@ FOLLOW-UP: making the CI `smoke` job a required check on master is a branch-prot
 ## NEEDS HUMAN CHECK
 
 - 2.5 — CI run on the PR: `smoke` job green including `test:db`, the smoke deletion steps and the "Database is empty after the smoke account was deleted" step (new `psql "$DB_URL"` step; relies on psql present on ubuntu-latest runner and `DB_URL` from `supabase status -o env`). Not verifiable locally.
+
+## Implementation review (unattended)
+
+- impl-review — How would you like to proceed? → "Triage findings now" — orchestrator asked for triage in this run.
+- impl-review — F1 (psql assumed on runner, OBSERVATION) → Record as lesson — same class as rls-isolation-proof impl-review F2; triage rule says record recurring observations.
+- impl-review — F1 lesson: approve entry? → Approve — Context and Problem come from the finding; Rule and Applies-to were written to match the existing lessons format.
+- impl-review — F1 lesson saved: also apply the fix now? → No — lesson only — no label was recommended; smallest scope; ubuntu-latest ships a PostgreSQL client and the step can only be verified in CI (row 2.5).
+- impl-review — F2 (unlinked detector accepts any FK, OBSERVATION) → Skip — class is not recurring.
+- impl-review — F3 (doses empty check vacuous, OBSERVATION) → Skip — class is not recurring; the doses cascade is proved in pgTAP.
+- impl-review — re-ran test:db 41/41, lint, npm test 84/84, astro check 0 errors, build OK.

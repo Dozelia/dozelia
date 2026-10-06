@@ -22,3 +22,10 @@
 - **Problem**: The wording sits only in the `.astro` template and is checked only by a manual curl, so a later edit can silently drop a disclaimer the roadmap requires. Raised twice: meal-plan-dietitian-notice impl-review F2 and protein-rule-sourced impl-review F1.
 - **Rule**: Keep required disclaimer and source wording as exported constants in the module that owns the rule, render them from there, and pin them in that module's unit test.
 - **Applies to**: plan, implement, impl-review
+
+## Make CI steps install or pin every tool they call
+
+- **Context**: Steps in `.github/workflows/ci.yml` (especially the `smoke` job's database steps) that shell out to a CLI or client such as `supabase`, `pg_prove` or `psql`.
+- **Problem**: These steps relied on whatever the runner image or `setup-cli@latest` provides. The tooling could not be verified locally, and a change in the image or a flaky pull turns the job red with no real failure. Raised twice: rls-isolation-proof impl-review F2 (unpinned CLI, pg_prove image pull) and account-deletion-cascade-proof impl-review F1 (`psql` assumed preinstalled).
+- **Rule**: Every CI step must call only tools that the job itself installs or pins to a version; never rely on a binary being preinstalled on the runner image.
+- **Applies to**: plan, implement, impl-review
