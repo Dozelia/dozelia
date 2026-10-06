@@ -10,17 +10,19 @@ const supabase = createClient(Astro.request.headers, Astro.cookies);
 let weight: number | null = null;
 let goalWeight: number | null = null;
 let dietaryExclusions: string[] = [];
+let doctorAdvisedDifferentProtein = false;
 
 interface ProfileRow {
   weight: number | null;
   goal_weight: number | null;
   dietary_exclusions: string[];
+  doctor_advised_different_protein: boolean;
 }
 
 if (supabase && user) {
   const { data } = await supabase
     .from("profiles")
-    .select("weight, goal_weight, dietary_exclusions")
+    .select("weight, goal_weight, dietary_exclusions, doctor_advised_different_protein")
     .eq("id", user.id)
     .single();
   const row: ProfileRow | null = data;
@@ -28,6 +30,7 @@ if (supabase && user) {
     weight = row.weight;
     goalWeight = row.goal_weight;
     dietaryExclusions = row.dietary_exclusions;
+    doctorAdvisedDifferentProtein = row.doctor_advised_different_protein;
   }
 }
 
@@ -46,6 +49,7 @@ const deleteError = Astro.url.searchParams.get("delete_error");
         weight={weight}
         goalWeight={goalWeight}
         dietaryExclusions={dietaryExclusions}
+        doctorAdvisedDifferentProtein={doctorAdvisedDifferentProtein}
         success={success}
         error={error}
         client:load
