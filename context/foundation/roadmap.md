@@ -46,7 +46,7 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 | ID   | Change ID                  | Outcome (user can …)                                                                                                                                | Prerequisites | PRD refs             | Status  |
 | ---- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------------- | ------- |
-| S-10 | protein-rule-sourced       | see their daily protein target together with the rule behind it and a source for that rule                                                          | —             | MS-01, FR-009        | ready   |
+| S-10 | protein-rule-sourced       | see their daily protein target together with the rule behind it and a source for that rule                                                          | —             | MS-01, FR-009        | done    |
 | S-11 | meal-plan-dietitian-notice | see, in every state of the meal plan, a notice that it is informational only and does not replace a dietitian or doctor                             | —             | MS-02, MS-04, FR-006 | done    |
 | S-12 | protein-target-guard       | see a capped target, or a "talk to your doctor or dietitian" message, instead of an unguarded number when their weight or target is in an edge case | S-10          | MS-03, FR-009        | blocked |
 | S-13 | health-condition-opt-out   | tell the app they have a condition such as kidney disease and get no protein target, with a pointer to their doctor                                 | S-12          | MS-03                | blocked |
@@ -89,7 +89,7 @@ Nothing below needs re-scaffolding.
 - **Unknowns:**
   - Resolved 2026-10-06 by a literature check (`context/foundation/protein-rule-sources.md`): 1.2 g/kg is the lower bound of the 1.2–1.6 g/kg range proposed during active weight reduction in the 2025 joint advisory of four professional societies, so the number stays and gets its source. Not reviewed by a dietitian — the slice must say so. Known limitation: the sources use adjusted body weight and the profile has no height. — Owner: user, possibly a dietitian (to confirm). Block: no.
 - **Risk:** A number shown with a source implies clinical backing, so a wrong or unverifiable citation does harm; the rule and its source must live in one reviewed place that the other slices in this milestone reuse.
-- **Status:** ready
+- **Status:** done
 
 ### S-11: User sees a clear "informational, not a replacement for a dietitian" notice on the meal plan
 
@@ -176,3 +176,4 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **S-08: view the tapering schedule on the correct dose ladder for their drug** — Archived 2026-10-05 → `context/archive/2026-10-05-taper-multi-drug/`. Lesson: —.
 - **S-09: get a meal plan that varies with their cycle day** — Archived 2026-10-05 → `context/archive/2026-10-06-cycle-day-meal-plan/`. Lesson: —. Note: the per-phase meal rule is an unreviewed, non-dietitian-verified placeholder; needs dietitian review.
 - **S-11: see, in every state of the meal plan, a notice that it is informational only and does not replace a dietitian or doctor** — Archived 2026-10-06 → `context/archive/2026-10-06-meal-plan-dietitian-notice/`. Lesson: —. Note: manual rows 1.7 (empty-list state) and 1.9 (visual fit) still need a human check.
+- **S-10: see their daily protein target together with the rule behind it and a source for that rule** — Archived 2026-10-06 → `context/archive/2026-10-06-protein-rule-sourced/`. Lesson: pin required clinical disclaimer wording with an automated check (`context/foundation/lessons.md`). Note: manual row 2.8 (phone-width layout, links open in a new tab) still needs a human check; the rule is from published sources and not dietitian-reviewed.
