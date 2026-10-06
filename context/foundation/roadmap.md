@@ -44,12 +44,12 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID                  | Outcome (user can …)                                                                                                                                | Prerequisites | PRD refs             | Status   |
-| ---- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------------- | -------- |
-| S-10 | protein-rule-sourced       | see their daily protein target together with the rule behind it and a source for that rule                                                          | —             | MS-01, FR-009        | done     |
-| S-11 | meal-plan-dietitian-notice | see, in every state of the meal plan, a notice that it is informational only and does not replace a dietitian or doctor                             | —             | MS-02, MS-04, FR-006 | done     |
-| S-12 | protein-target-guard       | see a capped target, or a "talk to your doctor or dietitian" message, instead of an unguarded number when their weight or target is in an edge case | S-10          | MS-03, FR-009        | ready    |
-| S-13 | health-condition-opt-out   | tell the app they have a condition such as kidney disease and get no protein target, with a pointer to their doctor                                 | S-12          | MS-03                | proposed |
+| ID   | Change ID                  | Outcome (user can …)                                                                                                                                | Prerequisites | PRD refs             | Status |
+| ---- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------------- | ------ |
+| S-10 | protein-rule-sourced       | see their daily protein target together with the rule behind it and a source for that rule                                                          | —             | MS-01, FR-009        | done   |
+| S-11 | meal-plan-dietitian-notice | see, in every state of the meal plan, a notice that it is informational only and does not replace a dietitian or doctor                             | —             | MS-02, MS-04, FR-006 | done   |
+| S-12 | protein-target-guard       | see a capped target, or a "talk to your doctor or dietitian" message, instead of an unguarded number when their weight or target is in an edge case | S-10          | MS-03, FR-009        | done   |
+| S-13 | health-condition-opt-out   | tell the app they have a condition such as kidney disease and get no protein target, with a pointer to their doctor                                 | S-12          | MS-03                | ready  |
 
 ## Streams
 
@@ -114,7 +114,7 @@ Nothing below needs re-scaffolding.
 - **Unknowns:**
   - Resolved 2026-10-06 by orchestrator decision on the user's delegation (see `context/foundation/protein-rule-sources.md`, "Decisions for S-12 and S-13"): below 50 kg show no target and refer to a doctor or dietitian; never show a goal above 2.0 g/kg; no height field. Not clinician-reviewed. — Owner: user, possibly a dietitian (to confirm). Block: no.
 - **Risk:** Withholding a number must be explicit and explained, never a silent blank; the thresholds sit next to the sourced rule from S-10 so the two cannot drift apart.
-- **Status:** ready
+- **Status:** done
 
 ### S-13: User can say they have a condition such as kidney disease and get no protein target
 
@@ -127,7 +127,7 @@ Nothing below needs re-scaffolding.
 - **Unknowns:**
   - Resolved 2026-10-06 by orchestrator decision on the user's delegation: collect one consent-based yes/no setting ("my doctor advised a different protein intake, for example because of kidney disease"), no diagnosis list; it hides the protein goal and the protein-based meal list; no new PRD requirement beyond MS-03. A privacy notice and any data-protection assessment still need human legal review (follow-up). — Owner: user. Block: no.
 - **Risk:** It adds a new kind of sensitive health data, so storage, access rules and account deletion must all cover it; the allowed conditions are a fixed list that has to change in the database and in the application together (see lessons).
-- **Status:** proposed
+- **Status:** ready
 
 ## Backlog Handoff
 
@@ -136,7 +136,7 @@ Nothing below needs re-scaffolding.
 | S-10       | protein-rule-sourced       | Show the protein target with its rule and source           | yes                   | Run `/10x-plan protein-rule-sourced`. Source check done; not dietitian-reviewed.             |
 | S-11       | meal-plan-dietitian-notice | Say on the meal plan that it does not replace a dietitian  | yes                   | Run `/10x-plan meal-plan-dietitian-notice`                                                   |
 | S-12       | protein-target-guard       | Cap or withhold the protein target for edge-case weights   | yes                   | Run `/10x-plan protein-target-guard`. Decisions in the sources file; not clinician-reviewed. |
-| S-13       | health-condition-opt-out   | Let users hide the protein target on their doctor's advice | no                    | Waits for S-12 (Prerequisite).                                                               |
+| S-13       | health-condition-opt-out   | Let users hide the protein target on their doctor's advice | yes                   | Run `/10x-plan health-condition-opt-out`.                                                    |
 
 This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Include one row for every `F-NN` and `S-NN`. It should be compact enough to copy into issues, but it must not duplicate the detailed roadmap body.
 
@@ -176,3 +176,4 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **S-09: get a meal plan that varies with their cycle day** — Archived 2026-10-05 → `context/archive/2026-10-06-cycle-day-meal-plan/`. Lesson: —. Note: the per-phase meal rule is an unreviewed, non-dietitian-verified placeholder; needs dietitian review.
 - **S-11: see, in every state of the meal plan, a notice that it is informational only and does not replace a dietitian or doctor** — Archived 2026-10-06 → `context/archive/2026-10-06-meal-plan-dietitian-notice/`. Lesson: —. Note: manual rows 1.7 (empty-list state) and 1.9 (visual fit) still need a human check.
 - **S-10: see their daily protein target together with the rule behind it and a source for that rule** — Archived 2026-10-06 → `context/archive/2026-10-06-protein-rule-sourced/`. Lesson: pin required clinical disclaimer wording with an automated check (`context/foundation/lessons.md`). Note: manual row 2.8 (phone-width layout, links open in a new tab) still needs a human check; the rule is from published sources and not dietitian-reviewed.
+- **S-12: see a capped target, or a "talk to your doctor or dietitian" message, instead of an unguarded number when their weight or target is in an edge case** — Archived 2026-10-06 → `context/archive/2026-10-06-protein-target-guard/`. Lesson: —. Note: below 50 kg the app shows no goal or meal list; the 50 kg line and the 2.0 g/kg bound are orchestrator decisions from published sources, not clinician-reviewed. Manual rows 2.7 and 2.8 (browser checks) still need a human.
