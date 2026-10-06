@@ -183,21 +183,21 @@ None. No schema change; the test rolls back everything it creates.
 
 #### Automated
 
-- [x] 1.1 Local Supabase starts and the DB test passes: `npx supabase start && npm run test:db`
-- [x] 1.2 Lint passes: `npm run lint`
-- [x] 1.3 Unit tests still pass: `npm test`
+- [x] 1.1 Local Supabase starts and the DB test passes: `npx supabase start && npm run test:db` — f90d47c
+- [x] 1.2 Lint passes: `npm run lint` — f90d47c
+- [x] 1.3 Unit tests still pass: `npm test` — f90d47c
 
 #### Manual
 
-- [x] 1.4 Test goes red on a real leak (temporary open select policy on `doses`), green again after dropping it
-- [x] 1.5 `npm run test:db` output contains the tapering `diag` line
+- [x] 1.4 Test goes red on a real leak (temporary open select policy on `doses`), green again after dropping it — f90d47c
+- [x] 1.5 `npm run test:db` output contains the tapering `diag` line — f90d47c
 
 ### Phase 2: Run on every change
 
 #### Automated
 
-- [x] 2.1 Workflow file contains the step: `grep -n "npm run test:db" .github/workflows/ci.yml`
-- [x] 2.2 Format check passes on changed files
+- [x] 2.1 Workflow file contains the step: `grep -n "npm run test:db" .github/workflows/ci.yml` — f90d47c
+- [x] 2.2 Format check passes on changed files — f90d47c
 
 #### Manual
 
