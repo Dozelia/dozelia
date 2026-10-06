@@ -59,8 +59,10 @@ select is(public.rls_test_affected($$update public.doses set dose_date = '2026-0
 select is(public.rls_test_affected($$delete from public.doses where id = 'aaaaaaaa-1111-0000-0000-00000000000a'$$), 0,
   'B delete of A dose affects 0 rows');
 
-select is((select count(*)::int from public.profiles), 1, 'B unfiltered profiles select returns only B row');
-select is((select count(*)::int from public.doses), 1, 'B unfiltered doses select returns only B row');
+select is((select array_agg(id) from public.profiles), array['bbbbbbbb-0000-0000-0000-00000000000b']::uuid[],
+  'B unfiltered profiles select returns only B row');
+select is((select array_agg(user_id) from public.doses), array['bbbbbbbb-0000-0000-0000-00000000000b']::uuid[],
+  'B unfiltered doses select returns only B row');
 
 -- ===== As owner/superuser: A data unchanged =====
 reset role;
@@ -78,9 +80,10 @@ select is((select count(*)::int from public.doses where id = 'aaaaaaaa-1111-0000
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-00000000000a","role":"authenticated"}', true);
 set local role authenticated;
 
-select is((select count(*)::int from public.profiles where id = 'aaaaaaaa-0000-0000-0000-00000000000a'), 1,
-  'A sees own profile (and only it)') ;
-select is((select count(*)::int from public.doses), 1, 'A sees exactly own dose');
+select is((select array_agg(id) from public.profiles), array['aaaaaaaa-0000-0000-0000-00000000000a']::uuid[],
+  'A sees own profile (and only it)');
+select is((select array_agg(user_id) from public.doses), array['aaaaaaaa-0000-0000-0000-00000000000a']::uuid[],
+  'A sees exactly own dose');
 
 -- ===== anon sees nothing =====
 reset role;

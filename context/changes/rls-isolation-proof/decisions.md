@@ -31,3 +31,10 @@ FOLLOW-UP: if an Admin role is ever built (roadmap open question 5), it must be 
 
 NEEDS HUMAN CHECK: 2.3 CI run on the PR shows the `test:db` step green (cannot be verified locally; branch not pushed).
 FOLLOW-UP: CI uses `npm run test:db` (devDependency CLI) while the job installs a global `supabase` CLI at `latest`; versions may differ — harmless but worth knowing if the pg_prove image pull flakes (it needed retries locally).
+
+## impl-review
+
+- impl-review — How to proceed after report (no option marked Recommended) → Triage findings now — lead asked for triage with an explicit rule; report saved to reviews/impl-review.md.
+- impl-review — F1 (positive controls check counts, not identity; WARNING/LOW) → Fix now — lead rule: fix WARNING with LOW impact; verified that a temporary open profiles select policy fails tests 1, 9, 15 and that the run returns to 22/22 PASS once it is dropped.
+- impl-review — F2 (CI DB step depends on pg_prove image pull / unpinned CLI; OBSERVATION) → Skip — class not in lessons.md or another slice review; already a FOLLOW-UP above.
+- impl-review — Gates after fix: test:db PASS 22/22; lint, astro check, build, npm test re-run before commit (see commit).
