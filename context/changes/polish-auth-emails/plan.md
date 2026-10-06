@@ -222,9 +222,9 @@ Production change is additive and reversible: re-running `emails:apply` from an 
 
 #### Automated
 
-- [x] 2.1 Lint passes: `npm run lint`
-- [x] 2.2 Unit tests pass: `npm test`
-- [x] 2.3 `npm run emails:check` without env vars exits non-zero naming the missing variable
+- [x] 2.1 Lint passes: `npm run lint` — 07816ff
+- [x] 2.2 Unit tests pass: `npm test` — 07816ff
+- [x] 2.3 `npm run emails:check` without env vars exits non-zero naming the missing variable — 07816ff
 
 #### Manual
 
