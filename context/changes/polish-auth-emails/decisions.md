@@ -20,3 +20,24 @@ FOLLOW-UP: the app has no password-reset page; the recovery email's link lands o
 - plan-review — F2 (WARNING): `--check` byte-compares bodies; API may normalise whitespace → permanent false "differs" → Fix in plan: normalise line endings/trim before comparing — safer than loosening to hash-only.
 - plan-review — F3 (OBSERVATION): only recovery, magic_link, invite verified locally; confirmation/email_change/reauthentication covered by the unit test only → Accept risk — covered by file/variable test; production receipt step proves one real email.
 - plan-review — Triage mode → "Triage findings", all fixes chosen as Recommended/single fix.
+
+## implement (unattended)
+
+- implement — Exec mode for phases → implement in this context (Recommended-equivalent: small slice) — contract forbids waiting; subagent adds no value for ~10 small files.
+- implement — Phase 1/2 manual confirmation pause → skipped — contract says do both phases without pausing.
+- implement — Commit message → approved as proposed — Recommended option.
+- implement — Roadmap S-19 flipped `planning` → `in-progress` in working tree, NOT staged — roadmap.md was already dirty before the run (pre-existing edit by the orchestrator).
+- implement — Local Supabase (shared `dozelia` project) was stopped/started once to load the new templates; data kept (backup). Verified in Mailpit: recovery, magic_link (otp) and invite emails arrive with Polish subjects and Polish HTML bodies (`lang="pl"`, "Cześć", link present). confirmation/email_change/reauthentication covered by unit test only (as accepted in plan-review F3).
+- implement — Deliberate break (`lang="pl"` → `lang="en"` in recovery.html) made `npm test` fail (1 failed, 24 passed); restored via git checkout.
+- implement — Production script verified only against a local mock HTTP server on 127.0.0.1 (via `SUPABASE_API_URL` override, default https://api.supabase.com): `--check` exit 1 on English state, `--apply` PATCHed only the 12 mailer fields, re-check exit 0. No production call, no token used, `emails:check` without env exits 1 naming both variables.
+- implement — Added optional `SUPABASE_API_URL` env to the script — needed to test with a mock without touching production; defaults to the real API.
+- implement — Gates: `npm run lint` PASS, `npx astro check` 0 errors, `npm test` 109 passed, `npm run build` PASS.
+
+## NEEDS HUMAN CHECK
+
+- 1.7 Polish template renders legibly in a real email client / Mailpit HTML view (http://127.0.0.1:54324) — browser-only, unticked.
+- 2.4 `npm run emails:apply` against production (needs SUPABASE_ACCESS_TOKEN + SUPABASE_PROJECT_REF) — unticked, agent must not run.
+- 2.5 `npm run emails:check` against production exits 0; record `mailer_autoconfirm` value — unticked.
+- 2.6 Real email from the live project received in Polish — unticked.
+
+FOLLOW-UP: `astro check`/lint need `npx astro sync` first in a fresh worktree (lint reports unresolved `astro:env`/`astro:middleware` types until `.astro/` exists).

@@ -207,12 +207,12 @@ Production change is additive and reversible: re-running `emails:apply` from an 
 
 #### Automated
 
-- [x] 1.1 Unit tests pass, including the new email template test: `npm test`
-- [x] 1.2 Lint passes: `npm run lint`
-- [x] 1.3 Build passes: `npm run build`
-- [x] 1.4 Removing `lang="pl"` from one template (temporary local edit, reverted) makes `npm test` fail
-- [x] 1.5 Local recovery email arrives in Mailpit with Polish subject and body
-- [x] 1.6 Local magic-link and invite emails arrive in Mailpit in Polish
+- [x] 1.1 Unit tests pass, including the new email template test: `npm test` — a2cc6e1
+- [x] 1.2 Lint passes: `npm run lint` — a2cc6e1
+- [x] 1.3 Build passes: `npm run build` — a2cc6e1
+- [x] 1.4 Removing `lang="pl"` from one template (temporary local edit, reverted) makes `npm test` fail — a2cc6e1
+- [x] 1.5 Local recovery email arrives in Mailpit with Polish subject and body — a2cc6e1
+- [x] 1.6 Local magic-link and invite emails arrive in Mailpit in Polish — a2cc6e1
 
 #### Manual
 
@@ -222,9 +222,9 @@ Production change is additive and reversible: re-running `emails:apply` from an 
 
 #### Automated
 
-- [ ] 2.1 Lint passes: `npm run lint`
-- [ ] 2.2 Unit tests pass: `npm test`
-- [ ] 2.3 `npm run emails:check` without env vars exits non-zero naming the missing variable
+- [x] 2.1 Lint passes: `npm run lint`
+- [x] 2.2 Unit tests pass: `npm test`
+- [x] 2.3 `npm run emails:check` without env vars exits non-zero naming the missing variable
 
 #### Manual
 
