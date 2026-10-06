@@ -30,7 +30,9 @@ export const POST: APIRoute = async (context) => {
     return context.redirect(`/profile?delete_error=${encodeURIComponent("Account deletion is not configured")}`);
   }
 
-  const { error } = await admin.auth.admin.deleteUser(user.id);
+  // Hard delete (shouldSoftDelete=false): a soft delete keeps the auth.users row and cascades nothing.
+  // Proved by supabase/tests/database/account_deletion_cascade.test.sql and the CI empty-database check.
+  const { error } = await admin.auth.admin.deleteUser(user.id, false);
   if (error) {
     return context.redirect(`/profile?delete_error=${encodeURIComponent(error.message)}`);
   }
