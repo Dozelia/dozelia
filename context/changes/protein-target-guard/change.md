@@ -1,7 +1,7 @@
 ---
 change_id: protein-target-guard
 title: Protein target guard for low body weight
-status: implemented
+status: impl_reviewed
 created: 2026-10-06
 updated: 2026-10-06
 archived_at: null

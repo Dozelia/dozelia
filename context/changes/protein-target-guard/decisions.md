@@ -22,7 +22,15 @@ FOLLOW-UP: the existing `showWeightPrompt` text "to see your protein goal and me
 - implement — local preview needed `.env` + `.dev.vars` (as in CI) and a rebuild; both gitignored files were created temporarily and deleted afterwards. Form POSTs via curl need an `Origin` header (Astro CSRF check).
 - implement — roadmap.md had pre-existing uncommitted edits before this run; S-12 table status flipped to in-progress in the working tree but NOT staged or committed.
 
+- impl-review — Run sub-agents for drift/safety? → reviewed in context — 2 source files changed (protein.ts, dashboard.astro); same reasoning as plan-review.
+- impl-review — How to proceed after saving the report? → Triage findings now — required by the lead's triage rule.
+- impl-review — F1/F2/F3 (OBSERVATION, LOW) → SKIPPED — no matching class in lessons.md or other slices' reviews; no CRITICAL or WARNING findings, nothing accepted as risk.
+- impl-review — re-ran `npm test` (73 passed), `npm run lint`, `npx astro check` (0/0/0), `npm run build` — all pass.
+- impl-review — S-12 decision checks: 49.9 kg withheld and 50 kg → 60 g, not capped (unit tests); the 2.0 g/kg bound is floored (50.3 kg @ 2.5 → 100 g) and exactly 2.0 is not capped (unit tests); a user below 50 kg can still log and remove doses (code read: dose APIs ignore weight, both forms render outside the goal branch) plus the 2.6 curl at 45 kg from implement.
+- impl-review — a fresh curl re-check at exactly 49.9 kg was not run: writing the temporary gitignored `.env`/`.dev.vars` was denied by the permission policy, so the preview had no Supabase config. The boundary is covered by unit tests.
+
 NEEDS HUMAN CHECK:
 
 - 2.7 Browser visual check at phone width of the withheld message box (no empty gap where card and meal list were).
 - 2.8 Browser check: a 50 kg user sees the same dashboard as before this change.
+- Optional: dashboard at exactly 49.9 kg (withheld) on a local preview; covered by unit tests, end-to-end checked only at 45 kg.
