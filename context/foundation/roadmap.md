@@ -44,12 +44,12 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID                  | Outcome (user can …)                                                                                                                                | Prerequisites | PRD refs             | Status      |
-| ---- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------------- | ----------- |
-| S-10 | protein-rule-sourced       | see their daily protein target together with the rule behind it and a source for that rule                                                          | —             | MS-01, FR-009        | blocked     |
-| S-11 | meal-plan-dietitian-notice | see, in every state of the meal plan, a notice that it is informational only and does not replace a dietitian or doctor                             | —             | MS-02, MS-04, FR-006 | in-progress |
-| S-12 | protein-target-guard       | see a capped target, or a "talk to your doctor or dietitian" message, instead of an unguarded number when their weight or target is in an edge case | S-10          | MS-03, FR-009        | blocked     |
-| S-13 | health-condition-opt-out   | tell the app they have a condition such as kidney disease and get no protein target, with a pointer to their doctor                                 | S-12          | MS-03                | blocked     |
+| ID   | Change ID                  | Outcome (user can …)                                                                                                                                | Prerequisites | PRD refs             | Status  |
+| ---- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------------- | ------- |
+| S-10 | protein-rule-sourced       | see their daily protein target together with the rule behind it and a source for that rule                                                          | —             | MS-01, FR-009        | blocked |
+| S-11 | meal-plan-dietitian-notice | see, in every state of the meal plan, a notice that it is informational only and does not replace a dietitian or doctor                             | —             | MS-02, MS-04, FR-006 | done    |
+| S-12 | protein-target-guard       | see a capped target, or a "talk to your doctor or dietitian" message, instead of an unguarded number when their weight or target is in an edge case | S-10          | MS-03, FR-009        | blocked |
+| S-13 | health-condition-opt-out   | tell the app they have a condition such as kidney disease and get no protein target, with a pointer to their doctor                                 | S-12          | MS-03                | blocked |
 
 ## Streams
 
@@ -101,7 +101,7 @@ Nothing below needs re-scaffolding.
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** The dashboard already carries two "not medical advice" notices that never mention a dietitian, so the change is wording and placement; the risk is clutter or a state where the notice is missing, not a technical one.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-12: User with an edge-case weight or target sees a guarded protein target
 
@@ -175,3 +175,4 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **S-07: see a cycle day, next-dose-due and overdue state computed from a per-drug rule table, never wrapping to a fake day 1** — Archived 2026-10-05 → `context/archive/2026-10-05-drug-aware-cycle-day/`. Lesson: F4 — use `todayInWarsaw`, never `new Date()`, for "today" logic (`context/foundation/lessons.md`).
 - **S-08: view the tapering schedule on the correct dose ladder for their drug** — Archived 2026-10-05 → `context/archive/2026-10-05-taper-multi-drug/`. Lesson: —.
 - **S-09: get a meal plan that varies with their cycle day** — Archived 2026-10-05 → `context/archive/2026-10-06-cycle-day-meal-plan/`. Lesson: —. Note: the per-phase meal rule is an unreviewed, non-dietitian-verified placeholder; needs dietitian review.
+- **S-11: see, in every state of the meal plan, a notice that it is informational only and does not replace a dietitian or doctor** — Archived 2026-10-06 → `context/archive/2026-10-06-meal-plan-dietitian-notice/`. Lesson: —. Note: manual rows 1.7 (empty-list state) and 1.9 (visual fit) still need a human check.
