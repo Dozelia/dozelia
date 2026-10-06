@@ -201,10 +201,10 @@ None — no schema change.
 
 #### Automated
 
-- [x] 2.1 lint, unit tests, astro check and build pass
-- [x] 2.2 Local smoke run passes all steps including deletion
-- [x] 2.3 After local smoke, no smoke-user rows in auth.users, profiles, doses
-- [x] 2.4 `npm run test:db` still passes
+- [x] 2.1 lint, unit tests, astro check and build pass — 482842b
+- [x] 2.2 Local smoke run passes all steps including deletion — 482842b
+- [x] 2.3 After local smoke, no smoke-user rows in auth.users, profiles, doses — 482842b
+- [x] 2.4 `npm run test:db` still passes — 482842b
 
 #### Manual
 
