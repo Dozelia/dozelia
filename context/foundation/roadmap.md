@@ -43,10 +43,10 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID                      | Outcome (user can …)                                                                                                                          | Prerequisites | PRD refs     | Status      |
-| ---- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------ | ----------- |
-| S-14 | rls-isolation-proof            | rely on no other account being able to read or change their doses or profile, checked by an automated test on every change                    | —             | MS-01, MS-03 | in-progress |
-| S-15 | account-deletion-cascade-proof | rely on account deletion removing their data from every table that holds user data, checked by an automated test that also catches new tables | S-14          | MS-02, MS-03 | proposed    |
+| ID   | Change ID                      | Outcome (user can …)                                                                                                                          | Prerequisites | PRD refs     | Status   |
+| ---- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------ | -------- |
+| S-14 | rls-isolation-proof            | rely on no other account being able to read or change their doses or profile, checked by an automated test on every change                    | —             | MS-01, MS-03 | done     |
+| S-15 | account-deletion-cascade-proof | rely on account deletion removing their data from every table that holds user data, checked by an automated test that also catches new tables | S-14          | MS-02, MS-03 | proposed |
 
 ## Streams
 
@@ -86,7 +86,7 @@ Nothing below needs re-scaffolding.
 - **Unknowns:**
   - Tapering has no table, so "user A can't read user B's tapering data" can only be proven through `doses` (the schedule is static and the only per-user input is the user's own doses). Recorded as the reading of MS-01; the test says so in its own output so nobody assumes a tapering table is covered. — Owner: user (to confirm). Block: no.
 - **Risk:** A test that signs in as two users must run against a real database with RLS on, not a mock, or it proves nothing; it also has to include a case that must fail (a deliberately open policy) so a silently skipped test cannot pass for a green one.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-15: Account deletion provably removes the user's data from every table
 
@@ -149,3 +149,4 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **S-10: see their daily protein target together with the rule behind it and a source for that rule** — Archived 2026-10-06 → `context/archive/2026-10-06-protein-rule-sourced/`. Lesson: pin required clinical disclaimer wording with an automated check (`context/foundation/lessons.md`). Note: manual row 2.8 (phone-width layout, links open in a new tab) still needs a human check; the rule is from published sources and not dietitian-reviewed.
 - **S-12: see a capped target, or a "talk to your doctor or dietitian" message, instead of an unguarded number when their weight or target is in an edge case** — Archived 2026-10-06 → `context/archive/2026-10-06-protein-target-guard/`. Lesson: —. Note: below 50 kg the app shows no goal or meal list; the 50 kg line and the 2.0 g/kg bound are orchestrator decisions from published sources, not clinician-reviewed. Manual rows 2.7 and 2.8 (browser checks) still need a human.
 - **S-13: tell the app they have a condition such as kidney disease and get no protein target, with a pointer to their doctor** — Archived 2026-10-06 → `context/archive/2026-10-06-health-condition-opt-out/`. Lesson: —. Note: a single consent-based yes/no setting (no diagnosis); its migration (`20261006120000_add_doctor_advised_different_protein`) is NOT yet applied to production; a privacy notice and any data-protection assessment need human legal review; manual rows 3.11 and 3.12 (browser checks) still need a human.
+- **S-14: user can rely on no other account being able to read or change their doses or profile, because an automated test with two real accounts proves it on every change** — Archived 2026-10-06 → `context/archive/2026-10-06-rls-isolation-proof/`. Lesson: —. Note: manual row 2.3 (CI run on the PR shows the `test:db` step green) still needs a human; making the `smoke` job a required check on master is outside the repo.
