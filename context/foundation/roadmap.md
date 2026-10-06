@@ -9,7 +9,7 @@ main_goal: quality
 top_blocker: none
 milestone_id: privacy-proof
 milestone_seq: 4
-milestone_status: open
+milestone_status: done
 ---
 
 # Roadmap: Dozelia
@@ -20,7 +20,7 @@ milestone_status: open
 
 ## Milestone
 
-**M-4: Privacy proof** — Status: open
+**M-4: Privacy proof** — Status: done
 
 - **Intent:** Turn the PRD's top guardrail for health data ("one user's data is never visible to another account") and its deletion promise ("delete the account with all associated data") from things the code is believed to do into things an automated test proves on every change.
 - **Source materials:** user description (anchors below). Context from `context/foundation/prd.md` (v1): `## Success Criteria` → Guardrails, `## Non-Functional Requirements` (deletion on request), `## Access Control`.
@@ -132,6 +132,7 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **M-1: First usable dose-to-meal-plan flow** (`first-dose-to-mealplan-flow`) — closed 2026-10-05. A user can log a dose and immediately see a cycle-day-matched meal plan with a nausea toggle, backed by profile inputs and account deletion; the tapering schedule shipped with an unconfirmed placeholder rule.
 - **M-2: All three GLP-1 drugs supported end to end** (`all-three-drugs-supported`) — closed 2026-10-05. Ozempic, Mounjaro and Wegovy can be logged; cycle day, next-dose-due and overdue/missed state follow a per-drug rule table; /taper uses the per-drug dose ladder; the meal plan varies by cycle phase (placeholder rule, needs dietitian review).
 - **M-3: Sourced and safety-framed meal plan** (`sourced-safe-meal-plan`) — closed 2026-10-06. The protein target shows its rule (1.2 g/kg) and sources, the meal plan says it does not replace a dietitian or doctor, the target is withheld below 50 kg and never exceeds 2.0 g/kg, and a user can hide it on their doctor's advice. The rule and thresholds come from published sources and orchestrator decisions and are not clinician-reviewed.
+- **M-4: Privacy proof** (`privacy-proof`) — closed 2026-10-06. Two automated database tests now run in CI: user B provably cannot read or change user A's doses or profile (with canary policies proving the test can fail), and deleting an account removes its rows from every user table, with the table list taken from the database catalog so a new user table without a cascade fails the build. The smoke test also deletes its own account through the real route. Tapering has no table of its own and is covered through `doses`; the CI run on the PR and making the `smoke` job a required check on master still need a human.
 
 ## Done
 
