@@ -43,10 +43,10 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID                      | Outcome (user can …)                                                                                                                          | Prerequisites | PRD refs     | Status   |
-| ---- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------ | -------- |
-| S-14 | rls-isolation-proof            | rely on no other account being able to read or change their doses or profile, checked by an automated test on every change                    | —             | MS-01, MS-03 | done     |
-| S-15 | account-deletion-cascade-proof | rely on account deletion removing their data from every table that holds user data, checked by an automated test that also catches new tables | S-14          | MS-02, MS-03 | proposed |
+| ID   | Change ID                      | Outcome (user can …)                                                                                                                          | Prerequisites | PRD refs     | Status      |
+| ---- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------ | ----------- |
+| S-14 | rls-isolation-proof            | rely on no other account being able to read or change their doses or profile, checked by an automated test on every change                    | —             | MS-01, MS-03 | done        |
+| S-15 | account-deletion-cascade-proof | rely on account deletion removing their data from every table that holds user data, checked by an automated test that also catches new tables | S-14          | MS-02, MS-03 | in-progress |
 
 ## Streams
 
@@ -98,7 +98,7 @@ Nothing below needs re-scaffolding.
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** A hard-coded list of tables goes stale the first time someone adds one, which is exactly the case the milestone is about; the table list must come from the database catalog so a new user-linked table without a cascade fails the test. The test must also check the other account's rows survive.
-- **Status:** proposed
+- **Status:** in-progress
 
 ## Backlog Handoff
 
