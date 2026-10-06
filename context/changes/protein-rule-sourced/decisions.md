@@ -12,3 +12,17 @@ FOLLOW-UP: `src/lib/services/mealplan.ts` placeholder `MEAL_PHASE_RULES` (20 g p
 
 - plan-review — F1 curl whitespace check → FIXED in plan.md — avoids false failure on Prettier-wrapped sentences.
 - plan-review — F2 adjusted-weight wording → ACCEPTED — lifted from protein-rule-sources.md Known limitation; no figure added.
+
+## implement
+
+- implement — Exec mode (delegate vs in context) → in context — change is two small phases; no subagent needed.
+- implement — Manual confirmation gate per phase → not paused (unattended contract); verified myself by curl against `npm run preview` (port 4399) with local Supabase, throwaway user: weight 82.5 + ozempic dose today.
+- 1.6 verified: dashboard shows `99g` for 82.5 kg (= Math.round(82.5*1.2), same as before; also pinned by protein.test.ts).
+- 2.6 verified: whitespace-collapsed HTML contains `99g`, "per kg", "1.2 g of protein", PMC12264624 URL, pzh.gov.pl URL, "0.83", "general guidance from published sources", "not been reviewed by a dietitian", `noopener`.
+- 2.7 verified: user without weight sees only the existing "update your profile to see your protein goal" prompt; no protein card, no "reviewed by a dietitian" text.
+- implement — `npm run dev` exits immediately in this sandbox ("Dev server process exited before becoming ready"), so used `npm run preview` instead.
+- Roadmap S-10 flipped to in-progress in the working tree; roadmap.md was already dirty before this run (pre-existing edits), so it is NOT in my commits.
+
+NEEDS HUMAN CHECK:
+
+- 2.8 Browser visual check: protein card reads cleanly at phone width and both source links open in a new tab.

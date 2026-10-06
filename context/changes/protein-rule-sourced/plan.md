@@ -191,20 +191,20 @@ None; no schema or data change.
 
 #### Manual
 
-- [ ] 1.6 Dashboard shows the same goal number as before the change for the same weight
+- [x] 1.6 Dashboard shows the same goal number as before the change for the same weight
 
 ### Phase 2: Show the rule, its source and the disclaimer on the dashboard
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass: `npm test`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Type check passes: `npx astro check`
-- [ ] 2.4 Build passes: `npm run build`
-- [ ] 2.5 The template does not hard-code the rule or the source URLs
+- [x] 2.1 Unit tests pass: `npm test`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Type check passes: `npx astro check`
+- [x] 2.4 Build passes: `npm run build`
+- [x] 2.5 The template does not hard-code the rule or the source URLs
 
 #### Manual
 
-- [ ] 2.6 Curl of `/dashboard` shows goal, rule, both source URLs and the disclaimer text
-- [ ] 2.7 Curl of `/dashboard` for a user without a weight shows no protein card or rule text
+- [x] 2.6 Curl of `/dashboard` shows goal, rule, both source URLs and the disclaimer text
+- [x] 2.7 Curl of `/dashboard` for a user without a weight shows no protein card or rule text
 - [ ] 2.8 Visual check: phone-width layout and links open in a new tab
