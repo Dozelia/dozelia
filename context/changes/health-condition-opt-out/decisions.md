@@ -32,3 +32,12 @@ NEEDS HUMAN CHECK (browser-only, left unticked):
 - 3.12 Browser check: tick, save, dashboard shows message without gap; untick restores goal and meal list.
 
 FOLLOW-UP: privacy notice / data-protection assessment for the new flag (human/legal), as noted at planning.
+
+- impl-review — Review mode (sub-agents vs. in context)? → In context — 8 source files, ~150 changed lines; no runtime checks (lead verifies runtime).
+- impl-review — How to proceed after report? → Triage findings now — lead's triage rule applied.
+- impl-review — F1 (stale roadmap S-13 Risk line, OBSERVATION) → Skip — class not in lessons.md or another review.
+- impl-review — F2 (weight prompt wording with opt-out on, OBSERVATION) → Skip — class not in lessons.md; already a FOLLOW-UP.
+- impl-review — Decision 3 check (no diagnosis, off by default, exact consent statement, own-row only, removed with account, opt-out wins over low-weight guard) → all PASS by code/SQL/test reading; see reviews/impl-review.md.
+- impl-review — Re-ran lint / astro check / build / test → all pass (84 tests).
+
+FOLLOW-UP: roadmap S-13 Risk line still describes a fixed condition list; decision 3 replaced it with one boolean (orchestrator owns roadmap.md).
