@@ -4,6 +4,7 @@ import { FormField } from "@/components/auth/FormField";
 import { SubmitButton } from "@/components/auth/SubmitButton";
 import { ServerError } from "@/components/auth/ServerError";
 import { Checkbox } from "@/components/ui/checkbox";
+import { PROTEIN_OPT_OUT } from "@/lib/services/protein";
 import type { DietaryExclusion } from "@/types";
 
 const WEIGHT_PATTERN = /^\d{1,3}(\.\d)?$/;
@@ -21,6 +22,7 @@ interface Props {
   weight: number | null;
   goalWeight: number | null;
   dietaryExclusions: string[];
+  doctorAdvisedDifferentProtein: boolean;
   success?: boolean;
   error?: string | null;
 }
@@ -39,10 +41,18 @@ function validateWeight(value: string, required: boolean) {
   return undefined;
 }
 
-export default function ProfileForm({ weight, goalWeight, dietaryExclusions, success, error }: Props) {
+export default function ProfileForm({
+  weight,
+  goalWeight,
+  dietaryExclusions,
+  doctorAdvisedDifferentProtein,
+  success,
+  error,
+}: Props) {
   const [weightValue, setWeightValue] = useState(weight != null ? String(weight) : "");
   const [goalWeightValue, setGoalWeightValue] = useState(goalWeight != null ? String(goalWeight) : "");
   const [selectedExclusions, setSelectedExclusions] = useState<Set<string>>(new Set(dietaryExclusions));
+  const [doctorAdvised, setDoctorAdvised] = useState(doctorAdvisedDifferentProtein);
   const [errors, setErrors] = useState<{ weight?: string; goal_weight?: string }>({});
 
   function toggleExclusion(value: string, checked: boolean) {
@@ -129,6 +139,24 @@ export default function ProfileForm({ weight, goalWeight, dietaryExclusions, suc
             </label>
           ))}
         </div>
+      </div>
+
+      <div>
+        <label className="flex items-center gap-2 text-sm text-blue-100/80">
+          <Checkbox
+            name="doctor_advised_different_protein"
+            value="1"
+            checked={doctorAdvised}
+            onCheckedChange={(checked) => {
+              setDoctorAdvised(checked === true);
+            }}
+            aria-describedby="doctor-advised-consent"
+          />
+          {PROTEIN_OPT_OUT.settingLabel}
+        </label>
+        <p id="doctor-advised-consent" className="mt-1 text-xs text-blue-100/60">
+          {PROTEIN_OPT_OUT.consentStatement}
+        </p>
       </div>
 
       {success ? (

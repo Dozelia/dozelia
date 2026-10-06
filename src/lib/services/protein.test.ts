@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { PROTEIN_GUARD, PROTEIN_RULE, proteinGoalForWeight, proteinTargetForWeight } from "./protein";
+import {
+  PROTEIN_GUARD,
+  PROTEIN_OPT_OUT,
+  PROTEIN_RULE,
+  proteinGoalForWeight,
+  proteinTargetForProfile,
+  proteinTargetForWeight,
+} from "./protein";
 
 describe("PROTEIN_RULE", () => {
   it("pins the rule and reference values", () => {
@@ -69,5 +76,47 @@ describe("proteinTargetForWeight", () => {
 
   it("does not flag a goal exactly at the bound as capped", () => {
     expect(proteinTargetForWeight(80, 2.0)).toEqual({ kind: "goal", grams: 160, capped: false });
+  });
+});
+
+describe("PROTEIN_OPT_OUT", () => {
+  it("pins the setting label, consent statement and message wording", () => {
+    expect(PROTEIN_OPT_OUT.settingLabel).toBe(
+      "My doctor has advised a different protein intake (for example because of kidney disease)",
+    );
+    expect(PROTEIN_OPT_OUT.consentStatement).toBe(
+      "We store this answer only to hide the protein goal. You can change it at any time.",
+    );
+    expect(PROTEIN_OPT_OUT.doctorAdvisedMessage).toBe(
+      "You told us your doctor has advised a different protein intake, so we do not show a protein goal or protein-based meal suggestions. Please follow the advice of your doctor or dietitian about how much protein is right for you.",
+    );
+  });
+});
+
+describe("proteinTargetForProfile", () => {
+  const withheld = {
+    kind: "withheld",
+    reason: "doctor_advised",
+    message: PROTEIN_OPT_OUT.doctorAdvisedMessage,
+  };
+
+  it.each([45, 50, 70, 150])("withholds at %s kg when the flag is on", (weightKg) => {
+    expect(proteinTargetForProfile({ weightKg, doctorAdvisedDifferentProtein: true })).toEqual(withheld);
+  });
+
+  it("withholds with a cap-triggering rate when the flag is on", () => {
+    expect(proteinTargetForProfile({ weightKg: 80, doctorAdvisedDifferentProtein: true }, 2.5)).toEqual(withheld);
+  });
+
+  it.each([45, 49.9, 50, 82.5])("equals proteinTargetForWeight at %s kg when the flag is off", (weightKg) => {
+    expect(proteinTargetForProfile({ weightKg, doctorAdvisedDifferentProtein: false })).toEqual(
+      proteinTargetForWeight(weightKg),
+    );
+  });
+
+  it("equals proteinTargetForWeight with a cap-triggering rate when the flag is off", () => {
+    expect(proteinTargetForProfile({ weightKg: 80, doctorAdvisedDifferentProtein: false }, 2.5)).toEqual(
+      proteinTargetForWeight(80, 2.5),
+    );
   });
 });
