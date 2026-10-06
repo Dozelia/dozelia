@@ -6,156 +6,126 @@ created: 2026-09-23
 updated: 2026-10-06
 prd_version: 1
 main_goal: quality
-top_blocker: decisions
-milestone_id: sourced-safe-meal-plan
-milestone_seq: 3
-milestone_status: done
+top_blocker: none
+milestone_id: privacy-proof
+milestone_seq: 4
+milestone_status: open
 ---
 
 # Roadmap: Dozelia
 
-> Derived from the user's M-3 description + auto-researched codebase baseline (carried from M-2 and re-checked).
+> Derived from the user's M-4 description + auto-researched codebase baseline (carried from M-3 and re-checked against the migrations and the account-deletion route).
 > Edit-in-place; archive when superseded.
 > Slices below are listed in dependency order. The "At a glance" table is the index.
 
 ## Milestone
 
-**M-3: Sourced and safety-framed meal plan** — Status: done
+**M-4: Privacy proof** — Status: open
 
-- **Intent:** Make the protein target and the meal plan defensible. The rule behind the target is written down with a source, the app says plainly that it is informational and does not replace a dietitian, and edge cases (very low weight, conditions such as kidney disease) get a guarded target instead of an unqualified number.
-- **Source materials:** user description (anchors below). Context from `context/foundation/prd.md` (v1): `## Non-Goals` (not a replacement for a dietitian or doctor), FR-006, FR-009 and the `## Business Logic` section.
+- **Intent:** Turn the PRD's top guardrail for health data ("one user's data is never visible to another account") and its deletion promise ("delete the account with all associated data") from things the code is believed to do into things an automated test proves on every change.
+- **Source materials:** user description (anchors below). Context from `context/foundation/prd.md` (v1): `## Success Criteria` → Guardrails, `## Non-Functional Requirements` (deletion on request), `## Access Control`.
 - **Done when:** every S-NN below is `done`.
 - **Scope anchors:**
-  - MS-01: Write down the protein-per-kg rule and its source.
-  - MS-02: Add a visible "informational, not medical advice" notice on the meal plan, as `/taper` already has.
-  - MS-03: Cap the protein target for edge cases, such as kidney disease or very low weight.
-  - MS-04: The PRD Non-Goals already say this isn't a replacement for a dietitian, so make the app say so too.
-- **Starting point (checked 2026-10-06):** the protein target is `weight × 1.2` g with no recorded source and no cap. The dashboard already shows "Informational only — not medical advice" in two places, but neither mentions a dietitian. The profile stores weight, goal weight and dietary exclusions only; there is no health-condition data and the PRD has no requirement for it.
+  - MS-01: An automated RLS test proves user A cannot read user B's doses, profiles or tapering data.
+  - MS-02: Confirm the account-deletion cascade covers every table, including any new S-04 table.
+  - MS-03: This is the guardrail that matters most for health data, so the proof runs automatically and a failure blocks the change.
+- **Starting point (checked 2026-10-06):** two tables hold per-user data, `profiles` and `doses`, both with row-level security on and a cascade from `auth.users`; `meals` is shared reference data with no user column. Tapering (S-04) has no table of its own: the schedule is a static per-drug ladder (`src/lib/services/taper.ts`) plus the user's own doses, so there is no new S-04 table to cover — MS-01 and MS-02 reach tapering through `doses`. Account deletion is one call to the admin API's `deleteUser`; nothing tests it, and no test exercises RLS. CI already starts a local Supabase for the smoke test.
 
 ## Vision recap
 
-People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetite suppression, muscle-mass loss risk and recurring nausea days, and have no dedicated tool linking a dose journal to therapy-aware meal planning. The key insight is that the nutritional goal is inverted from typical fitness apps: the point is to reach enough protein despite a low appetite, which makes the protein target the number users will act on and the one that most needs to be defensible.
+People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetite suppression, muscle-mass loss risk and recurring nausea days, and have no dedicated tool linking a dose journal to therapy-aware meal planning. The product stores doses, weight and a yes/no setting about a doctor's advice, which is health data, so isolation between accounts and complete deletion are promises the product cannot afford to break.
 
 ## North star
 
-**S-10: User sees the protein target together with the rule behind it and its source** — it is the slice that makes the product's central number defensible, which is what this quality-first milestone exists to prove.
+**S-14: User's doses and profile are provably unreadable by other accounts** — it is the slice that proves the guardrail the PRD ranks above everything else for this product; the deletion proof reuses its two-account setup.
 
 > A reader-facing note on what "north star" means here: the smallest end-to-end slice whose successful delivery would prove the core of the milestone, placed as early as its Prerequisites allow because everything else only matters if it works.
 
 ## At a glance
 
-| ID   | Change ID                  | Outcome (user can …)                                                                                                                                | Prerequisites | PRD refs             | Status |
-| ---- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------------- | ------ |
-| S-10 | protein-rule-sourced       | see their daily protein target together with the rule behind it and a source for that rule                                                          | —             | MS-01, FR-009        | done   |
-| S-11 | meal-plan-dietitian-notice | see, in every state of the meal plan, a notice that it is informational only and does not replace a dietitian or doctor                             | —             | MS-02, MS-04, FR-006 | done   |
-| S-12 | protein-target-guard       | see a capped target, or a "talk to your doctor or dietitian" message, instead of an unguarded number when their weight or target is in an edge case | S-10          | MS-03, FR-009        | done   |
-| S-13 | health-condition-opt-out   | tell the app they have a condition such as kidney disease and get no protein target, with a pointer to their doctor                                 | S-12          | MS-03                | done   |
+| ID   | Change ID                      | Outcome (user can …)                                                                                                                          | Prerequisites | PRD refs     | Status   |
+| ---- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------ | -------- |
+| S-14 | rls-isolation-proof            | rely on no other account being able to read or change their doses or profile, checked by an automated test on every change                    | —             | MS-01, MS-03 | ready    |
+| S-15 | account-deletion-cascade-proof | rely on account deletion removing their data from every table that holds user data, checked by an automated test that also catches new tables | S-14          | MS-02, MS-03 | proposed |
 
 ## Streams
 
 Navigation aid — groups items that share a Prerequisites chain. Canonical ordering still lives in the dependency graph below; this table is the proposed reading order across parallel tracks.
 
-| Stream | Theme                           | Chain                    | Note                                                                                                |
-| ------ | ------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------- |
-| A      | Sourced, guarded protein target | `S-10` → `S-12` → `S-13` | Carries the north star `S-10`; sequenced for quality, so the number is sourced before it is capped. |
-| B      | Honest framing of the meal plan | `S-11`                   | Standalone and ready now; runs in parallel with Stream A.                                           |
+| Stream | Theme                         | Chain           | Note                                                                                                           |
+| ------ | ----------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------- |
+| A      | Privacy proof for health data | `S-14` → `S-15` | Carries the north star `S-14`; sequenced for quality, so isolation is proven before deletion reuses its setup. |
 
 ## Baseline
 
-What's already in place in the codebase as of `2026-10-05` (carried from M-2, re-checked against the code and confirmed by the user).
+What's already in place in the codebase as of `2026-10-06` (carried from M-3, re-checked against the migrations, the account-deletion route and the CI workflow).
 Nothing below needs re-scaffolding.
 
 - **Frontend:** present — Astro SSR with React islands, Tailwind and shadcn/ui; dashboard, profile and tapering pages.
-- **Backend / API:** present — Astro API routes with zod validation.
-- **Data:** present — Supabase Postgres with RLS; `profiles` holds weight, goal weight and dietary exclusions, with no health-condition columns.
+- **Backend / API:** present — Astro API routes with zod validation; account deletion in `src/pages/api/account/delete.ts` calls the admin API with the service-role key.
+- **Data:** present — Supabase Postgres with RLS on `profiles` and `doses` (own-row policies, cascade from `auth.users`) and on `meals` (shared reference data, read by any signed-in user). No tapering table.
 - **Auth:** present — Supabase SSR auth, protected routes in middleware.
-- **Deploy / infra:** present — live on Cloudflare Workers (`dozelia`), deployed with `wrangler deploy`; migrations applied with the Supabase CLI.
+- **Deploy / infra:** present — live on Cloudflare Workers (`dozelia`); CI runs lint, unit tests, type check, build and a smoke test against a local Supabase.
 - **Observability:** partial — platform request logs only.
+- **Tests:** partial — Vitest unit tests for pure logic in `src/lib/`; the smoke test covers sign-up, sign-in and sign-out; nothing tests RLS or deletion against a database.
 
 ## Foundations
 
-(None. Everything M-3 needs is introduced inside the first vertical slice that uses it.)
+(None. The two-account test setup is introduced inside S-14, the first slice that needs it.)
 
 ## Slices
 
-### S-10: User sees the protein target together with the rule behind it and its source
+### S-14: User's doses and profile are provably unreadable by other accounts
 
-- **Outcome:** user sees their daily protein target together with the rule that produced it and a source for that rule, instead of an unexplained number.
-- **Change ID:** `protein-rule-sourced`
-- **PRD refs:** MS-01, FR-009
+- **Outcome:** user can rely on no other account being able to read or change their doses or profile, because an automated test with two real accounts proves it on every change.
+- **Change ID:** `rls-isolation-proof`
+- **PRD refs:** MS-01, MS-03
 - **Prerequisites:** —
-- **Parallel with:** S-11
-- **Blockers:** —
-- **Unknowns:**
-  - Resolved 2026-10-06 by a literature check (`context/foundation/protein-rule-sources.md`): 1.2 g/kg is the lower bound of the 1.2–1.6 g/kg range proposed during active weight reduction in the 2025 joint advisory of four professional societies, so the number stays and gets its source. Not reviewed by a dietitian — the slice must say so. Known limitation: the sources use adjusted body weight and the profile has no height. — Owner: user, possibly a dietitian (to confirm). Block: no.
-- **Risk:** A number shown with a source implies clinical backing, so a wrong or unverifiable citation does harm; the rule and its source must live in one reviewed place that the other slices in this milestone reuse.
-- **Status:** done
-
-### S-11: User sees a clear "informational, not a replacement for a dietitian" notice on the meal plan
-
-- **Outcome:** user sees, in every state of the meal plan (with meals, empty list, nausea on), a visible notice that it is informational only and does not replace a dietitian or doctor.
-- **Change ID:** `meal-plan-dietitian-notice`
-- **PRD refs:** MS-02, MS-04, FR-006
-- **Prerequisites:** —
-- **Parallel with:** S-10
-- **Blockers:** —
-- **Unknowns:** —
-- **Risk:** The dashboard already carries two "not medical advice" notices that never mention a dietitian, so the change is wording and placement; the risk is clutter or a state where the notice is missing, not a technical one.
-- **Status:** done
-
-### S-12: User with an edge-case weight or target sees a guarded protein target
-
-- **Outcome:** user whose weight is very low, or whose computed target would exceed a sensible daily cap, sees a capped target or a "talk to your doctor or dietitian" message instead of an unguarded number.
-- **Change ID:** `protein-target-guard`
-- **PRD refs:** MS-03, FR-009
-- **Prerequisites:** S-10
-- **Parallel with:** S-11
-- **Blockers:** —
-- **Unknowns:**
-  - Resolved 2026-10-06 by orchestrator decision on the user's delegation (see `context/foundation/protein-rule-sources.md`, "Decisions for S-12 and S-13"): below 50 kg show no target and refer to a doctor or dietitian; never show a goal above 2.0 g/kg; no height field. Not clinician-reviewed. — Owner: user, possibly a dietitian (to confirm). Block: no.
-- **Risk:** Withholding a number must be explicit and explained, never a silent blank; the thresholds sit next to the sourced rule from S-10 so the two cannot drift apart.
-- **Status:** done
-
-### S-13: User can say they have a condition such as kidney disease and get no protein target
-
-- **Outcome:** user can tell the app they have a condition such as kidney disease, and the app then withholds the protein target and points them to their doctor.
-- **Change ID:** `health-condition-opt-out`
-- **PRD refs:** MS-03
-- **Prerequisites:** S-12
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:**
-  - Resolved 2026-10-06 by orchestrator decision on the user's delegation: collect one consent-based yes/no setting ("my doctor advised a different protein intake, for example because of kidney disease"), no diagnosis list; it hides the protein goal and the protein-based meal list; no new PRD requirement beyond MS-03. A privacy notice and any data-protection assessment still need human legal review (follow-up). — Owner: user. Block: no.
-- **Risk:** It adds a new kind of sensitive health data, so storage, access rules and account deletion must all cover it; the setting is a single yes/no with no diagnosis, kept minimal on purpose.
-- **Status:** done
+  - Tapering has no table, so "user A can't read user B's tapering data" can only be proven through `doses` (the schedule is static and the only per-user input is the user's own doses). Recorded as the reading of MS-01; the test says so in its own output so nobody assumes a tapering table is covered. — Owner: user (to confirm). Block: no.
+- **Risk:** A test that signs in as two users must run against a real database with RLS on, not a mock, or it proves nothing; it also has to include a case that must fail (a deliberately open policy) so a silently skipped test cannot pass for a green one.
+- **Status:** ready
+
+### S-15: Account deletion provably removes the user's data from every table
+
+- **Outcome:** user can rely on account deletion removing their data from every table that holds user data, because an automated test deletes an account and checks the database, and fails when a new table with a user column has no cascade.
+- **Change ID:** `account-deletion-cascade-proof`
+- **PRD refs:** MS-02, MS-03
+- **Prerequisites:** S-14
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** A hard-coded list of tables goes stale the first time someone adds one, which is exactly the case the milestone is about; the table list must come from the database catalog so a new user-linked table without a cascade fails the test. The test must also check the other account's rows survive.
+- **Status:** proposed
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID                  | Suggested issue title                                      | Ready for `/10x-plan` | Notes                                                                                        |
-| ---------- | -------------------------- | ---------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------- |
-| S-10       | protein-rule-sourced       | Show the protein target with its rule and source           | yes                   | Run `/10x-plan protein-rule-sourced`. Source check done; not dietitian-reviewed.             |
-| S-11       | meal-plan-dietitian-notice | Say on the meal plan that it does not replace a dietitian  | yes                   | Run `/10x-plan meal-plan-dietitian-notice`                                                   |
-| S-12       | protein-target-guard       | Cap or withhold the protein target for edge-case weights   | yes                   | Run `/10x-plan protein-target-guard`. Decisions in the sources file; not clinician-reviewed. |
-| S-13       | health-condition-opt-out   | Let users hide the protein target on their doctor's advice | no                    | Done.                                                                                        |
+| Roadmap ID | Change ID                      | Suggested issue title                                                | Ready for `/10x-plan` | Notes                                                                           |
+| ---------- | ------------------------------ | -------------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------- |
+| S-14       | rls-isolation-proof            | Automated two-account RLS test for doses and profiles, run in CI     | yes                   | Run `/10x-plan rls-isolation-proof`                                             |
+| S-15       | account-deletion-cascade-proof | Automated test that deleting an account cascades to every user table | no                    | Needs S-14's two-account setup; then `/10x-plan account-deletion-cascade-proof` |
 
 This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Include one row for every `F-NN` and `S-NN`. It should be compact enough to copy into issues, but it must not duplicate the detailed roadmap body.
 
 ## Open Roadmap Questions
 
-1. **(Resolved 2026-10-06, pending dietitian confirmation.)** Daily protein rule: 1.2 g/kg, from the 2025 joint advisory (1.2–1.6 g/kg during active weight reduction). Sources and limits in `context/foundation/protein-rule-sources.md`. — Owner: user, possibly a dietitian (to confirm). Block: no.
-2. **(Resolved 2026-10-06 by orchestrator decision, pending clinician confirmation.)** Low-weight guard: below 50 kg show no protein target; never above 2.0 g/kg; no height field. Details in `context/foundation/protein-rule-sources.md`. — Owner: user, possibly a dietitian (to confirm). Block: no.
-3. **(Resolved 2026-10-06 by orchestrator decision; legal review still advised.)** The app collects one consent-based yes/no setting that hides the protein target, with no diagnosis list. A privacy notice and any data-protection assessment need human legal review. — Owner: user. Block: no.
-4. **The per-phase meal rule shipped in M-2 (S-09) is an unreviewed placeholder: should a dietitian review become its own slice in this milestone?** — Owner: user. Block: no. (Not sliced because none of the M-3 scope anchors name it; say so and it becomes a slice.)
-5. **Is the 4-week step-down tapering rule (placeholder, FR-010) acceptable, or does a clinician need to confirm or replace it? The Wegovy dose ladder in the tapering schedule is also still unverified against the primary label.** — Owner: user. Block: no (the schedule ships behind a disclaimer).
-6. **PRD's `## Access Control` describes an Admin role (account review/disable) but no FR covers delivering that capability — add an FR before implementing, or explicitly defer it as a non-goal?** — Owner: user. Block: roadmap-wide.
+1. **Tapering (S-04) has no table of its own, so there is no "new S-04 table" for the deletion cascade to cover — confirm that reading of MS-01 and MS-02, or say if you expect a tapering table in a later change.** — Owner: user. Block: no (S-14 and S-15 both assume it and say so in the test output).
+2. **The migration for the doctor-advised protein setting (`20261006120000_add_doctor_advised_different_protein`) is not yet applied to production; the proof runs against a local database, so production could differ from what is tested.** — Owner: user. Block: no.
+3. **The per-phase meal rule shipped in M-2 (S-09) is an unreviewed placeholder: should a dietitian review become its own slice?** — Owner: user. Block: no. (Not sliced because none of the M-4 scope anchors name it.)
+4. **Is the 4-week step-down tapering rule (placeholder, FR-010) acceptable, or does a clinician need to confirm or replace it? The Wegovy dose ladder in the tapering schedule is also still unverified against the primary label.** — Owner: user. Block: no (the schedule ships behind a disclaimer).
+5. **PRD's `## Access Control` describes an Admin role (account review/disable) but no FR covers delivering that capability — add an FR before implementing, or explicitly defer it as a non-goal?** — Owner: user. Block: roadmap-wide. (If an admin role is ever built, it must be added to the isolation test.)
+6. **A privacy notice and any data-protection assessment for the health data the app stores still need human legal review.** — Owner: user. Block: no.
 
 ## Parked
 
-- **Przypomnienie o kolejnej dawce (FR-005)** — Why parked: Priority nice-to-have; under `main_goal: speed` and the 2026-10-14 deadline, non-must-have work is deferred rather than sequenced late. Also needs Cloudflare Cron Triggers wiring (per `tech-stack.md`). Becomes cheaper once S-07 defines per-drug next-dose-due.
+- **Przypomnienie o kolejnej dawce (FR-005)** — Why parked: Priority nice-to-have; under the 2026-10-14 deadline, non-must-have work is deferred rather than sequenced late. Also needs Cloudflare Cron Triggers wiring (per `tech-stack.md`). Becomes cheaper once S-07 defines per-drug next-dose-due.
 - **Monitoring dostępności leku w aptekach** — Why parked: PRD `## Non-Goals` — requires scraping multiple pharmacy sites with no official API.
 - **Pełna personalizacja diet medycznych / konsultacje dietetyczne** — Why parked: PRD `## Non-Goals` — MVP scope is capped at the basic exclusions in FR-008.
 - **2FA dla logowania (FR-002 wzmocnienie)** — Why parked: PRD Socratic note on FR-002 — consciously deferred to a post-MVP version.
-- **Admin role (account review/disable)** — Why parked: no FR covers it (Open Roadmap Question #3).
+- **Admin role (account review/disable)** — Why parked: no FR covers it (Open Roadmap Question #5).
+- **Testing RLS or deletion against the production database** — Why parked: not in the M-4 anchors; the proof runs against a local database in CI (Open Roadmap Question #2).
 
 ## Milestone History
 
