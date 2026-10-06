@@ -43,10 +43,10 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID                      | Outcome (user can …)                                                                                                                          | Prerequisites | PRD refs     | Status      |
-| ---- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------ | ----------- |
-| S-14 | rls-isolation-proof            | rely on no other account being able to read or change their doses or profile, checked by an automated test on every change                    | —             | MS-01, MS-03 | done        |
-| S-15 | account-deletion-cascade-proof | rely on account deletion removing their data from every table that holds user data, checked by an automated test that also catches new tables | S-14          | MS-02, MS-03 | in-progress |
+| ID   | Change ID                      | Outcome (user can …)                                                                                                                          | Prerequisites | PRD refs     | Status |
+| ---- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------ | ------ |
+| S-14 | rls-isolation-proof            | rely on no other account being able to read or change their doses or profile, checked by an automated test on every change                    | —             | MS-01, MS-03 | done   |
+| S-15 | account-deletion-cascade-proof | rely on account deletion removing their data from every table that holds user data, checked by an automated test that also catches new tables | S-14          | MS-02, MS-03 | done   |
 
 ## Streams
 
@@ -98,7 +98,7 @@ Nothing below needs re-scaffolding.
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** A hard-coded list of tables goes stale the first time someone adds one, which is exactly the case the milestone is about; the table list must come from the database catalog so a new user-linked table without a cascade fails the test. The test must also check the other account's rows survive.
-- **Status:** in-progress
+- **Status:** done
 
 ## Backlog Handoff
 
@@ -150,3 +150,4 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **S-12: see a capped target, or a "talk to your doctor or dietitian" message, instead of an unguarded number when their weight or target is in an edge case** — Archived 2026-10-06 → `context/archive/2026-10-06-protein-target-guard/`. Lesson: —. Note: below 50 kg the app shows no goal or meal list; the 50 kg line and the 2.0 g/kg bound are orchestrator decisions from published sources, not clinician-reviewed. Manual rows 2.7 and 2.8 (browser checks) still need a human.
 - **S-13: tell the app they have a condition such as kidney disease and get no protein target, with a pointer to their doctor** — Archived 2026-10-06 → `context/archive/2026-10-06-health-condition-opt-out/`. Lesson: —. Note: a single consent-based yes/no setting (no diagnosis); its migration (`20261006120000_add_doctor_advised_different_protein`) is NOT yet applied to production; a privacy notice and any data-protection assessment need human legal review; manual rows 3.11 and 3.12 (browser checks) still need a human.
 - **S-14: user can rely on no other account being able to read or change their doses or profile, because an automated test with two real accounts proves it on every change** — Archived 2026-10-06 → `context/archive/2026-10-06-rls-isolation-proof/`. Lesson: —. Note: manual row 2.3 (CI run on the PR shows the `test:db` step green) still needs a human; making the `smoke` job a required check on master is outside the repo.
+- **S-15: user can rely on account deletion removing their data from every table that holds user data, because an automated test deletes an account and checks the database, and fails when a new table with a user column has no cascade** — Archived 2026-10-06 → `context/archive/2026-10-06-account-deletion-cascade-proof/`. Lesson: make CI steps install or pin every tool they call (`context/foundation/lessons.md`). Note: manual row 2.5 (CI `smoke` job green on the PR, incl. `test:db`, the smoke deletion steps and the empty-database step) still needs a human; rows 2.2 and 2.3 (local smoke run, database 0|0|0) were run by the user, not an agent.
