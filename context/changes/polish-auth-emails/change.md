@@ -1,0 +1,12 @@
+---
+change_id: polish-auth-emails
+title: Polish email templates, applied to the production Supabase project
+status: implementing
+created: 2026-10-06
+updated: 2026-10-06
+archived_at: null
+---
+
+## Notes
+
+Roadmap slice S-19 (MS-03): user can receive every email the product sends in Polish, because the email templates (confirmation, password reset and any other the project sends) are Polish and are applied to the production Supabase project, not only the local one.

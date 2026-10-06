@@ -1,0 +1,22 @@
+# Decisions — polish-auth-emails (unattended run)
+
+- new — Next step after creating the change folder → `/10x-plan polish-auth-emails` — default; lead asked for plan.
+- plan — Does the complexity assessment (LOW, 4 questions) match expectations? → "⭐ Recommended: 4 questions (Recommended)" — one config file, new static templates, one small script; the only real decisions are which templates, how production gets them, how they are checked, and the phase split.
+- plan — Which emails get Polish templates? → "⭐ Recommended: all six Supabase auth emails — confirmation, recovery, magic_link, email_change, invite, reauthentication (Recommended)" — the app's own code only triggers signup confirmation (`src/pages/api/auth/signup.ts:13`), but which emails production actually sends is an open Unknown and the dashboard/admin can send recovery and invite; translating all six closes the gap whatever the live settings are, at the cost of five short extra files. Security notification emails (password_changed etc.) stay off and are not translated; the production check fails if any is on.
+- plan — How do the templates reach the production Supabase project? → "⭐ Recommended: a zero-dependency script that PATCHes only the mailer subject/template fields through the Supabase Management API, with a read-only `--check` default (Recommended)" — repo stays the single source of truth and drift is detectable; rejected `supabase config push` because it pushes the whole `config.toml` (local `site_url = http://127.0.0.1:3000`, `enable_confirmations = false`) and would overwrite production auth settings; rejected dashboard copy-paste as the only path because it cannot be re-checked. A human still runs it (needs a personal access token + project ref).
+- plan — How is "the templates are Polish" checked automatically? → "⭐ Recommended: a Vitest test that reads `config.toml` + `supabase/templates/` and pins: every type has a subject and a file, `lang="pl"`, the required Supabase variable is present, and none of Supabase's default English phrases appear (Recommended)" — runs in the existing `npm test` CI step with no new tooling (lessons: CI must not rely on unpinned tools); a wider English-word scan belongs to S-17's scan.
+- plan — Does this phase breakdown look right? → "⭐ Recommended: Approve phases (Recommended)" — Phase 1 templates + local wiring + test (agent-verifiable through local Mailpit); Phase 2 production script + human apply/receive step.
+
+NOTE: one exploratory Bash command (reading `vitest.config.*`, `.env.example`, `.gitignore` and `npx supabase --version` together) was denied by the permission classifier during research; it was re-run without `.env.example`/`npx` and the needed facts were obtained. No permission dialog blocked the plan.
+
+FOLLOW-UP: hosted Supabase's built-in SMTP sends only to the project's team member addresses and is heavily rate-limited; real users get no email at all until a custom SMTP is configured. Custom SMTP (and with it a Polish sender name instead of "Supabase Auth") is outside this slice — needs its own decision and a provider account.
+FOLLOW-UP: the pages a user lands on after clicking an email link (`/auth/confirm-email`, sign-in) are English today — owned by S-17 (polish-screen-copy).
+FOLLOW-UP: production `site_url` / redirect URLs decide where the email links point; the check script prints them, but correcting them is not part of this slice.
+FOLLOW-UP: the app has no password-reset page; the recovery email's link lands on `site_url` only. A "forgot password" flow would be a new feature, not translation.
+
+## plan-review (unattended)
+
+- plan-review — F1 (WARNING): `.ts` test imports untyped `scripts/email-templates.mjs` → fails `astro check`/type-checked lint → Fix in plan: add `scripts/email-templates.d.mts` — smallest fix, keeps the shared reader runnable by plain node.
+- plan-review — F2 (WARNING): `--check` byte-compares bodies; API may normalise whitespace → permanent false "differs" → Fix in plan: normalise line endings/trim before comparing — safer than loosening to hash-only.
+- plan-review — F3 (OBSERVATION): only recovery, magic_link, invite verified locally; confirmation/email_change/reauthentication covered by the unit test only → Accept risk — covered by file/variable test; production receipt step proves one real email.
+- plan-review — Triage mode → "Triage findings", all fixes chosen as Recommended/single fix.
