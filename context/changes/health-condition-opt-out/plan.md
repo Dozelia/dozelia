@@ -246,20 +246,20 @@ Additive and backward compatible: `not null default false` fills existing rows a
 
 #### Automated
 
-- [x] 1.1 Migration applies cleanly on local Supabase: `npx supabase db reset` (or `npx supabase migration up`) exits 0
-- [x] 1.2 SQL: new column is boolean, not null, default false, and pre-existing rows read false
-- [x] 1.3 SQL: `profiles` RLS policies unchanged and no column-level grants differ for the new column
-- [x] 1.4 SQL: `profiles.id` FK has `confdeltype = 'c'` (on delete cascade)
-- [x] 1.5 Lint passes: `npm run lint`
+- [x] 1.1 Migration applies cleanly on local Supabase: `npx supabase db reset` (or `npx supabase migration up`) exits 0 — d8eabb3
+- [x] 1.2 SQL: new column is boolean, not null, default false, and pre-existing rows read false — d8eabb3
+- [x] 1.3 SQL: `profiles` RLS policies unchanged and no column-level grants differ for the new column — d8eabb3
+- [x] 1.4 SQL: `profiles.id` FK has `confdeltype = 'c'` (on delete cascade) — d8eabb3
+- [x] 1.5 Lint passes: `npm run lint` — d8eabb3
 
 ### Phase 2: Doctor-advised reason in the protein module
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass: `npm test`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 `protein.test.ts` pins the exact `settingLabel`, `consentStatement` and `doctorAdvisedMessage` strings
-- [ ] 2.4 Existing `PROTEIN_GUARD` and `proteinTargetForWeight` tests pass unchanged
+- [x] 2.1 Unit tests pass: `npm test`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 `protein.test.ts` pins the exact `settingLabel`, `consentStatement` and `doctorAdvisedMessage` strings
+- [x] 2.4 Existing `PROTEIN_GUARD` and `proteinTargetForWeight` tests pass unchanged
 
 ### Phase 3: Profile setting and dashboard wiring
 

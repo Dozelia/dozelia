@@ -33,7 +33,15 @@ export const PROTEIN_GUARD = Object.freeze({
   capNote: "This goal is capped at 2.0 g of protein per kg of your body weight.",
 });
 
-export type ProteinWithheldReason = "low_weight";
+// Decision 3: a consent-based yes/no setting, no diagnosis stored. When on, the goal is withheld.
+export const PROTEIN_OPT_OUT = Object.freeze({
+  settingLabel: "My doctor has advised a different protein intake (for example because of kidney disease)",
+  consentStatement: "We store this answer only to hide the protein goal. You can change it at any time.",
+  doctorAdvisedMessage:
+    "You told us your doctor has advised a different protein intake, so we do not show a protein goal or protein-based meal suggestions. Please follow the advice of your doctor or dietitian about how much protein is right for you.",
+});
+
+export type ProteinWithheldReason = "low_weight" | "doctor_advised";
 
 export type ProteinTarget =
   | { kind: "goal"; grams: number; capped: boolean }
@@ -47,4 +55,15 @@ export function proteinTargetForWeight(weightKg: number, gramsPerKg: number = PR
   // floor, not round: rounding up could exceed the bound for one-decimal weights
   const bound = Math.floor(weightKg * PROTEIN_GUARD.maxGramsPerKg);
   return { kind: "goal", grams: Math.min(unguarded, bound), capped: bound < unguarded };
+}
+
+// The opt-out wins over the low-weight guard; otherwise the S-12 guard applies unchanged.
+export function proteinTargetForProfile(
+  input: { weightKg: number; doctorAdvisedDifferentProtein: boolean },
+  gramsPerKg: number = PROTEIN_RULE.gramsPerKg,
+): ProteinTarget {
+  if (input.doctorAdvisedDifferentProtein) {
+    return { kind: "withheld", reason: "doctor_advised", message: PROTEIN_OPT_OUT.doctorAdvisedMessage };
+  }
+  return proteinTargetForWeight(input.weightKg, gramsPerKg);
 }
