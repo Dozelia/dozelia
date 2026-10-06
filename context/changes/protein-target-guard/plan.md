@@ -206,12 +206,12 @@ None. No schema or data change.
 
 #### Automated
 
-- [x] 2.1 Type check passes: `npx astro check`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Build passes: `npm run build`
-- [x] 2.4 Unit tests pass: `npm test`
-- [x] 2.5 curl on `/dashboard` for a 50 kg user shows the unchanged goal state
-- [x] 2.6 curl on `/dashboard` for a 45 kg user shows the withheld state
+- [x] 2.1 Type check passes: `npx astro check` — 7c14059
+- [x] 2.2 Lint passes: `npm run lint` — 7c14059
+- [x] 2.3 Build passes: `npm run build` — 7c14059
+- [x] 2.4 Unit tests pass: `npm test` — 7c14059
+- [x] 2.5 curl on `/dashboard` for a 50 kg user shows the unchanged goal state — 7c14059
+- [x] 2.6 curl on `/dashboard` for a 45 kg user shows the withheld state — 7c14059
 
 #### Manual
 
