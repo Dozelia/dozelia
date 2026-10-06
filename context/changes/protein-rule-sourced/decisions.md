@@ -26,3 +26,13 @@ FOLLOW-UP: `src/lib/services/mealplan.ts` placeholder `MEAL_PHASE_RULES` (20 g p
 NEEDS HUMAN CHECK:
 
 - 2.8 Browser visual check: protein card reads cleanly at phone width and both source links open in a new tab.
+
+## impl-review
+
+- impl-review — How would you like to proceed? → Triage findings now — unattended contract; the lead's triage rule applies.
+- impl-review — F1 (OBSERVATION, no automated check pins the disclaimer text) → Record as lesson — the same class appears in meal-plan-dietitian-notice impl-review F2; lead rule: a recurring observation is recorded with /10x-lesson.
+- impl-review — Approve this lesson entry? → Approve — Context/Problem come from the finding; Rule/Applies-to were written to match the existing lessons.
+- impl-review — Lesson saved. Also apply the fix to the current code? → No — lesson only — no option was labelled Recommended; smallest scope, and the lead's rule says to record recurring observations, not fix them.
+- impl-review — Clinical statement audit: every statement in the protein card and in the `protein.ts` comment is supported by context/foundation/protein-rule-sources.md (rule §1, Known limitation §2, sources 1 and 4, header disclaimer). No unsupported figure found.
+- impl-review — No items accepted as risk; no external decision needed.
+- impl-review — roadmap.md S-10 `in-progress` edit is still uncommitted in the working tree (implement step); left for the orchestrator, not committed here.

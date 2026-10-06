@@ -15,3 +15,10 @@
 - **Problem**: `new Date()` and the server UTC date are off by one day for Polish users between 00:00 and 02:00 local time, which produced wrong cycle days and rejected same-day doses (drug-aware-cycle-day impl-review F4).
 - **Rule**: Derive the current calendar date only via `todayInWarsaw` from `src/lib/services/cycle.ts`; never use `new Date()` or the server UTC date for it.
 - **Applies to**: plan, implement, impl-review
+
+## Pin required clinical disclaimer wording with an automated check
+
+- **Context**: Any change that renders a required clinical or safety statement in the UI ("not reviewed by a dietitian", "does not replace a dietitian or doctor", a source link next to a clinical figure), e.g. `src/pages/dashboard.astro` notice and protein card.
+- **Problem**: The wording sits only in the `.astro` template and is checked only by a manual curl, so a later edit can silently drop a disclaimer the roadmap requires. Raised twice: meal-plan-dietitian-notice impl-review F2 and protein-rule-sourced impl-review F1.
+- **Rule**: Keep required disclaimer and source wording as exported constants in the module that owns the rule, render them from there, and pin them in that module's unit test.
+- **Applies to**: plan, implement, impl-review
