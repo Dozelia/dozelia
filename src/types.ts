@@ -5,6 +5,7 @@ export interface Profile {
   weight: number | null;
   goal_weight: number | null;
   dietary_exclusions: DietaryExclusion[];
+  doctor_advised_different_protein: boolean;
 }
 
 export type Drug = "ozempic" | "mounjaro" | "wegovy";
