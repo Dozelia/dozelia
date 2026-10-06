@@ -2,7 +2,7 @@
 import Layout from "@/layouts/Layout.astro";
 import { createClient } from "@/lib/supabase";
 import { filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS } from "@/lib/services/mealplan";
-import { proteinTargetForWeight, PROTEIN_GUARD, PROTEIN_RULE, type ProteinTarget } from "@/lib/services/protein";
+import { proteinTargetForProfile, PROTEIN_GUARD, PROTEIN_RULE, type ProteinTarget } from "@/lib/services/protein";
 import { doseCycleStatus, todayInWarsaw } from "@/lib/services/cycle";
 import { DRUG_CYCLE_RULES, DRUG_LABELS } from "@/lib/drugs";
 import DoseLogForm from "@/components/DoseLogForm.astro";
@@ -15,16 +15,22 @@ interface ProfileRow {
   weight: number | null;
   goal_weight: number | null;
   dietary_exclusions: DietaryExclusion[];
+  doctor_advised_different_protein: boolean;
 }
 
 let weight: number | null = null;
 let dietaryExclusions: DietaryExclusion[] = [];
+let doctorAdvisedDifferentProtein = false;
 let dose: Dose | null = null;
 let meals: Meal[] = [];
 
 if (supabase && user) {
   const [{ data: profileData }, { data: doseData }, { data: mealsData }] = await Promise.all([
-    supabase.from("profiles").select("weight, goal_weight, dietary_exclusions").eq("id", user.id).single(),
+    supabase
+      .from("profiles")
+      .select("weight, goal_weight, dietary_exclusions, doctor_advised_different_protein")
+      .eq("id", user.id)
+      .single(),
     supabase
       .from("doses")
       .select("id, dose_date, drug")
@@ -39,6 +45,7 @@ if (supabase && user) {
   if (profileRow) {
     weight = profileRow.weight;
     dietaryExclusions = profileRow.dietary_exclusions;
+    doctorAdvisedDifferentProtein = profileRow.doctor_advised_different_protein;
   }
   dose = doseData;
   meals = mealsData ?? [];
@@ -59,7 +66,7 @@ let filteredMeals: Meal[] = [];
 const mealPhase = cycle ? mealPhaseForCycleDay(cycle.cycleDay) : null;
 
 if (showPlan && weight !== null) {
-  proteinTarget = proteinTargetForWeight(weight);
+  proteinTarget = proteinTargetForProfile({ weightKg: weight, doctorAdvisedDifferentProtein });
   if (proteinTarget.kind === "goal" && mealPhase) {
     filteredMeals = filterMeals(meals, dietaryExclusions, nausea, mealPhase);
   }

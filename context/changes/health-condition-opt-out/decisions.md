@@ -21,3 +21,14 @@ FOLLOW-UP: the `showWeightPrompt` text "to see your protein goal and meal plan" 
 - implement — Dirty roadmap.md was pre-existing (S-13 ready→planning by orchestrator) → flipped to in-progress in the working tree, NOT staged (per skill rule); orchestrator owns that file.
 - implement — Verified 1.3 grants: `authenticated`/`anon` have table-default column privileges identical for the new column and `weight`; no column-level difference. Policies unchanged.
 - implement — Pre-existing lint errors (unresolved astro:env types) cleared by `npx astro sync` (generated types), not a code change.
+- implement — Phase 2/3 exec mode and commit messages → in context; approve as proposed (Recommended).
+- implement — Automated evidence (local Supabase + `npm run preview`, throwaway user, deleted afterwards; temp .env/.dev.vars removed): /profile off shows exact label + consent, `aria-checked="false"`; POST flag=1 → SQL true for that user only (1 of 12 rows); dashboard with flag on shows exact message, S-11 notice ("Informational only — not medical advice"), "Remove this dose", and no "Today&apos;s protein goal"/"Meals for today"/`name="nausea"`/`84g`; flag absent → SQL false, 84g + goal + meals return; 45 kg on → doctor message, 45 kg off → low-weight message; invalid value `yes` → redirect with error; account delete → 0 profile rows. Ticked 3.5–3.10.
+- implement — Note: /api/profile requires `goal_weight` field present (empty ok) — pre-existing behaviour, form always sends it; not changed.
+- implement — Lint needed `npx astro sync` first in this worktree (generated types missing); not a repo change.
+
+NEEDS HUMAN CHECK (browser-only, left unticked):
+
+- 3.11 Browser check at phone width on /profile: label and consent statement read cleanly next to the checkbox; keyboard-toggleable.
+- 3.12 Browser check: tick, save, dashboard shows message without gap; untick restores goal and meal list.
+
+FOLLOW-UP: privacy notice / data-protection assessment for the new flag (human/legal), as noted at planning.

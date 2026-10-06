@@ -14,6 +14,7 @@ const ProfileUpdateSchema = z.object({
   weight: decimalKg,
   goal_weight: z.union([z.literal(""), decimalKg]),
   dietary_exclusions: z.array(z.enum(["lactose_intolerance", "vegetarian", "vegan", "gluten_free"])),
+  doctor_advised_different_protein: z.union([z.null(), z.literal("1")]).transform((value) => value === "1"),
 });
 
 export const POST: APIRoute = async (context) => {
@@ -21,8 +22,14 @@ export const POST: APIRoute = async (context) => {
   const weight = form.get("weight") as string;
   const goal_weight = form.get("goal_weight") as string;
   const dietary_exclusions = form.getAll("dietary_exclusions");
+  const doctor_advised_different_protein = form.get("doctor_advised_different_protein");
 
-  const parsed = ProfileUpdateSchema.safeParse({ weight, goal_weight, dietary_exclusions });
+  const parsed = ProfileUpdateSchema.safeParse({
+    weight,
+    goal_weight,
+    dietary_exclusions,
+    doctor_advised_different_protein,
+  });
   if (!parsed.success) {
     const message = parsed.error.issues[0]?.message ?? "Invalid input";
     return context.redirect(`/profile?error=${encodeURIComponent(message)}`);
@@ -42,6 +49,7 @@ export const POST: APIRoute = async (context) => {
     weight: parsedWeight,
     goal_weight: parsedGoalWeight,
     dietary_exclusions: parsedDietaryExclusions,
+    doctor_advised_different_protein: parsedDoctorAdvised,
   } = parsed.data;
 
   const { error } = await supabase
@@ -50,6 +58,7 @@ export const POST: APIRoute = async (context) => {
       weight: parsedWeight,
       goal_weight: parsedGoalWeight === "" ? null : parsedGoalWeight,
       dietary_exclusions: parsedDietaryExclusions,
+      doctor_advised_different_protein: parsedDoctorAdvised,
     })
     .eq("id", user.id);
 

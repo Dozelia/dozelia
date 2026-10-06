@@ -256,25 +256,25 @@ Additive and backward compatible: `not null default false` fills existing rows a
 
 #### Automated
 
-- [x] 2.1 Unit tests pass: `npm test`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 `protein.test.ts` pins the exact `settingLabel`, `consentStatement` and `doctorAdvisedMessage` strings
-- [x] 2.4 Existing `PROTEIN_GUARD` and `proteinTargetForWeight` tests pass unchanged
+- [x] 2.1 Unit tests pass: `npm test` — 8e9aa20
+- [x] 2.2 Lint passes: `npm run lint` — 8e9aa20
+- [x] 2.3 `protein.test.ts` pins the exact `settingLabel`, `consentStatement` and `doctorAdvisedMessage` strings — 8e9aa20
+- [x] 2.4 Existing `PROTEIN_GUARD` and `proteinTargetForWeight` tests pass unchanged — 8e9aa20
 
 ### Phase 3: Profile setting and dashboard wiring
 
 #### Automated
 
-- [ ] 3.1 Type check passes: `npx astro check`
-- [ ] 3.2 Lint passes: `npm run lint`
-- [ ] 3.3 Build passes: `npm run build`
-- [ ] 3.4 Unit tests pass: `npm test`
-- [ ] 3.5 curl `/profile` shows the exact label and consent statement with an unchecked control
-- [ ] 3.6 curl POST `/api/profile` with the flag sets it true for that user only
-- [ ] 3.7 curl `/dashboard` with the flag on shows the doctor-advised message and no goal or meal list
-- [ ] 3.8 curl POST `/api/profile` without the field sets the flag false and restores the goal state
-- [ ] 3.9 curl `/dashboard` at 45 kg: flag on shows doctor-advised message; flag off shows low-weight message
-- [ ] 3.10 Account deletion removes the profile row with the flag
+- [x] 3.1 Type check passes: `npx astro check`
+- [x] 3.2 Lint passes: `npm run lint`
+- [x] 3.3 Build passes: `npm run build`
+- [x] 3.4 Unit tests pass: `npm test`
+- [x] 3.5 curl `/profile` shows the exact label and consent statement with an unchecked control
+- [x] 3.6 curl POST `/api/profile` with the flag sets it true for that user only
+- [x] 3.7 curl `/dashboard` with the flag on shows the doctor-advised message and no goal or meal list
+- [x] 3.8 curl POST `/api/profile` without the field sets the flag false and restores the goal state
+- [x] 3.9 curl `/dashboard` at 45 kg: flag on shows doctor-advised message; flag off shows low-weight message
+- [x] 3.10 Account deletion removes the profile row with the flag
 
 #### Manual
 
