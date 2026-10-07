@@ -12,10 +12,10 @@ const MIN_WEIGHT = 30;
 const MAX_WEIGHT = 300;
 
 const DIETARY_EXCLUSION_OPTIONS: { value: DietaryExclusion; label: string }[] = [
-  { value: "lactose_intolerance", label: "Lactose intolerance" },
-  { value: "vegetarian", label: "Vegetarian" },
-  { value: "vegan", label: "Vegan" },
-  { value: "gluten_free", label: "Gluten-free" },
+  { value: "lactose_intolerance", label: "Nietolerancja laktozy" },
+  { value: "vegetarian", label: "Dieta wegetariańska" },
+  { value: "vegan", label: "Dieta wegańska" },
+  { value: "gluten_free", label: "Dieta bezglutenowa" },
 ];
 
 interface Props {
@@ -29,14 +29,14 @@ interface Props {
 
 function validateWeight(value: string, required: boolean) {
   if (!value.trim()) {
-    return required ? "Weight is required" : undefined;
+    return required ? "Waga jest wymagana" : undefined;
   }
   if (!WEIGHT_PATTERN.test(value)) {
-    return "Enter a number with at most 1 decimal place";
+    return "Wpisz liczbę z co najwyżej jednym miejscem po przecinku";
   }
   const numeric = Number(value);
   if (numeric < MIN_WEIGHT || numeric > MAX_WEIGHT) {
-    return `Enter a value between ${MIN_WEIGHT} and ${MAX_WEIGHT}`;
+    return `Wpisz wartość od ${MIN_WEIGHT} do ${MAX_WEIGHT}`;
   }
   return undefined;
 }
@@ -94,13 +94,13 @@ export default function ProfileForm({
         step="0.1"
         min={MIN_WEIGHT}
         max={MAX_WEIGHT}
-        label="Weight (kg)"
+        label="Waga (kg)"
         value={weightValue}
         onChange={(v) => {
           setWeightValue(v);
           clearError("weight");
         }}
-        placeholder="e.g. 82.5"
+        placeholder="np. 82,5"
         error={errors.weight}
         icon={<Scale className="size-4" />}
       />
@@ -111,19 +111,19 @@ export default function ProfileForm({
         step="0.1"
         min={MIN_WEIGHT}
         max={MAX_WEIGHT}
-        label="Goal weight (kg)"
+        label="Waga docelowa (kg)"
         value={goalWeightValue}
         onChange={(v) => {
           setGoalWeightValue(v);
           clearError("goal_weight");
         }}
-        placeholder="e.g. 75"
+        placeholder="np. 75"
         error={errors.goal_weight}
         icon={<Target className="size-4" />}
       />
 
       <div>
-        <span className="mb-1 block text-sm text-blue-100/80">Dietary exclusions</span>
+        <span className="mb-1 block text-sm text-blue-100/80">Wykluczenia dietetyczne</span>
         <div className="space-y-2">
           {DIETARY_EXCLUSION_OPTIONS.map((option) => (
             <label key={option.value} className="flex items-center gap-2 text-sm text-blue-100/80">
@@ -161,14 +161,14 @@ export default function ProfileForm({
 
       {success ? (
         <p className="rounded-lg border border-emerald-500/30 bg-emerald-900/30 px-3 py-2 text-sm text-emerald-300">
-          Profile updated successfully.
+          Profil został zaktualizowany.
         </p>
       ) : null}
 
       <ServerError message={error} />
 
-      <SubmitButton pendingText="Saving..." icon={<Save className="size-4" />}>
-        Save profile
+      <SubmitButton pendingText="Zapisywanie..." icon={<Save className="size-4" />}>
+        Zapisz profil
       </SubmitButton>
     </form>
   );

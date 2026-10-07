@@ -288,10 +288,10 @@ None — no schema or data changes.
 
 #### Automated
 
-- [x] 2.1 Unit tests pass: `npm test`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Astro type check passes: `npx astro check`
-- [x] 2.4 Public and auth pages serve `lang="pl"`, Polish titles and no listed English phrases (curl)
+- [x] 2.1 Unit tests pass: `npm test` — 6ac7641
+- [x] 2.2 Lint passes: `npm run lint` — 6ac7641
+- [x] 2.3 Astro type check passes: `npx astro check` — 6ac7641
+- [x] 2.4 Public and auth pages serve `lang="pl"`, Polish titles and no listed English phrases (curl) — 6ac7641
 
 #### Manual
 
@@ -301,11 +301,11 @@ None — no schema or data changes.
 
 #### Automated
 
-- [ ] 3.1 Unit tests pass, including pinned Polish disclaimer and protein wording: `npm test`
-- [ ] 3.2 Lint passes: `npm run lint`
-- [ ] 3.3 Astro type check passes: `npx astro check`
-- [ ] 3.4 Production build succeeds: `npm run build`
-- [ ] 3.5 Signed-in dashboard, profile and taper serve `lang="pl"`, Polish titles and no listed English phrases (curl)
+- [x] 3.1 Unit tests pass, including pinned Polish disclaimer and protein wording: `npm test`
+- [x] 3.2 Lint passes: `npm run lint`
+- [x] 3.3 Astro type check passes: `npx astro check`
+- [x] 3.4 Production build succeeds: `npm run build`
+- [x] 3.5 Signed-in dashboard, profile and taper serve `lang="pl"`, Polish titles and no listed English phrases (curl)
 
 #### Manual
 

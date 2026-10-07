@@ -14,11 +14,11 @@ export default function DeleteAccountForm({ error }: Props) {
   return (
     <form method="POST" action="/api/account/delete" className="space-y-3">
       <p className="text-sm text-blue-100/80">
-        Permanently deletes your account and all your data (profile, dose log). This cannot be undone.
+        Trwale usuwa Twoje konto i wszystkie Twoje dane (profil, dziennik dawek). Tej operacji nie można cofnąć.
       </p>
 
       <label className="block text-sm text-blue-100/80" htmlFor="confirm">
-        Type <span className="font-mono font-semibold text-red-300">{CONFIRM_TEXT}</span> to confirm
+        Wpisz <span className="font-mono font-semibold text-red-300">{CONFIRM_TEXT}</span>, aby potwierdzić
       </label>
       <input
         id="confirm"
@@ -40,7 +40,7 @@ export default function DeleteAccountForm({ error }: Props) {
         className="flex w-full items-center justify-center gap-2 rounded-lg border border-red-500/30 bg-red-900/20 px-4 py-2 text-sm text-red-300 transition-colors hover:bg-red-900/40 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-red-900/20"
       >
         <Trash2 className="size-4" />
-        Delete my account
+        Usuń moje konto
       </button>
     </form>
   );
