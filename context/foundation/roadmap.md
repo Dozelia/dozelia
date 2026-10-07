@@ -48,7 +48,7 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 | S-16 | meal-plan-latency-proof | rely on the meal plan appearing quickly after saving a dose or marking nausea, because the time is measured on the deployed Worker | —             | MS-01    | blocked |
 | S-17 | polish-screen-copy      | read every screen of the app in Polish, with the page language and titles set to match                                             | —             | MS-03    | ready   |
 | S-18 | polish-error-messages   | get every error and validation message in Polish, including the ones that come from sign-in and sign-up                            | —             | MS-03    | ready   |
-| S-19 | polish-auth-emails      | receive every email the product sends in Polish                                                                                    | —             | MS-03    | ready   |
+| S-19 | polish-auth-emails      | receive every email the product sends in Polish                                                                                    | —             | MS-03    | done    |
 | S-20 | meal-plan-within-budget | see the meal plan within 1–2 s of saving a dose, with the measurement showing it                                                   | S-16          | MS-02    | blocked |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
