@@ -13,7 +13,9 @@
     "test": "vitest run",
     "smoke": "node scripts/smoke.mjs",
     "prepare": "husky",
-    "test:db": "supabase test db"
+    "test:db": "supabase test db",
+    "emails:check": "node scripts/push-email-templates.mjs --check",
+    "emails:apply": "node scripts/push-email-templates.mjs --apply"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
