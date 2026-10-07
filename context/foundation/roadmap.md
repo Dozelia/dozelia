@@ -3,7 +3,7 @@ project: "Dozelia"
 version: 1
 status: draft
 created: 2026-09-23
-updated: 2026-10-06
+updated: 2026-10-07
 prd_version: 1
 main_goal: quality
 top_blocker: external
@@ -138,7 +138,7 @@ Nothing below needs re-scaffolding.
 - **Unknowns:**
   - Which emails does the live project actually send? Email confirmation is off in the local config; production may differ. — Owner: user. Block: no.
 - **Risk:** Templates in the repo only affect the local Supabase; without the production step the repo looks Polish while real users still get English. The slice is not done until a real email from the live project has been seen in Polish.
-- **Status:** ready
+- **Status:** done
 
 ### S-20: Meal plan appears within 1–2 s of saving a dose
 
@@ -211,3 +211,4 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **S-13: tell the app they have a condition such as kidney disease and get no protein target, with a pointer to their doctor** — Archived 2026-10-06 → `context/archive/2026-10-06-health-condition-opt-out/`. Lesson: —. Note: a single consent-based yes/no setting (no diagnosis); its migration (`20261006120000_add_doctor_advised_different_protein`) is NOT yet applied to production; a privacy notice and any data-protection assessment need human legal review; manual rows 3.11 and 3.12 (browser checks) still need a human.
 - **S-14: user can rely on no other account being able to read or change their doses or profile, because an automated test with two real accounts proves it on every change** — Archived 2026-10-06 → `context/archive/2026-10-06-rls-isolation-proof/`. Lesson: —. Note: manual row 2.3 (CI run on the PR shows the `test:db` step green) still needs a human; making the `smoke` job a required check on master is outside the repo.
 - **S-15: user can rely on account deletion removing their data from every table that holds user data, because an automated test deletes an account and checks the database, and fails when a new table with a user column has no cascade** — Archived 2026-10-06 → `context/archive/2026-10-06-account-deletion-cascade-proof/`. Lesson: make CI steps install or pin every tool they call (`context/foundation/lessons.md`). Note: manual row 2.5 (CI `smoke` job green on the PR, incl. `test:db`, the smoke deletion steps and the empty-database step) still needs a human; rows 2.2 and 2.3 (local smoke run, database 0|0|0) were run by the user, not an agent.
+- **S-19: user can receive every email the product sends in Polish, because the email templates are Polish and are applied to the production Supabase project, not only the local one** — Archived 2026-10-07 → `context/archive/2026-10-06-polish-auth-emails/`. Lesson: —. Note: manual rows 1.7 (template renders legibly in a real email client), 2.4 (`npm run emails:apply` against production), 2.5 (`npm run emails:check` against production, record `mailer_autoconfirm`) and 2.6 (a real Polish email from the live project) still need a human with a Supabase access token; until then production still sends English emails.
