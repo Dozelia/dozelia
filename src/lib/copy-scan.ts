@@ -281,6 +281,18 @@ class Walker {
     return this.children(i, limit);
   }
 
+  /**
+   * A literal inside a children expression is rendered when it is a ternary branch, a fallback or the whole
+   * expression (`{n === 1 ? "day" : "days"}`, `{x ?? "none"}`); comparison operands (`kind === "goal"`) stay code.
+   */
+  private markRenderedLiterals(from: number) {
+    for (let k = from; k < this.segments.length; k++) {
+      const segment = this.segments[k];
+      const lead = this.src.slice(Math.max(0, segment.offset - 21), segment.offset - 1).trimEnd();
+      if (!segment.always && /(?:[?:{]|\|\||\?\?|&&)$/.test(lead)) segment.always = true;
+    }
+  }
+
   /** Walks element children / template text until the closing tag (or `limit`). Returns the index after it. */
   children(i: number, limit: number): number {
     const { src } = this;
@@ -311,7 +323,9 @@ class Walker {
         }
       } else if (c === "{") {
         flush(i);
+        const mark = this.segments.length;
         i = this.code(i + 1, limit, true);
+        this.markRenderedLiterals(mark);
         textStart = i;
       } else {
         i++;

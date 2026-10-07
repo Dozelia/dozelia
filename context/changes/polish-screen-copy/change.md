@@ -1,9 +1,9 @@
 ---
 change_id: polish-screen-copy
 title: Every screen of the app is in Polish
-status: implemented
+status: impl_reviewed
 created: 2026-10-06
-updated: 2026-10-06
+updated: 2026-10-07
 archived_at: null
 ---
 

@@ -54,3 +54,20 @@ Auto-answered questions (unattended run).
 - phase 4 — Scanner false positive on Supabase `.select("weight, goal_weight, …")` column lists → skip comma-separated lowercase identifier lists in non-attribute script literals (fixture added) — code, not copy; no allow-list entry needed.
 - phase 4 — Evidence 4.2: appending `<p>Save your profile</p>` to Topbar.astro made `npm test` fail with `src/components/Topbar.astro:34` (save/your/profile); reverted via git checkout. Final: npm test 112 passed, lint 0, astro check 0 errors, build OK.
   FOLLOW-UP: `npm run dev` exits in this sandbox ("Dev server process exited before becoming ready"); verification used build + preview.
+
+## impl-review (unattended, 2026-10-07)
+
+- impl-review — How would you like to proceed? → Triage findings now — the run's triage rule says to fix warnings and record recurring observations.
+- impl-review — F1 placeholder → "tymczasowy", adjusted → "zmiany" (WARNING, LOW) → Fix now — "przykładowy harmonogram" and "dawka może wymagać dostosowania" restore the English meaning; pins updated.
+- impl-review — F2 "label" → "ulotka" (WARNING, LOW) → Fix now — "informacja o leku" is neutral, because the Ozempic and Wegovy source is the SmPC, not the patient leaflet.
+- impl-review — F3 Welcome "historia terapii" claim (WARNING, LOW) → Fix now — the clause is dropped, since the dashboard only shows the latest dose.
+- impl-review — F4 stray spaces "profilu , aby" / "( 82,5 kg)" (WARNING, LOW) → Fix differently — prettier-plugin-astro re-inserts the newline after `</a>`. The sentence is now "Ustaw swoją wagę w profilu i zobacz cel białkowy oraz plan posiłków." (same meaning, not clinical), and the protein line is built in the frontmatter.
+- impl-review — F5 scanner skips single-word literals in template expressions (WARNING, MEDIUM) → Fix now — literals after `? : { || ?? &&` in children expressions are scanned; fixture added.
+- impl-review — F6 manual rows unverified (OBSERVATION; same class in taper-multi-drug F2 and meal-plan-dietitian-notice F1) → Record as lesson + accepted risk.
+- impl-review — F7 decimal separator display/parse drift (OBSERVATION; same class in therapy-exit-tapering F2) → Record as lesson, no code change.
+- impl-review — F8 to F10 (OBSERVATION, no prior class) → Skip.
+- 10x-lesson — Append this lesson? (two entries) → Append — the fields were written from the review findings, because nobody is present to write them.
+- ACCEPTED RISK: manual rows 2.5, 3.6 and 3.7, and whether the Polish clinical wording is correct, depend on an external browser, native-speaker and clinician review (roadmap open question 7).
+- NEEDS HUMAN CHECK (wording changed in review): TAPER_DISCLAIMER now reads "To przykładowy harmonogram, …"; LONG_GAP_WARNING ends "… dawka może wymagać dostosowania."; the dashboard reads "Zgodnie z informacją o leku {lek} …"; the Mounjaro source is "Mounjaro, amerykańska informacja o leku (DailyMed)"; the weight prompt reads "Ustaw swoją wagę w profilu i zobacz cel białkowy oraz plan posiłków."
+- FOLLOW-UP: Scanner coverage gaps (F8): marker words such as error, invalid, loading and submit; `value` on submit inputs; early return on a stray `</tag>`; `config-status.ts` not scanned.
+- FOLLOW-UP: The taper page shows doses as "0.25 mg" (dot) while the dashboard uses pl-PL commas (F7). The Welcome card title "Plan wyjścia z terapii" differs from the page title "Plan zakończenia terapii". The pre-existing "Źródło: <a>…</a> ." spacing is unchanged.

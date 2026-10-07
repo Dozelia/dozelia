@@ -29,3 +29,17 @@
 - **Problem**: These steps relied on whatever the runner image or `setup-cli@latest` provides. The tooling could not be verified locally, and a change in the image or a flaky pull turns the job red with no real failure. Raised twice: rls-isolation-proof impl-review F2 (unpinned CLI, pg_prove image pull) and account-deletion-cascade-proof impl-review F1 (`psql` assumed preinstalled).
 - **Rule**: Every CI step must call only tools that the job itself installs or pins to a version; never rely on a binary being preinstalled on the runner image.
 - **Applies to**: plan, implement, impl-review
+
+## Format decimals with pl-PL for display, but parse only normalized values
+
+- **Context**: Any page, form or API route that shows or accepts a decimal number (weight in `ProfileForm.tsx` / `/api/profile`, taper doses in `taper.astro` / `parseTaperDose`, protein g/kg on the dashboard).
+- **Problem**: Display and parsing drift apart. polish-screen-copy impl-review F7: the weight placeholder said "82,5" while `WEIGHT_PATTERN` and the API accepted only "82.5", and the taper page showed "0.25 mg" while the dashboard used commas. therapy-exit-tapering impl-review F2: the string "1.0" was rejected because the dose had to match exactly.
+- **Rule**: Render every decimal shown to the user with `toLocaleString("pl-PL")`. Parse only values the browser or server has normalized (a `type="number"` value, or a string normalized before validation), and keep placeholders consistent with what validation accepts.
+- **Applies to**: plan, implement, impl-review
+
+## List every unverifiable manual row with its exact steps under NEEDS HUMAN CHECK
+
+- **Context**: Manual-verification rows in a plan's `## Progress` that need a browser, a native speaker or a clinician, especially in unattended runs (e.g. polish-screen-copy 2.5, 3.6, 3.7).
+- **Problem**: The rows stay unticked with no record of who must check what, and they resurface as review findings in every slice: taper-multi-drug impl-review F2, meal-plan-dietitian-notice impl-review F1, polish-screen-copy impl-review F6.
+- **Rule**: Never tick a manual row you did not verify. For each one, add an entry under `NEEDS HUMAN CHECK` in the change's `decisions.md` with the row ID, the exact steps or text to check, and who must do it (browser user, native speaker, clinician).
+- **Applies to**: implement, impl-review

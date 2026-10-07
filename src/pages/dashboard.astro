@@ -93,6 +93,10 @@ function formatDate(iso: string): string {
 
 const DAYS_FORMS = { one: "dzień", few: "dni", many: "dni" };
 const formatNumber = (value: number): string => value.toLocaleString("pl-PL");
+const proteinRuleText =
+  weight === null
+    ? ""
+    : `${formatNumber(PROTEIN_RULE.gramsPerKg)} g białka na kg Twojej masy ciała (${formatNumber(weight)} kg).`;
 ---
 
 <Layout title="Panel">
@@ -119,8 +123,8 @@ const formatNumber = (value: number): string => value.toLocaleString("pl-PL");
           Ustaw swoją wagę w{" "}
           <a href="/profile" class="text-purple-300 hover:underline">
             profilu
-          </a>
-          , aby zobaczyć cel białkowy i plan posiłków.
+          </a>{" "}
+          i zobacz cel białkowy oraz plan posiłków.
         </p>
       ) : null}
 
@@ -149,15 +153,16 @@ const formatNumber = (value: number): string => value.toLocaleString("pl-PL");
                     Opóźnienie: {cycle.overdueByDays} {plPlural(cycle.overdueByDays, DAYS_FORMS)}
                   </p>
                   <p class="text-sm text-blue-100/80">
-                    Zgodnie z ulotką {drugLabel} pominiętą dawkę można jeszcze przyjąć w ciągu {windowDays}{" "}
+                    Zgodnie z informacją o leku {drugLabel} pominiętą dawkę można jeszcze przyjąć w ciągu {windowDays}{" "}
                     {plPlural(windowDays, DAYS_FORMS)} od zaplanowanego dnia — do {formatDate(cycle.windowClosesOn)}.
                   </p>
                 </>
               ) : null}
               {cycle.state === "missed" ? (
                 <p class="mt-1 text-sm text-blue-100/80">
-                  Zgodnie z ulotką {drugLabel} okno na dawkę zaplanowaną na {formatDate(cycle.missedDoseDate)} już
-                  minęło: pomiń ją i przyjmij kolejną dawkę w swoim zwykłym dniu, {formatDate(cycle.nextDoseDue)}.
+                  Zgodnie z informacją o leku {drugLabel} okno na dawkę zaplanowaną na{" "}
+                  {formatDate(cycle.missedDoseDate)} już minęło: pomiń ją i przyjmij kolejną dawkę w swoim zwykłym dniu,{" "}
+                  {formatDate(cycle.nextDoseDue)}.
                 </p>
               ) : null}
             </>
@@ -184,10 +189,7 @@ const formatNumber = (value: number): string => value.toLocaleString("pl-PL");
               <div class="rounded-lg border border-white/10 bg-white/5 p-4">
                 <p class="text-sm text-blue-100/60">Dzisiejszy cel białkowy</p>
                 <p class="text-2xl font-bold">{proteinTarget.grams}g</p>
-                <p class="mt-2 text-sm text-blue-100/70">
-                  {formatNumber(PROTEIN_RULE.gramsPerKg)} g białka na kg Twojej masy ciała (
-                  {weight && formatNumber(weight)} kg).
-                </p>
+                <p class="mt-2 text-sm text-blue-100/70">{proteinRuleText}</p>
                 {proteinTarget.capped ? <p class="mt-1 text-sm text-blue-100/70">{PROTEIN_GUARD.capNote}</p> : null}
                 <p class="mt-1 text-sm text-blue-100/70">
                   Źródło:{" "}

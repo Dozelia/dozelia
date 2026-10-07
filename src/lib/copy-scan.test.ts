@@ -163,6 +163,23 @@ describe("findEnglishCopy: script code literals", () => {
     ]);
   });
 
+  it("flags single-word literals rendered from a template expression but not comparison operands", () => {
+    const astro = [
+      "---",
+      'const kind = "goal";',
+      "---",
+      '<p>{n} {n === 1 ? "day" : "days"}</p>',
+      '{kind === "goal" ? <p>Cel</p> : null}',
+      '<p>{label ?? "profile"}</p>',
+    ].join("\n");
+    expect(findEnglishCopy(astro, "astro").map((f) => [f.line, f.word])).toEqual([
+      [4, "day"],
+      [4, "days"],
+      [6, "profile"],
+    ]);
+    expect(findEnglishCopy('const a = <p>{ok ? "saved" : null}</p>;', "tsx").map((f) => f.word)).toEqual(["saved"]);
+  });
+
   it("matches whole words only and treats underscore as a word character", () => {
     const source = [
       'const a = "lactose_intolerance flag";',

@@ -14,7 +14,7 @@ export const TAPER_STEP_WEEKS = 4;
 // Required placeholder-schedule notice. Rendered by taper.astro and pinned in taper.test.ts.
 export const TAPER_DISCLAIMER = Object.freeze({
   heading: "Tylko informacyjnie — to nie jest porada medyczna.",
-  body: "To tymczasowy harmonogram, który nie został potwierdzony przez lekarza. Każdą zmianę dawki uzgadniaj z lekarzem, który przepisał lek.",
+  body: "To przykładowy harmonogram, który nie został potwierdzony przez lekarza. Każdą zmianę dawki uzgadniaj z lekarzem, który przepisał lek.",
 });
 
 export function parseTaperDrug(raw: string | null): Drug | null {

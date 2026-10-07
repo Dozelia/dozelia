@@ -120,7 +120,7 @@ describe("cycle disclaimers", () => {
 
   it("pins the long-gap warning wording", () => {
     expect(LONG_GAP_WARNING).toBe(
-      "Pominięto kilka dawek. Skonsultuj się z lekarzem przed wznowieniem — dawka może wymagać zmiany.",
+      "Pominięto kilka dawek. Skonsultuj się z lekarzem przed wznowieniem — dawka może wymagać dostosowania.",
     );
   });
 });

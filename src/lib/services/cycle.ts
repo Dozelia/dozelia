@@ -10,7 +10,7 @@ export const CYCLE_DISCLAIMER = Object.freeze({
 });
 
 export const LONG_GAP_WARNING =
-  "Pominięto kilka dawek. Skonsultuj się z lekarzem przed wznowieniem — dawka może wymagać zmiany.";
+  "Pominięto kilka dawek. Skonsultuj się z lekarzem przed wznowieniem — dawka może wymagać dostosowania.";
 
 function addDays(iso: string, days: number): string {
   return new Date(Date.parse(iso) + days * MS_PER_DAY).toISOString().slice(0, 10);

@@ -19,7 +19,7 @@ export const DRUG_CYCLE_RULES: Record<Drug, DrugCycleRule> = {
     cycleLengthDays: 7,
     missedDoseWindowDays: 4,
     source: {
-      label: "Mounjaro, ulotka amerykańska (DailyMed)",
+      label: "Mounjaro, amerykańska informacja o leku (DailyMed)",
       url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=d2d7da5d-ad07-4228-955f-cf7e355c8cc0",
     },
   },
