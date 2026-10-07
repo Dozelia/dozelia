@@ -281,17 +281,17 @@ None — no schema or data changes.
 
 #### Automated
 
-- [x] 1.1 Scanner fixture tests pass: `npm test`
-- [x] 1.2 Lint passes: `npm run lint`
+- [x] 1.1 Scanner fixture tests pass: `npm test` — d407748
+- [x] 1.2 Lint passes: `npm run lint` — d407748
 
 ### Phase 2: Layout, home, navigation and auth screens
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass: `npm test`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Astro type check passes: `npx astro check`
-- [ ] 2.4 Public and auth pages serve `lang="pl"`, Polish titles and no listed English phrases (curl)
+- [x] 2.1 Unit tests pass: `npm test`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Astro type check passes: `npx astro check`
+- [x] 2.4 Public and auth pages serve `lang="pl"`, Polish titles and no listed English phrases (curl)
 
 #### Manual
 

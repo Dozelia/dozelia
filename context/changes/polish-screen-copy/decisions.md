@@ -16,6 +16,8 @@ Auto-answered questions (unattended run).
 
 - Native-speaker review of the Polish wording of the clinical disclaimers (dashboard cycle notice, meal-plan notice, taper notice, protein guard / opt-out messages) — faithful-translation check, not new content.
 
+- Phase 2: client-side validation messages on sign-in/sign-up (empty fields, bad email, short password, mismatch) read in Polish in a browser; Welcome.astro copy is new Polish text (not a translation) — native-speaker check.
+
 ## FOLLOW-UP
 
 - FOLLOW-UP: S-18 should not re-translate the client-side validation messages in `SignInForm`, `SignUpForm`, `ProfileForm` — S-17 owns them; S-18 owns `src/pages/api/**` and Supabase error mapping (the dashboard/profile `{error}` query-string text stays English until S-18).
@@ -28,3 +30,5 @@ Auto-answered questions (unattended run).
 - plan-review — F3 unlisted auth components / `todayInWarsaw` → Fix in plan — added check note and scope exclusion (lessons.md).
 - plan-review — Verdict SOUND after fixes; report at reviews/plan-review.md.
 - implement — Per-phase execution mode → Delegate to a subagent (Recommended) — keeps context lean
+- phase 2 — Manual-confirmation pause → skipped per autonomy contract; 2.5 left unticked (browser-only) — listed under NEEDS HUMAN CHECK.
+- phase 2 — Verification env → `npm run dev` exits in this sandbox (workerd), so pages were checked with `npm run build` + `npm run preview --port 4399` against local Supabase (.dev.vars, gitignored). Evidence 2.4: `/`, `/auth/signin`, `/auth/signup`, `/auth/confirm-email` return `lang="pl"`, titles Dozelia / Logowanie / Rejestracja / Sprawdź swoją skrzynkę e-mail, 0 hits for Sign in/Sign up/production-ready/Not signed in.
