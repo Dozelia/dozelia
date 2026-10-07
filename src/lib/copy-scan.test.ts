@@ -152,13 +152,14 @@ describe("findEnglishCopy: script code literals", () => {
       'const table = "doses";',
       'const field = "weight";',
       'const kind = "post_injection";',
+      'const cols = "weight, goal_weight, dietary_exclusions";',
       'const a = "Save";',
       'const b = "your profile";',
     ].join("\n");
     expect(findEnglishCopy(source, "ts").map((f) => [f.line, f.word])).toEqual([
-      [4, "save"],
-      [5, "your"],
-      [5, "profile"],
+      [5, "save"],
+      [6, "your"],
+      [6, "profile"],
     ]);
   });
 

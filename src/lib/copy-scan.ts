@@ -372,6 +372,8 @@ export function findEnglishCopy(source: string, kind: CopyKind): CopyFinding[] {
   const findings: CopyFinding[] = [];
   for (const { offset, text, always } of walker.segments) {
     if (!always && !/\s/.test(text) && !/^[A-Z]/.test(text)) continue;
+    // Comma-separated lowercase identifier lists (e.g. Supabase column selects) are code, not copy.
+    if (!always && /^[a-z][a-z0-9_]*(?:\s*,\s*[a-z][a-z0-9_]*)+$/.test(text.trim())) continue;
     const display = text.replace(/\s+/g, " ").trim();
     for (const { word, index } of wordsIn(text)) {
       const lower = word.toLowerCase();
