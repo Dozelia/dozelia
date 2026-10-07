@@ -1,0 +1,86 @@
+export const ERROR_MESSAGES = {
+  invalid_credentials: "Nieprawidłowy adres e-mail lub hasło.",
+  email_taken: "Konto z tym adresem e-mail już istnieje.",
+  weak_password: "Hasło musi mieć co najmniej 6 znaków.",
+  invalid_email: "Podaj prawidłowy adres e-mail.",
+  check_credentials: "Sprawdź adres e-mail i hasło.",
+  rate_limited: "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.",
+  email_not_confirmed: "Potwierdź adres e-mail, zanim się zalogujesz.",
+  signup_disabled: "Rejestracja jest obecnie wyłączona.",
+  service_unavailable: "Usługa jest chwilowo niedostępna. Spróbuj ponownie później.",
+  not_signed_in: "Zaloguj się, aby kontynuować.",
+  save_failed: "Nie udało się zapisać zmian. Spróbuj ponownie.",
+  dose_delete_failed: "Nie udało się usunąć wpisu. Spróbuj ponownie.",
+  account_delete_failed: "Nie udało się usunąć konta. Spróbuj ponownie.",
+  confirm_delete: "Wpisz DELETE, aby potwierdzić.",
+  drug_required: "Wybierz lek.",
+  date_invalid: "Podaj prawidłową datę.",
+  date_in_future: "Data dawki nie może być w przyszłości.",
+  dose_invalid: "Nieprawidłowy wpis dawki.",
+  weight_required: "Podaj swoją wagę.",
+  weight_format: "Podaj liczbę z co najwyżej jedną cyfrą po przecinku.",
+  weight_range: "Podaj wartość od 30 do 300 kg.",
+  email_required: "Podaj adres e-mail.",
+  password_required: "Podaj hasło.",
+  password_confirm_required: "Powtórz hasło.",
+  passwords_mismatch: "Hasła nie są takie same.",
+  invalid_input: "Nieprawidłowe dane. Sprawdź formularz i spróbuj ponownie.",
+  unexpected: "Coś poszło nie tak. Spróbuj ponownie.",
+} as const;
+
+export type ErrorCode = keyof typeof ERROR_MESSAGES;
+
+function isErrorCode(value: string): value is ErrorCode {
+  return Object.hasOwn(ERROR_MESSAGES, value);
+}
+
+/** Polish text for a code from the query string; never returns the input itself. */
+export function errorMessage(code: string | null | undefined): string | null {
+  if (!code) return null;
+  return isErrorCode(code) ? ERROR_MESSAGES[code] : ERROR_MESSAGES.unexpected;
+}
+
+const AUTH_CODES: Record<string, ErrorCode> = {
+  invalid_credentials: "invalid_credentials",
+  user_already_exists: "email_taken",
+  email_exists: "email_taken",
+  weak_password: "weak_password",
+  email_address_invalid: "invalid_email",
+  validation_failed: "check_credentials",
+  over_request_rate_limit: "rate_limited",
+  over_email_send_rate_limit: "rate_limited",
+  email_not_confirmed: "email_not_confirmed",
+  signup_disabled: "signup_disabled",
+};
+
+export function authErrorCode(error: { code?: string } | null | undefined): ErrorCode {
+  const code = error?.code;
+  return code && Object.hasOwn(AUTH_CODES, code) ? AUTH_CODES[code] : "unexpected";
+}
+
+interface IssueLike {
+  message?: string;
+  errors?: IssueLike[][];
+}
+
+function firstKnownCode(issues: IssueLike[]): ErrorCode | null {
+  for (const issue of issues) {
+    if (issue.message && isErrorCode(issue.message)) return issue.message;
+    for (const nested of issue.errors ?? []) {
+      const found = firstKnownCode(nested);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+/** Catalogue code for a zod failure: the first issue's code (also inside invalid_union), else `invalid_input`. */
+export function validationErrorCode(error: { issues: IssueLike[] }): ErrorCode {
+  const first = error.issues.at(0);
+  if (first?.message && isErrorCode(first.message)) return first.message;
+  return firstKnownCode(error.issues) ?? "invalid_input";
+}
+
+export function passwordCharsMissing(n: number): string {
+  return n === 1 ? "Brakuje jeszcze 1 znaku" : `Brakuje jeszcze ${n} znaków`;
+}
