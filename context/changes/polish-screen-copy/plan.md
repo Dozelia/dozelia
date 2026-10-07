@@ -316,6 +316,6 @@ None — no schema or data changes.
 
 #### Automated
 
-- [x] 4.1 Repo-wide scan passes: `npm test`
+- [x] 4.1 Repo-wide scan passes: `npm test` — 6a03284
 - [x] 4.2 A temporary English string makes `npm test` fail with its file and line
-- [x] 4.3 Lint passes: `npm run lint`
+- [x] 4.3 Lint passes: `npm run lint` — 6a03284
