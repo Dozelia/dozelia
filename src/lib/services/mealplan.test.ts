@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterMeals, mealPhaseForCycleDay } from "@/lib/services/mealplan";
+import { filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS, MEAL_PLAN_DISCLAIMER } from "@/lib/services/mealplan";
 import type { DietaryExclusion, Meal, MealPhase } from "@/types";
 
 const PHASES: MealPhase[] = ["post_injection", "mid_cycle", "pre_next_dose"];
@@ -85,5 +85,24 @@ describe("filterMeals never-empty guard", () => {
       meal("soup", 6, true, ["vegan"]),
     ];
     expect(filterMeals(set, ["vegan"], false, "post_injection").length).toBeGreaterThan(1);
+  });
+});
+
+describe("MEAL_PLAN_DISCLAIMER", () => {
+  it("pins the required meal-plan notice wording", () => {
+    expect(MEAL_PLAN_DISCLAIMER.heading).toBe("Tylko informacyjnie — to nie jest porada medyczna.");
+    expect(MEAL_PLAN_DISCLAIMER.body).toBe(
+      "Ten plan posiłków nie zastępuje porady dietetyka ani lekarza. Propozycje posiłków według fazy cyklu mają charakter ogólny i nie zostały zweryfikowane przez dietetyka. Stosuj się do zaleceń lekarza, który przepisał lek, oraz dietetyka.",
+    );
+  });
+});
+
+describe("MEAL_PHASE_LABELS", () => {
+  it("pins the Polish phase labels", () => {
+    expect(MEAL_PHASE_LABELS).toEqual({
+      post_injection: { label: "Po wstrzyknięciu", days: "dni 1–2" },
+      mid_cycle: { label: "Środek cyklu", days: "dni 3–5" },
+      pre_next_dose: { label: "Przed kolejną dawką", days: "dni 6–7+" },
+    });
   });
 });

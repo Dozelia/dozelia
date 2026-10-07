@@ -7,13 +7,13 @@
 export const PROTEIN_RULE = Object.freeze({
   gramsPerKg: 1.2,
   source: Object.freeze({
-    label: "Joint advisory of ACLM, ASN, OMA and TOS, Am J Clin Nutr 2025",
+    label: "Wspólne stanowisko ACLM, ASN, OMA i TOS, Am J Clin Nutr 2025",
     url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12264624/",
   }),
   referenceIntake: Object.freeze({
     gramsPerKg: 0.83,
     source: Object.freeze({
-      label: "Polish adult RDA, NIZP PZH-PIB",
+      label: "Polska norma RDA dla dorosłych, NIZP PZH-PIB",
       url: "https://www.pzh.gov.pl/bialko/",
     }),
   }),
@@ -29,16 +29,24 @@ export const PROTEIN_GUARD = Object.freeze({
   minWeightKg: 50,
   maxGramsPerKg: 2.0,
   lowWeightMessage:
-    "We do not show a protein goal or protein-based meal suggestions for a body weight below 50 kg. Please talk to your doctor or dietitian about how much protein is right for you.",
-  capNote: "This goal is capped at 2.0 g of protein per kg of your body weight.",
+    "Nie pokazujemy celu białkowego ani propozycji posiłków opartych na białku przy masie ciała poniżej 50 kg. Porozmawiaj z lekarzem lub dietetykiem o tym, ile białka jest dla Ciebie odpowiednie.",
+  capNote: "Ten cel jest ograniczony do 2,0 g białka na kg Twojej masy ciała.",
+});
+
+// Notes rendered under the protein goal. Required disclaimer wording, pinned in protein.test.ts.
+export const PROTEIN_CARD_NOTES = Object.freeze({
+  adjustedWeight:
+    "Źródła opierają ten cel na skorygowanej masie ciała osób z otyłością; ta aplikacja używa Twojej rzeczywistej masy ciała.",
+  notReviewed: "To ogólne wskazówki z opublikowanych źródeł. Nie zostały zweryfikowane przez dietetyka.",
 });
 
 // Decision 3: a consent-based yes/no setting, no diagnosis stored. When on, the goal is withheld.
 export const PROTEIN_OPT_OUT = Object.freeze({
-  settingLabel: "My doctor has advised a different protein intake (for example because of kidney disease)",
-  consentStatement: "We store this answer only to hide the protein goal. You can change it at any time.",
+  settingLabel: "Mój lekarz zalecił inne spożycie białka (na przykład z powodu choroby nerek)",
+  consentStatement:
+    "Przechowujemy tę odpowiedź wyłącznie po to, aby ukryć cel białkowy. Możesz ją zmienić w dowolnym momencie.",
   doctorAdvisedMessage:
-    "You told us your doctor has advised a different protein intake, so we do not show a protein goal or protein-based meal suggestions. Please follow the advice of your doctor or dietitian about how much protein is right for you.",
+    "Z Twojej odpowiedzi wynika, że lekarz zalecił inne spożycie białka, więc nie pokazujemy celu białkowego ani propozycji posiłków opartych na białku. Postępuj zgodnie z zaleceniami lekarza lub dietetyka dotyczącymi tego, ile białka jest dla Ciebie odpowiednie.",
 });
 
 export type ProteinWithheldReason = "low_weight" | "doctor_advised";

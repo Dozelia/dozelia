@@ -1,11 +1,18 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import { createClient } from "@/lib/supabase";
-import { filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS } from "@/lib/services/mealplan";
-import { proteinTargetForProfile, PROTEIN_GUARD, PROTEIN_RULE, type ProteinTarget } from "@/lib/services/protein";
-import { doseCycleStatus, todayInWarsaw } from "@/lib/services/cycle";
+import { filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS, MEAL_PLAN_DISCLAIMER } from "@/lib/services/mealplan";
+import {
+  proteinTargetForProfile,
+  PROTEIN_CARD_NOTES,
+  PROTEIN_GUARD,
+  PROTEIN_RULE,
+  type ProteinTarget,
+} from "@/lib/services/protein";
+import { CYCLE_DISCLAIMER, doseCycleStatus, LONG_GAP_WARNING, todayInWarsaw } from "@/lib/services/cycle";
 import { DRUG_CYCLE_RULES, DRUG_LABELS } from "@/lib/drugs";
 import DoseLogForm from "@/components/DoseLogForm.astro";
+import { plPlural } from "@/lib/utils";
 import type { DietaryExclusion, Dose, Meal } from "@/types";
 
 const { user } = Astro.locals;
@@ -76,28 +83,35 @@ const drugLabel = dose ? DRUG_LABELS[dose.drug] : "";
 const windowDays = dose ? DRUG_CYCLE_RULES[dose.drug].missedDoseWindowDays : 0;
 
 function formatDate(iso: string): string {
-  return new Date(Date.parse(iso)).toLocaleDateString("en-GB", {
+  return new Date(Date.parse(iso)).toLocaleDateString("pl-PL", {
     weekday: "short",
     day: "numeric",
     month: "short",
     timeZone: "UTC",
   });
 }
+
+const DAYS_FORMS = { one: "dzień", few: "dni", many: "dni" };
+const formatNumber = (value: number): string => value.toLocaleString("pl-PL");
+const proteinRuleText =
+  weight === null
+    ? ""
+    : `${formatNumber(PROTEIN_RULE.gramsPerKg)} g białka na kg Twojej masy ciała (${formatNumber(weight)} kg).`;
 ---
 
-<Layout title="Dashboard">
+<Layout title="Panel">
   <div class="bg-cosmic flex min-h-screen items-center justify-center p-4">
     <div class="w-full max-w-md rounded-2xl border border-white/10 bg-white/10 p-8 text-white backdrop-blur-xl">
       <h1 class="mb-4 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
-        Dashboard
+        Panel
       </h1>
       <p class="text-blue-100/80">
-        Welcome, <span class="font-semibold text-white">{user?.email}</span>
+        Witaj, <span class="font-semibold text-white">{user?.email}</span>
       </p>
 
       {success ? (
         <p class="mt-4 rounded-lg border border-emerald-500/30 bg-emerald-900/30 px-3 py-2 text-sm text-emerald-300">
-          Saved.
+          Zapisano.
         </p>
       ) : null}
       {error ? (
@@ -106,61 +120,60 @@ function formatDate(iso: string): string {
 
       {showWeightPrompt ? (
         <p class="mt-4 text-sm text-blue-100/80">
-          Set your weight in{" "}
+          Ustaw swoją wagę w{" "}
           <a href="/profile" class="text-purple-300 hover:underline">
-            your profile
+            profilu
           </a>{" "}
-          to see your protein goal and meal plan.
+          i zobacz cel białkowy oraz plan posiłków.
         </p>
       ) : null}
 
-      {!dose ? <DoseLogForm todayIso={todayIso} submitLabel="Log dose" /> : null}
+      {!dose ? <DoseLogForm todayIso={todayIso} submitLabel="Zapisz dawkę" /> : null}
 
       {dose && cycle ? (
         <div class="mt-6 rounded-lg border border-white/10 bg-white/5 p-4">
-          <p class="text-sm text-blue-100/60">Medication</p>
+          <p class="text-sm text-blue-100/60">Lek</p>
           <p class="text-2xl font-bold">{drugLabel}</p>
           {cycle.state === "on_track" ? (
             <>
               <p class="mt-2 text-2xl font-bold">
-                Day {cycle.cycleDay} / {cycle.cycleLengthDays}
+                Dzień {cycle.cycleDay} / {cycle.cycleLengthDays}
               </p>
-              <p class="text-sm text-blue-100/80">Next dose due {formatDate(cycle.nextDoseDue)}</p>
+              <p class="text-sm text-blue-100/80">Termin następnej dawki: {formatDate(cycle.nextDoseDue)}</p>
             </>
           ) : (
             <>
-              <p class="mt-2 text-2xl font-bold">Day {cycle.cycleDay} since your last dose</p>
-              {cycle.state === "due_today" ? <p class="text-sm text-blue-100/80">Next dose due today</p> : null}
+              <p class="mt-2 text-2xl font-bold">Dzień {cycle.cycleDay} od ostatniej dawki</p>
+              {cycle.state === "due_today" ? (
+                <p class="text-sm text-blue-100/80">Termin następnej dawki: dziś</p>
+              ) : null}
               {cycle.state === "overdue" ? (
                 <>
                   <p class="mt-1 font-semibold text-amber-200">
-                    Overdue by {cycle.overdueByDays} {cycle.overdueByDays === 1 ? "day" : "days"}
+                    Opóźnienie: {cycle.overdueByDays} {plPlural(cycle.overdueByDays, DAYS_FORMS)}
                   </p>
                   <p class="text-sm text-blue-100/80">
-                    According to the {drugLabel} label, a missed dose can still be taken within {windowDays} days of the
-                    scheduled day — by {formatDate(cycle.windowClosesOn)}.
+                    Zgodnie z informacją o leku {drugLabel} pominiętą dawkę można jeszcze przyjąć w ciągu {windowDays}{" "}
+                    {plPlural(windowDays, DAYS_FORMS)} od zaplanowanego dnia — do {formatDate(cycle.windowClosesOn)}.
                   </p>
                 </>
               ) : null}
               {cycle.state === "missed" ? (
                 <p class="mt-1 text-sm text-blue-100/80">
-                  According to the {drugLabel} label, the window for the dose due {formatDate(cycle.missedDoseDate)} has
-                  closed: skip it and take your next dose on your usual day, {formatDate(cycle.nextDoseDue)}.
+                  Zgodnie z informacją o leku {drugLabel} okno na dawkę zaplanowaną na{" "}
+                  {formatDate(cycle.missedDoseDate)} już minęło: pomiń ją i przyjmij kolejną dawkę w swoim zwykłym dniu,{" "}
+                  {formatDate(cycle.nextDoseDue)}.
                 </p>
               ) : null}
             </>
           )}
-          {cycle.longGap ? (
-            <p class="mt-2 text-sm text-amber-200">
-              You have missed several doses. Talk to your doctor before restarting — your dose may need to be adjusted.
-            </p>
-          ) : null}
+          {cycle.longGap ? <p class="mt-2 text-sm text-amber-200">{LONG_GAP_WARNING}</p> : null}
           {cycle.state !== "on_track" ? (
             <p
               role="note"
               class="mt-3 rounded-lg border border-amber-500/30 bg-amber-900/30 px-3 py-2 text-sm text-amber-200"
             >
-              <strong>Informational only — not medical advice.</strong> Follow your prescriber&apos;s instructions.
+              <strong>{CYCLE_DISCLAIMER.heading}</strong> {CYCLE_DISCLAIMER.body}
             </p>
           ) : null}
         </div>
@@ -169,21 +182,17 @@ function formatDate(iso: string): string {
       {showPlan ? (
         <div class="mt-6 space-y-4">
           <p role="note" class="rounded-lg border border-amber-500/30 bg-amber-900/30 px-3 py-2 text-sm text-amber-200">
-            <strong>Informational only — not medical advice.</strong> This meal plan does not replace advice from a
-            dietitian or doctor. Meal suggestions by cycle phase are general and have not been reviewed by a dietitian.
-            Follow your prescriber&apos;s and dietitian&apos;s guidance.
+            <strong>{MEAL_PLAN_DISCLAIMER.heading}</strong> {MEAL_PLAN_DISCLAIMER.body}
           </p>
           {proteinTarget?.kind === "goal" ? (
             <>
               <div class="rounded-lg border border-white/10 bg-white/5 p-4">
-                <p class="text-sm text-blue-100/60">Today&apos;s protein goal</p>
+                <p class="text-sm text-blue-100/60">Dzisiejszy cel białkowy</p>
                 <p class="text-2xl font-bold">{proteinTarget.grams}g</p>
-                <p class="mt-2 text-sm text-blue-100/70">
-                  {PROTEIN_RULE.gramsPerKg} g of protein per kg of your body weight ({weight} kg).
-                </p>
+                <p class="mt-2 text-sm text-blue-100/70">{proteinRuleText}</p>
                 {proteinTarget.capped ? <p class="mt-1 text-sm text-blue-100/70">{PROTEIN_GUARD.capNote}</p> : null}
                 <p class="mt-1 text-sm text-blue-100/70">
-                  Source:{" "}
+                  Źródło:{" "}
                   <a
                     href={PROTEIN_RULE.source.url}
                     target="_blank"
@@ -195,7 +204,8 @@ function formatDate(iso: string): string {
                   .
                 </p>
                 <p class="mt-1 text-sm text-blue-100/70">
-                  For comparison, the Polish adult RDA is {PROTEIN_RULE.referenceIntake.gramsPerKg} g/kg (
+                  Dla porównania, polska norma RDA dla dorosłych wynosi{" "}
+                  {formatNumber(PROTEIN_RULE.referenceIntake.gramsPerKg)} g/kg (
                   <a
                     href={PROTEIN_RULE.referenceIntake.source.url}
                     target="_blank"
@@ -206,13 +216,8 @@ function formatDate(iso: string): string {
                   </a>
                   ).
                 </p>
-                <p class="mt-1 text-sm text-blue-100/70">
-                  The sources base this target on adjusted body weight for people with obesity; this app uses your
-                  actual weight.
-                </p>
-                <p class="mt-1 text-sm text-blue-100/70">
-                  This is general guidance from published sources. It has not been reviewed by a dietitian.
-                </p>
+                <p class="mt-1 text-sm text-blue-100/70">{PROTEIN_CARD_NOTES.adjustedWeight}</p>
+                <p class="mt-1 text-sm text-blue-100/70">{PROTEIN_CARD_NOTES.notReviewed}</p>
               </div>
 
               <form method="GET" action="/dashboard">
@@ -225,7 +230,7 @@ function formatDate(iso: string): string {
                     onchange="this.form.requestSubmit()"
                     class="size-4 rounded border-white/20 bg-white/10"
                   />
-                  Nauseous today (show lighter meals only)
+                  Mam dziś nudności (pokaż tylko lżejsze posiłki)
                 </label>
               </form>
 
@@ -235,15 +240,17 @@ function formatDate(iso: string): string {
                     {MEAL_PHASE_LABELS[mealPhase].label} · {MEAL_PHASE_LABELS[mealPhase].days}
                   </p>
                 ) : null}
-                <p class="mb-2 text-sm text-blue-100/60">Meals for today</p>
+                <p class="mb-2 text-sm text-blue-100/60">Posiłki na dziś</p>
                 {filteredMeals.length === 0 ? (
-                  <p class="text-sm text-blue-100/60">No meals match your exclusions for this phase right now.</p>
+                  <p class="text-sm text-blue-100/60">
+                    Obecnie brak posiłków pasujących do Twoich wykluczeń w tej fazie.
+                  </p>
                 ) : (
                   <ul class="space-y-2">
                     {filteredMeals.map((meal) => (
                       <li class="rounded-lg border border-white/10 bg-white/5 p-3">
                         <p class="font-semibold">
-                          {meal.name} <span class="font-normal text-blue-100/60">— {meal.protein_g}g protein</span>
+                          {meal.name} <span class="font-normal text-blue-100/60">— {meal.protein_g} g białka</span>
                         </p>
                         <p class="text-sm text-blue-100/70">{meal.description}</p>
                       </li>
@@ -268,22 +275,22 @@ function formatDate(iso: string): string {
               type="submit"
               class="w-full rounded-lg border border-red-500/30 bg-red-900/20 px-4 py-2 text-sm text-red-300 transition-colors hover:bg-red-900/40"
             >
-              Remove this dose
+              Usuń tę dawkę
             </button>
           </form>
         </div>
       ) : null}
 
-      {dose ? <DoseLogForm todayIso={todayIso} defaultDrug={dose.drug} submitLabel="Log next dose" /> : null}
+      {dose ? <DoseLogForm todayIso={todayIso} defaultDrug={dose.drug} submitLabel="Zapisz kolejną dawkę" /> : null}
 
       <p class="mt-6">
         <a href="/profile" class="text-purple-300 hover:underline">
-          Edit profile
+          Edytuj profil
         </a>
       </p>
       <p class="mt-2">
         <a href="/taper" class="text-purple-300 hover:underline">
-          Therapy exit plan
+          Plan zakończenia terapii
         </a>
       </p>
       <form method="POST" action="/api/auth/signout" class="mt-4">
@@ -291,7 +298,7 @@ function formatDate(iso: string): string {
           type="submit"
           class="rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm transition-colors hover:bg-white/20"
         >
-          Sign out
+          Wyloguj się
         </button>
       </form>
     </div>

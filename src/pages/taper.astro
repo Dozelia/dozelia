@@ -2,7 +2,13 @@
 import Layout from "@/layouts/Layout.astro";
 import { createClient } from "@/lib/supabase";
 import { DRUGS, DRUG_LABELS } from "@/lib/drugs";
-import { TAPER_LADDERS_MG, parseTaperDose, parseTaperDrug, taperScheduleFor } from "@/lib/services/taper";
+import {
+  TAPER_DISCLAIMER,
+  TAPER_LADDERS_MG,
+  parseTaperDose,
+  parseTaperDrug,
+  taperScheduleFor,
+} from "@/lib/services/taper";
 import type { Dose, Drug } from "@/types";
 
 const drugParam = Astro.url.searchParams.get("drug");
@@ -30,24 +36,23 @@ const schedule = selectedDrug && selectedDose !== null ? taperScheduleFor(select
 const doseOptions = selectedDrug ? [...TAPER_LADDERS_MG[selectedDrug]].reverse() : [];
 ---
 
-<Layout title="Therapy exit plan">
+<Layout title="Plan zakończenia terapii">
   <div class="bg-cosmic flex min-h-screen items-center justify-center p-4">
     <div class="w-full max-w-md rounded-2xl border border-white/10 bg-white/10 p-8 text-white backdrop-blur-xl">
       <h1 class="mb-4 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-2xl font-bold text-transparent">
-        Therapy exit plan
+        Plan zakończenia terapii
       </h1>
 
       <p
         role="note"
         class="mb-6 rounded-lg border border-amber-500/30 bg-amber-900/30 px-3 py-2 text-sm text-amber-200"
       >
-        <strong>Informational only — not medical advice.</strong> This is a placeholder schedule that has not been
-        confirmed by a clinician. Agree any change to your dose with your prescriber.
+        <strong>{TAPER_DISCLAIMER.heading}</strong> {TAPER_DISCLAIMER.body}
       </p>
 
       <form method="GET" action="/taper" class="space-y-3">
         <label for="drug" class="block text-sm text-blue-100/80">
-          Medication
+          Lek
         </label>
         <select
           id="drug"
@@ -55,7 +60,7 @@ const doseOptions = selectedDrug ? [...TAPER_LADDERS_MG[selectedDrug]].reverse()
           class="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white"
         >
           <option value="" class="text-black" selected={selectedDrug === null}>
-            Select your medication…
+            Wybierz swój lek…
           </option>
           {DRUGS.map((drug) => (
             <option value={drug} class="text-black" selected={drug === selectedDrug}>
@@ -66,7 +71,7 @@ const doseOptions = selectedDrug ? [...TAPER_LADDERS_MG[selectedDrug]].reverse()
         {selectedDrug && (
           <>
             <label for="dose" class="block text-sm text-blue-100/80">
-              Current {DRUG_LABELS[selectedDrug]} dose (weekly)
+              Aktualna dawka {DRUG_LABELS[selectedDrug]} (tygodniowa)
             </label>
             <select
               id="dose"
@@ -74,7 +79,7 @@ const doseOptions = selectedDrug ? [...TAPER_LADDERS_MG[selectedDrug]].reverse()
               class="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white"
             >
               <option value="" class="text-black" selected={selectedDose === null}>
-                Select your dose…
+                Wybierz swoją dawkę…
               </option>
               {doseOptions.map((dose) => (
                 <option value={String(dose)} class="text-black" selected={dose === selectedDose}>
@@ -88,7 +93,7 @@ const doseOptions = selectedDrug ? [...TAPER_LADDERS_MG[selectedDrug]].reverse()
           type="submit"
           class="w-full rounded-lg bg-purple-600 px-4 py-2 font-medium text-white transition-colors hover:bg-purple-500"
         >
-          Show schedule
+          Pokaż harmonogram
         </button>
       </form>
 
@@ -96,17 +101,19 @@ const doseOptions = selectedDrug ? [...TAPER_LADDERS_MG[selectedDrug]].reverse()
         <table class="mt-6 w-full text-left text-sm">
           <thead class="text-blue-100/60">
             <tr>
-              <th class="pb-2 font-medium">When</th>
-              <th class="pb-2 font-medium">Dose</th>
+              <th class="pb-2 font-medium">Kiedy</th>
+              <th class="pb-2 font-medium">Dawka</th>
             </tr>
           </thead>
           <tbody>
             {schedule.map((step) => (
               <tr class="border-t border-white/10">
                 <td class="py-2">
-                  {step.doseMg === null ? `From week ${step.weekStart}` : `Weeks ${step.weekStart}–${step.weekEnd}`}
+                  {step.doseMg === null
+                    ? `Od tygodnia ${step.weekStart}`
+                    : `Tygodnie ${step.weekStart}–${step.weekEnd}`}
                 </td>
-                <td class="py-2">{step.doseMg === null ? "Stop" : `${step.doseMg} mg, once weekly`}</td>
+                <td class="py-2">{step.doseMg === null ? "Zakończ" : `${step.doseMg} mg, raz w tygodniu`}</td>
               </tr>
             ))}
           </tbody>
@@ -115,7 +122,7 @@ const doseOptions = selectedDrug ? [...TAPER_LADDERS_MG[selectedDrug]].reverse()
 
       <p class="mt-6 text-center text-sm text-blue-100/60">
         <a href="/dashboard" class="text-purple-300 hover:underline">
-          Back to dashboard
+          Wróć do panelu
         </a>
       </p>
     </div>
