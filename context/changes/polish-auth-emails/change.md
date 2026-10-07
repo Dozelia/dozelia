@@ -1,9 +1,9 @@
 ---
 change_id: polish-auth-emails
 title: Polish email templates, applied to the production Supabase project
-status: implemented
+status: impl_reviewed
 created: 2026-10-06
-updated: 2026-10-06
+updated: 2026-10-07
 archived_at: null
 ---
 

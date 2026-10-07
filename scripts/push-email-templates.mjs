@@ -2,10 +2,13 @@
 // Uses the Management API and touches only mailer subject/template fields. Zero dependencies on purpose.
 // Env: SUPABASE_ACCESS_TOKEN (personal access token), SUPABASE_PROJECT_REF. Neither is ever printed.
 import { resolve } from "node:path";
+import { URL } from "node:url";
 import { readEmailTemplates } from "./email-templates.mjs";
 
 const repoRoot = resolve(import.meta.dirname, "..");
+// SUPABASE_API_URL exists only to test against a local mock; never send the access token anywhere else.
 const apiBase = process.env.SUPABASE_API_URL ?? "https://api.supabase.com";
+const LOOPBACK_HOSTS = ["127.0.0.1", "localhost", "[::1]"];
 
 const normalize = (text) =>
   String(text ?? "")
@@ -52,6 +55,15 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   const ref = env.SUPABASE_PROJECT_REF;
   const missing = ["SUPABASE_ACCESS_TOKEN", "SUPABASE_PROJECT_REF"].filter((name) => !env[name]);
   if (missing.length > 0) fail(`Missing required environment variable(s): ${missing.join(", ")}`);
+  if (env.SUPABASE_API_URL !== undefined) {
+    let host;
+    try {
+      host = new URL(env.SUPABASE_API_URL).hostname;
+    } catch {
+      host = undefined;
+    }
+    if (!LOOPBACK_HOSTS.includes(host)) fail("SUPABASE_API_URL may only point at a local mock (127.0.0.1/localhost)");
+  }
 
   let templates;
   try {

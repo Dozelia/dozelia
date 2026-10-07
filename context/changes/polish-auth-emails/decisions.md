@@ -41,3 +41,11 @@ FOLLOW-UP: the app has no password-reset page; the recovery email's link lands o
 - 2.6 Real email from the live project received in Polish — unticked.
 
 FOLLOW-UP: `astro check`/lint need `npx astro sync` first in a fresh worktree (lint reports unresolved `astro:env`/`astro:middleware` types until `.astro/` exists).
+
+## impl-review (unattended)
+
+- impl-review — Proceed option → "Triage findings now" — contract requires triage in this run.
+- impl-review — F1 (WARNING, LOW): `SUPABASE_API_URL` override could send the account access token to any host → Fix now: honour it only for loopback hosts — triage rule (WARNING + LOW → fix). Verified: `https://example.com` and a malformed URL exit 1 before any request; `http://127.0.0.1` mock still reached.
+- impl-review — F2 (WARNING, LOW): production rows 1.7, 2.4–2.6 unverified → Accept as risk — depends on a human with a production Supabase access token and a mail client; this run must never call production.
+- impl-review — F3/F4/F5 (OBSERVATION): fetch network error stack trace, unused `main` export, no TOML unescape → Skip — class not in lessons.md or any other slice review.
+- impl-review — Gates after fix: `npm run lint` PASS, `npx astro check` 0 errors, `npm test` 109 passed, `npm run build` PASS.
