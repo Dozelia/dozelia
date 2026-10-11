@@ -290,24 +290,24 @@ No data or API change. Rollback is a revert of the change's commits.
 
 #### Automated
 
-- [x] 1.1 "Before" text and controls captured for all 15 states from unmodified source
-- [x] 1.2 The harness refuses a non-local `BASE_URL`
-- [x] 1.3 Lint passes: `npm run lint`
+- [x] 1.1 "Before" text and controls captured for all 15 states from unmodified source — a73603a
+- [x] 1.2 The harness refuses a non-local `BASE_URL` — a73603a
+- [x] 1.3 Lint passes: `npm run lint` — a73603a
 
 ### Phase 2: Tapering plan page in the approved design
 
 #### Automated
 
-- [ ] 2.1 Taper text and controls diff empty for all 8 taper states
-- [ ] 2.2 `TAPER_DISCLAIMER` present, solid warning, `role="note"`, never hidden or busy, in every taper state
-- [ ] 2.3 No literal colours and no warning text/tint in `taper.astro` (one-off scan)
-- [ ] 2.4 No `bg-cosmic` in `taper.astro`
-- [ ] 2.5 Every link, button and select in the taper HTML has a minimum-height class of at least 44 px
-- [ ] 2.6 Pinned disclaimer test passes unchanged
-- [ ] 2.7 Lint passes: `npm run lint`
-- [ ] 2.8 Unit tests pass: `npm test`
-- [ ] 2.9 Type check passes: `npx astro check`
-- [ ] 2.10 Build passes: `npm run build`
+- [x] 2.1 Taper text and controls diff empty for all 8 taper states
+- [x] 2.2 `TAPER_DISCLAIMER` present, solid warning, `role="note"`, never hidden or busy, in every taper state
+- [x] 2.3 No literal colours and no warning text/tint in `taper.astro` (one-off scan)
+- [x] 2.4 No `bg-cosmic` in `taper.astro`
+- [x] 2.5 Every link, button and select in the taper HTML has a minimum-height class of at least 44 px
+- [x] 2.6 Pinned disclaimer test passes unchanged
+- [x] 2.7 Lint passes: `npm run lint`
+- [x] 2.8 Unit tests pass: `npm test`
+- [x] 2.9 Type check passes: `npx astro check`
+- [x] 2.10 Build passes: `npm run build`
 
 #### Manual
 

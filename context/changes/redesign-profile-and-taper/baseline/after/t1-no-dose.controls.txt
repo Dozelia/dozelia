@@ -1,0 +1,7 @@
+form action="/taper" method="GET"
+select name="drug"
+option value="" selected=""
+option value="ozempic"
+option value="mounjaro"
+option value="wegovy"
+button type="submit"
