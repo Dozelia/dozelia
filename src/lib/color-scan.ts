@@ -73,3 +73,34 @@ export function findHardCodedColors(source: string): ColorFinding[] {
     match,
   }));
 }
+
+/** An accepted literal colour: `match` occurs exactly `count` times in `file`, with a written `reason`. */
+export interface ColorAllowEntry {
+  file: string;
+  match: string;
+  count: number;
+  reason: string;
+}
+
+export interface FileColorFinding extends ColorFinding {
+  file: string;
+}
+
+/**
+ * Splits findings into those still blocked and allow-list entries that no longer fit. An entry covers its
+ * findings only while the real number of occurrences equals `count`: fewer leaves the entry unused (rotted),
+ * more keeps every occurrence blocked, so an exception cannot silently grow.
+ */
+export function partitionByAllowList(
+  findings: readonly FileColorFinding[],
+  allow: readonly ColorAllowEntry[],
+): { blocked: FileColorFinding[]; unusedEntries: ColorAllowEntry[] } {
+  const covered = new Set<FileColorFinding>();
+  const unusedEntries: ColorAllowEntry[] = [];
+  for (const entry of allow) {
+    const hits = findings.filter((f) => f.file === entry.file && f.match === entry.match);
+    if (hits.length === entry.count) hits.forEach((f) => covered.add(f));
+    if (hits.length < entry.count) unusedEntries.push(entry);
+  }
+  return { blocked: findings.filter((f) => !covered.has(f)), unusedEntries };
+}

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { LEGACY_LITERAL_COLOR_UTILITIES, findHardCodedColors } from "./color-scan";
+import {
+  LEGACY_LITERAL_COLOR_UTILITIES,
+  findHardCodedColors,
+  partitionByAllowList,
+  type ColorAllowEntry,
+  type FileColorFinding,
+} from "./color-scan";
 
 const matches = (source: string) => findHardCodedColors(source).map((f) => f.match);
 
@@ -99,5 +105,45 @@ describe("findHardCodedColors: does not flag", () => {
     expect(
       findHardCodedColors("<style>.a { color: var(--info); background: transparent; border-color: inherit; }</style>"),
     ).toEqual([]);
+  });
+});
+
+describe("partitionByAllowList", () => {
+  const finding = (file: string, match = "bg-red-500", line = 1): FileColorFinding => ({ file, line, match });
+  const entry = (file: string, match = "bg-red-500", count = 1): ColorAllowEntry => ({
+    file,
+    match,
+    count,
+    reason: "brand-mandated logo colour",
+  });
+
+  it("does not block a finding covered by an entry", () => {
+    expect(partitionByAllowList([finding("src/a.astro")], [entry("src/a.astro")])).toEqual({
+      blocked: [],
+      unusedEntries: [],
+    });
+  });
+
+  it("blocks the same match in another file", () => {
+    const other = finding("src/b.astro");
+    expect(partitionByAllowList([finding("src/a.astro"), other], [entry("src/a.astro")]).blocked).toEqual([other]);
+  });
+
+  it("reports an entry that matches nothing as unused", () => {
+    const stale = entry("src/a.astro");
+    expect(partitionByAllowList([], [stale])).toEqual({ blocked: [], unusedEntries: [stale] });
+  });
+
+  it("keeps findings blocked when the count is lower than the real occurrences", () => {
+    const findings = [finding("src/a.astro", "bg-red-500", 1), finding("src/a.astro", "bg-red-500", 2)];
+    const result = partitionByAllowList(findings, [entry("src/a.astro", "bg-red-500", 1)]);
+    expect(result.blocked).toEqual(findings);
+    expect(result.unusedEntries).toEqual([]);
+  });
+
+  it("reports an entry whose count is higher than the real occurrences as unused", () => {
+    const over = entry("src/a.astro", "bg-red-500", 2);
+    const result = partitionByAllowList([finding("src/a.astro")], [over]);
+    expect(result.unusedEntries).toEqual([over]);
   });
 });
