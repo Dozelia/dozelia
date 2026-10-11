@@ -13,6 +13,9 @@ import {
 import { CYCLE_DISCLAIMER, doseCycleStatus, LONG_GAP_WARNING, todayInWarsaw } from "@/lib/services/cycle";
 import { DRUG_CYCLE_RULES, DRUG_LABELS } from "@/lib/drugs";
 import DoseLogForm from "@/components/DoseLogForm.astro";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { plPlural } from "@/lib/utils";
 import type { DietaryExclusion, Dose, Meal } from "@/types";
 
@@ -101,28 +104,28 @@ const proteinRuleText =
 ---
 
 <Layout title="Panel">
-  <div class="bg-cosmic flex min-h-screen items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-2xl border border-white/10 bg-white/10 p-8 text-white backdrop-blur-xl">
-      <h1 class="mb-4 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
-        Panel
-      </h1>
-      <p class="text-blue-100/80">
-        Witaj, <span class="font-semibold text-white">{user?.email}</span>
+  <div class="dark bg-background text-foreground flex min-h-screen items-center justify-center p-4">
+    <Card className="w-full max-w-md gap-0 rounded-2xl p-8">
+      <h1 class="text-foreground mb-4 text-3xl font-bold">Panel</h1>
+      <p class="text-muted-foreground">
+        Witaj, <span class="text-foreground font-semibold">{user?.email}</span>
       </p>
 
       {success ? (
-        <p class="mt-4 rounded-lg border border-emerald-500/30 bg-emerald-900/30 px-3 py-2 text-sm text-emerald-300">
-          Zapisano.
-        </p>
+        <Alert variant="success" role={undefined} className="mt-4 px-3 py-2">
+          <AlertDescription>Zapisano.</AlertDescription>
+        </Alert>
       ) : null}
       {error ? (
-        <p class="mt-4 rounded-lg border border-red-500/30 bg-red-900/30 px-3 py-2 text-sm text-red-300">{error}</p>
+        <Alert variant="destructive" role={undefined} className="mt-4 px-3 py-2">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : null}
 
       {showWeightPrompt ? (
-        <p class="mt-4 text-sm text-blue-100/80">
+        <p class="text-muted-foreground mt-4 text-sm">
           Ustaw swoją wagę w{" "}
-          <a href="/profile" class="text-purple-300 hover:underline">
+          <a href="/profile" class="text-primary hover:underline">
             profilu
           </a>{" "}
           i zobacz cel białkowy oraz plan posiłków.
@@ -132,35 +135,35 @@ const proteinRuleText =
       {!dose ? <DoseLogForm todayIso={todayIso} submitLabel="Zapisz dawkę" /> : null}
 
       {dose && cycle ? (
-        <div class="mt-6 rounded-lg border border-white/10 bg-white/5 p-4">
-          <p class="text-sm text-blue-100/60">Lek</p>
+        <Card className="bg-muted/30 mt-6 gap-0 rounded-lg p-4 shadow-none">
+          <p class="text-muted-foreground text-sm">Lek</p>
           <p class="text-2xl font-bold">{drugLabel}</p>
           {cycle.state === "on_track" ? (
             <>
               <p class="mt-2 text-2xl font-bold">
                 Dzień {cycle.cycleDay} / {cycle.cycleLengthDays}
               </p>
-              <p class="text-sm text-blue-100/80">Termin następnej dawki: {formatDate(cycle.nextDoseDue)}</p>
+              <p class="text-muted-foreground text-sm">Termin następnej dawki: {formatDate(cycle.nextDoseDue)}</p>
             </>
           ) : (
             <>
               <p class="mt-2 text-2xl font-bold">Dzień {cycle.cycleDay} od ostatniej dawki</p>
               {cycle.state === "due_today" ? (
-                <p class="text-sm text-blue-100/80">Termin następnej dawki: dziś</p>
+                <p class="text-muted-foreground text-sm">Termin następnej dawki: dziś</p>
               ) : null}
               {cycle.state === "overdue" ? (
                 <>
-                  <p class="mt-1 font-semibold text-amber-200">
+                  <p class="text-warning mt-1 font-semibold">
                     Opóźnienie: {cycle.overdueByDays} {plPlural(cycle.overdueByDays, DAYS_FORMS)}
                   </p>
-                  <p class="text-sm text-blue-100/80">
+                  <p class="text-muted-foreground text-sm">
                     Zgodnie z informacją o leku {drugLabel} pominiętą dawkę można jeszcze przyjąć w ciągu {windowDays}{" "}
                     {plPlural(windowDays, DAYS_FORMS)} od zaplanowanego dnia — do {formatDate(cycle.windowClosesOn)}.
                   </p>
                 </>
               ) : null}
               {cycle.state === "missed" ? (
-                <p class="mt-1 text-sm text-blue-100/80">
+                <p class="text-muted-foreground mt-1 text-sm">
                   Zgodnie z informacją o leku {drugLabel} okno na dawkę zaplanowaną na{" "}
                   {formatDate(cycle.missedDoseDate)} już minęło: pomiń ją i przyjmij kolejną dawkę w swoim zwykłym dniu,{" "}
                   {formatDate(cycle.nextDoseDue)}.
@@ -168,68 +171,75 @@ const proteinRuleText =
               ) : null}
             </>
           )}
-          {cycle.longGap ? <p class="mt-2 text-sm text-amber-200">{LONG_GAP_WARNING}</p> : null}
+          {cycle.longGap ? <p class="text-warning mt-2 text-sm">{LONG_GAP_WARNING}</p> : null}
           {cycle.state !== "on_track" ? (
-            <p
-              role="note"
-              class="mt-3 rounded-lg border border-amber-500/30 bg-amber-900/30 px-3 py-2 text-sm text-amber-200"
-            >
-              <strong>{CYCLE_DISCLAIMER.heading}</strong> {CYCLE_DISCLAIMER.body}
-            </p>
+            <Alert variant="warning" role="note" className="mt-3 px-3 py-2">
+              <AlertDescription>
+                <p>
+                  <strong>{CYCLE_DISCLAIMER.heading}</strong> {CYCLE_DISCLAIMER.body}
+                </p>
+              </AlertDescription>
+            </Alert>
           ) : null}
-        </div>
+        </Card>
       ) : null}
 
       {showPlan ? (
         <div class="mt-6 space-y-4">
-          <p role="note" class="rounded-lg border border-amber-500/30 bg-amber-900/30 px-3 py-2 text-sm text-amber-200">
-            <strong>{MEAL_PLAN_DISCLAIMER.heading}</strong> {MEAL_PLAN_DISCLAIMER.body}
-          </p>
+          <Alert variant="warning" role="note" className="px-3 py-2">
+            <AlertDescription>
+              <p>
+                <strong>{MEAL_PLAN_DISCLAIMER.heading}</strong> {MEAL_PLAN_DISCLAIMER.body}
+              </p>
+            </AlertDescription>
+          </Alert>
           {proteinTarget?.kind === "goal" ? (
             <>
-              <div class="rounded-lg border border-white/10 bg-white/5 p-4">
-                <p class="text-sm text-blue-100/60">Dzisiejszy cel białkowy</p>
+              <Card className="bg-muted/30 gap-0 rounded-lg p-4 shadow-none">
+                <p class="text-muted-foreground text-sm">Dzisiejszy cel białkowy</p>
                 <p class="text-2xl font-bold">{proteinTarget.grams}g</p>
-                <p class="mt-2 text-sm text-blue-100/70">{proteinRuleText}</p>
-                {proteinTarget.capped ? <p class="mt-1 text-sm text-blue-100/70">{PROTEIN_GUARD.capNote}</p> : null}
-                <p class="mt-1 text-sm text-blue-100/70">
+                <p class="text-muted-foreground mt-2 text-sm">{proteinRuleText}</p>
+                {proteinTarget.capped ? (
+                  <p class="text-muted-foreground mt-1 text-sm">{PROTEIN_GUARD.capNote}</p>
+                ) : null}
+                <p class="text-muted-foreground mt-1 text-sm">
                   Źródło:{" "}
                   <a
                     href={PROTEIN_RULE.source.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="text-purple-300 hover:underline"
+                    class="text-primary hover:underline"
                   >
                     {PROTEIN_RULE.source.label}
                   </a>
                   .
                 </p>
-                <p class="mt-1 text-sm text-blue-100/70">
+                <p class="text-muted-foreground mt-1 text-sm">
                   Dla porównania, polska norma RDA dla dorosłych wynosi{" "}
                   {formatNumber(PROTEIN_RULE.referenceIntake.gramsPerKg)} g/kg (
                   <a
                     href={PROTEIN_RULE.referenceIntake.source.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="text-purple-300 hover:underline"
+                    class="text-primary hover:underline"
                   >
                     {PROTEIN_RULE.referenceIntake.source.label}
                   </a>
                   ).
                 </p>
-                <p class="mt-1 text-sm text-blue-100/70">{PROTEIN_CARD_NOTES.adjustedWeight}</p>
-                <p class="mt-1 text-sm text-blue-100/70">{PROTEIN_CARD_NOTES.notReviewed}</p>
-              </div>
+                <p class="text-muted-foreground mt-1 text-sm">{PROTEIN_CARD_NOTES.adjustedWeight}</p>
+                <p class="text-muted-foreground mt-1 text-sm">{PROTEIN_CARD_NOTES.notReviewed}</p>
+              </Card>
 
               <form method="GET" action="/dashboard">
-                <label class="flex items-center gap-2 text-sm text-blue-100/80">
+                <label class="text-muted-foreground flex items-center gap-2 text-sm">
                   <input
                     type="checkbox"
                     name="nausea"
                     value="1"
                     checked={nausea}
                     onchange="this.form.requestSubmit()"
-                    class="size-4 rounded border-white/20 bg-white/10"
+                    class="border-input accent-primary size-4 rounded"
                   />
                   Mam dziś nudności (pokaż tylko lżejsze posiłki)
                 </label>
@@ -237,23 +247,23 @@ const proteinRuleText =
 
               <div>
                 {mealPhase ? (
-                  <p class="text-sm font-semibold text-purple-200">
+                  <p class="text-primary text-sm font-semibold">
                     {MEAL_PHASE_LABELS[mealPhase].label} · {MEAL_PHASE_LABELS[mealPhase].days}
                   </p>
                 ) : null}
-                <p class="mb-2 text-sm text-blue-100/60">Posiłki na dziś</p>
+                <p class="text-muted-foreground mb-2 text-sm">Posiłki na dziś</p>
                 {filteredMeals.length === 0 ? (
-                  <p class="text-sm text-blue-100/60">
+                  <p class="text-muted-foreground text-sm">
                     Obecnie brak posiłków pasujących do Twoich wykluczeń w tej fazie.
                   </p>
                 ) : (
                   <ul class="space-y-2">
                     {filteredMeals.map((meal) => (
-                      <li class="rounded-lg border border-white/10 bg-white/5 p-3">
+                      <li class="border-border bg-muted/30 rounded-lg border p-3">
                         <p class="font-semibold">
-                          {meal.name} <span class="font-normal text-blue-100/60">— {meal.protein_g} g białka</span>
+                          {meal.name} <span class="text-muted-foreground font-normal">— {meal.protein_g} g białka</span>
                         </p>
-                        <p class="text-sm text-blue-100/70">{meal.description}</p>
+                        <p class="text-muted-foreground text-sm">{meal.description}</p>
                       </li>
                     ))}
                   </ul>
@@ -262,22 +272,16 @@ const proteinRuleText =
             </>
           ) : null}
           {proteinTarget?.kind === "withheld" ? (
-            <p
-              role="note"
-              class="rounded-lg border border-amber-500/30 bg-amber-900/30 px-3 py-2 text-sm text-amber-200"
-            >
-              {proteinTarget.message}
-            </p>
+            <Alert variant="warning" role="note" className="px-3 py-2">
+              <AlertDescription>{proteinTarget.message}</AlertDescription>
+            </Alert>
           ) : null}
 
           <form method="POST" action="/api/doses/delete">
             <input type="hidden" name="dose_id" value={dose?.id} />
-            <button
-              type="submit"
-              class="w-full rounded-lg border border-red-500/30 bg-red-900/20 px-4 py-2 text-sm text-red-300 transition-colors hover:bg-red-900/40"
-            >
+            <Button type="submit" variant="destructive" className="w-full">
               Usuń tę dawkę
-            </button>
+            </Button>
           </form>
         </div>
       ) : null}
@@ -285,23 +289,20 @@ const proteinRuleText =
       {dose ? <DoseLogForm todayIso={todayIso} defaultDrug={dose.drug} submitLabel="Zapisz kolejną dawkę" /> : null}
 
       <p class="mt-6">
-        <a href="/profile" class="text-purple-300 hover:underline">
+        <a href="/profile" class="text-primary hover:underline">
           Edytuj profil
         </a>
       </p>
       <p class="mt-2">
-        <a href="/taper" class="text-purple-300 hover:underline">
+        <a href="/taper" class="text-primary hover:underline">
           Plan zakończenia terapii
         </a>
       </p>
       <form method="POST" action="/api/auth/signout" class="mt-4">
-        <button
-          type="submit"
-          class="rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm transition-colors hover:bg-white/20"
-        >
+        <Button type="submit" variant="outline">
           Wyloguj się
-        </button>
+        </Button>
       </form>
-    </div>
+    </Card>
   </div>
 </Layout>

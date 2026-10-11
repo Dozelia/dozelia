@@ -1,5 +1,7 @@
 ---
 import { DRUGS, DRUG_LABELS } from "@/lib/drugs";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import type { Drug } from "@/types";
 
 interface Props {
@@ -13,40 +15,29 @@ const { todayIso, defaultDrug, submitLabel } = Astro.props;
 
 <form method="POST" action="/api/doses" class="mt-6 space-y-3">
   <fieldset class="space-y-2">
-    <legend class="mb-1 text-sm text-blue-100/80">Lek</legend>
+    <legend class="text-muted-foreground mb-1 text-sm">Lek</legend>
     {DRUGS.map((drug) => (
-      <label class="flex items-center gap-2 text-sm text-blue-100/80">
+      <label class="text-muted-foreground flex items-center gap-2 text-sm">
         <input
           type="radio"
           name="drug"
           value={drug}
           checked={drug === defaultDrug}
           required
-          class="size-4 border-white/20 bg-white/10"
+          class="border-input accent-primary size-4"
         />
         {DRUG_LABELS[drug]}
       </label>
     ))}
   </fieldset>
   <div>
-    <label for="dose_date" class="mb-1 block text-sm text-blue-100/80">
+    <label for="dose_date" class="text-muted-foreground mb-1 block text-sm">
       {" "}
       Data dawki{" "}
     </label>
-    <input
-      id="dose_date"
-      name="dose_date"
-      type="date"
-      required
-      max={todayIso}
-      value={todayIso}
-      class="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white outline-none focus:border-purple-300"
-    />
+    <Input id="dose_date" name="dose_date" type="date" required max={todayIso} value={todayIso} />
   </div>
-  <button
-    type="submit"
-    class="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm transition-colors hover:bg-white/20"
-  >
+  <Button type="submit" variant="outline" className="w-full">
     {submitLabel}
-  </button>
+  </Button>
 </form>

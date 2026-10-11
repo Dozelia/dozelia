@@ -39,3 +39,24 @@ Unattended run. Each question below was auto-answered with the option the planne
 ## NEEDS HUMAN CHECK
 
 - 1.6 (browser user): `npm run dev`, open `/dashboard` and `/`; confirm both look unchanged (nothing uses the new tokens yet; only global.css, button.tsx destructive text colour and new unused ui files changed).
+- implement — Phase 3 exec mode → Delegate to a subagent (Recommended) — same mode carried forward; gates, baseline diff and commits ran here.
+- implement — dev server: `astro dev` daemonizes on :4322 (4321 was taken); one stale Vite dep cache 500 (`@radix-ui_react-slot` optimize-deps) after the build ran concurrently; fixed by restarting the dev server.
+- implement — Baseline/after capture used synthetic accounts `baseline-<ts>@example.com` on LOCAL Supabase, deleted via `/api/account/delete` after each run (`/?deleted=1` returned).
+
+## Verification evidence
+
+- 3.8 ticked: stripped `/dashboard` text, 5 states (no weight/no dose; weight+dose; `?nausea=1`; `?success=1`; `?error=save_failed`), identical before vs after (`diff` SAME ×5) against `baseline/*.txt`.
+- 3.9 ticked: after-HTML contains `data-slot="card"` (3), `data-slot="alert"` (1), `data-slot="input"` (1), `data-slot="button"` (3) and exactly one `role="note"` as before (weight+dose state).
+- 3.6 ticked: temporary `text-red-500` on dashboard.astro made `color-scan.repo.test.ts` fail (`dashboard.astro:291 text-red-500`); reverted (file identical to pre-break copy).
+- 3.7 ticked: UI rule at CLAUDE.md:51, BEGIN marker at :65.
+
+## NEEDS HUMAN CHECK (browser user)
+
+- 3.10: open `/dashboard` signed in (weight set, dose logged) at `npm run dev`. Check: still a dark single-column card; the three notices (meal-plan disclaimer; cycle disclaimer when dose overdue/missed; withheld protein note) look like warning-tinted boxes; `?success=1` and `?error=save_failed` messages visibly distinct; the "Usuń tę dawkę" button reads as destructive; Alert text colour overrides and the nested card tint (`bg-muted/30`) look right.
+- 3.11: tick "Mam dziś nudności" → page reloads with filtered meals; log a dose via the form; delete the dose with "Usuń tę dawkę".
+- 3.12: sign up, delete the account via profile, land on `/?deleted=1`; read the info Banner (now `color-mix` of `--info` with `--background`/`--foreground`, light tokens) — text must be legible.
+- 1.6: open `/dashboard` and `/` before/after S-21 — `/` (and its Banner) should look unchanged apart from the info banner colours.
+
+## FOLLOW-UP
+
+- FOLLOW-UP: `alert.tsx`/`card.tsx`/`input.tsx` from shadcn initially imported `cn` from a bogus npm package `cn`; imports were rewritten to `@/lib/utils` and the stray dependency removed. `node_modules/cn` may linger locally (harmless).

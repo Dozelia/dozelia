@@ -291,18 +291,18 @@ None. There is no data or API change. Rollback is a revert of the change's commi
 
 #### Automated
 
-- [ ] 3.1 Dashboard colour gate passes: `npx vitest run src/lib/color-scan.repo.test.ts`
-- [ ] 3.2 Full unit suite passes, including the pinned disclaimer tests: `npm test`
-- [ ] 3.3 Lint passes: `npm run lint`
-- [ ] 3.4 Type check passes: `npx astro check`
-- [ ] 3.5 Build passes: `npm run build`
-- [ ] 3.6 Gate is real: a temporary `text-red-500` in `dashboard.astro` fails the repo test
-- [ ] 3.7 The UI rule sits outside the `10x-cli` markers
+- [x] 3.1 Dashboard colour gate passes: `npx vitest run src/lib/color-scan.repo.test.ts`
+- [x] 3.2 Full unit suite passes, including the pinned disclaimer tests: `npm test`
+- [x] 3.3 Lint passes: `npm run lint`
+- [x] 3.4 Type check passes: `npx astro check`
+- [x] 3.5 Build passes: `npm run build`
+- [x] 3.6 Gate is real: a temporary `text-red-500` in `dashboard.astro` fails the repo test
+- [x] 3.7 The UI rule sits outside the `10x-cli` markers
 
 #### Manual
 
-- [ ] 3.8 Rendered dashboard text per state matches the Phase 3 baseline
-- [ ] 3.9 `/dashboard` HTML contains the card, alert and input data-slots, and the notices keep `role="note"`
+- [x] 3.8 Rendered dashboard text per state matches the Phase 3 baseline
+- [x] 3.9 `/dashboard` HTML contains the card, alert and input data-slots, and the notices keep `role="note"`
 - [ ] 3.10 Dashboard is still a dark single-column card close to today's, with distinct notices, messages and delete button
 - [ ] 3.11 Nausea toggle, dose logging and dose deletion still work in a browser
 - [ ] 3.12 Home-page account-deleted info banner is legible
