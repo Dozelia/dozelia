@@ -158,3 +158,21 @@ describe("API routes and pages", () => {
     },
   );
 });
+
+describe("catalogue numbers match the validation rules", () => {
+  const read = (path: string) => readFileSync(join(__dirname, "../..", path), "utf8");
+
+  it("weak_password matches the sign-up form and Supabase minimum", () => {
+    expect(read("src/components/auth/SignUpForm.tsx")).toContain("const MIN_PASSWORD_LENGTH = 6;");
+    expect(read("supabase/config.toml")).toMatch(/^minimum_password_length = 6$/m);
+    expect(ERROR_MESSAGES.weak_password).toContain("6 znaków");
+  });
+
+  it("weight_range matches the profile form and API bounds", () => {
+    const form = read("src/components/profile/ProfileForm.tsx");
+    expect(form).toContain("const MIN_WEIGHT = 30;");
+    expect(form).toContain("const MAX_WEIGHT = 300;");
+    expect(read("src/pages/api/profile.ts")).toContain('.min(30, "weight_range").max(300, "weight_range")');
+    expect(ERROR_MESSAGES.weight_range).toContain("od 30 do 300 kg");
+  });
+});

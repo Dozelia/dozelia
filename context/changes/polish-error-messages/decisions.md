@@ -61,3 +61,11 @@ Not triggered (would need hammering the rate limit or production config), taken 
 - plan-review — F3 union errors on goal_weight → descend into invalid_union nested errors (vs. rewriting the schema) — smaller scope, no validation rule change.
 - plan-review — F4 source scan scope → match on redirect calls only — keeps console.error logging allowed.
 - plan-review — Phase "pause for human confirmation" notes → left as is; browser-only items will go under NEEDS HUMAN CHECK at implementation, not waited on.
+
+## Implementation review (2026-10-11)
+
+- impl-review — How to proceed after the review? → Triage findings now — the autonomy contract requires triage in this run.
+- impl-review — F1 (WARNING, LOW) catalogue numbers not tied to validation bounds → Fix now: a unit test pins 6 / 30–300 against SignUpForm, ProfileForm, api/profile.ts and supabase/config.toml — LOW impact WARNING, so the triage rule says fix. Verified: changing MAX_WEIGHT to 250 turned the test red, then the value was restored.
+- impl-review — F2 (OBSERVATION) validationErrorCode searches every issue → Skip — benign, and this class does not appear in lessons.md or another slice's review.
+- impl-review — F3 (OBSERVATION) source scan misses indirect raw text → Skip — the page-side errorMessage fallback still blocks it, and the class has no precedent.
+- impl-review — Manual rows 1.3, 2.9, 3.6–3.9 → still unticked, already listed under NEEDS HUMAN CHECK above. Nothing new was verified in a browser.

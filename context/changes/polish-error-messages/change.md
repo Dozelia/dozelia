@@ -1,7 +1,7 @@
 ---
 change_id: polish-error-messages
 title: Every error and validation message is in Polish, including sign-in and sign-up
-status: implemented
+status: impl_reviewed
 created: 2026-10-06
 updated: 2026-10-11
 archived_at: null
