@@ -316,25 +316,25 @@ No data or API change. Rollback is a revert of the slice's commits.
 
 #### Automated
 
-- [x] 1.1 All 15 states captured into `baseline/before/` from the unmodified tree
-- [x] 1.2 Sign-in error states contain the catalogue text and hide raw query text
-- [x] 1.3 Both confirm-email variants captured (dev and preview)
-- [x] 1.4 `baseline/literals-before.txt` contains the client-only strings
-- [x] 1.5 No synthetic capture account remains in the local database
-- [x] 1.6 Lint passes: `npm run lint`
+- [x] 1.1 All 15 states captured into `baseline/before/` from the unmodified tree — 0a03578
+- [x] 1.2 Sign-in error states contain the catalogue text and hide raw query text — 0a03578
+- [x] 1.3 Both confirm-email variants captured (dev and preview) — 0a03578
+- [x] 1.4 `baseline/literals-before.txt` contains the client-only strings — 0a03578
+- [x] 1.5 No synthetic capture account remains in the local database — 0a03578
+- [x] 1.6 Lint passes: `npm run lint` — 0a03578
 
 ### Phase 2: Auth screens and shared auth components
 
 #### Automated
 
-- [ ] 2.1 Auth states 4–13 diff empty against `before/`
-- [ ] 2.2 Field wiring unit test passes: `npx vitest run src/components/auth`
-- [ ] 2.3 `ProfileForm.tsx` still type-checks unchanged: `npx astro check`
-- [ ] 2.4 Full unit suite passes: `npm test`
-- [ ] 2.5 Lint passes: `npm run lint`
-- [ ] 2.6 Build passes: `npm run build`
-- [ ] 2.7 One-off colour scan over the auth pages and components finds nothing
-- [ ] 2.8 Smoke test passes against dev: `npm run smoke`
+- [x] 2.1 Auth states 4–13 diff empty against `before/`
+- [x] 2.2 Field wiring unit test passes: `npx vitest run src/components/auth`
+- [x] 2.3 `ProfileForm.tsx` still type-checks unchanged: `npx astro check`
+- [x] 2.4 Full unit suite passes: `npm test`
+- [x] 2.5 Lint passes: `npm run lint`
+- [x] 2.6 Build passes: `npm run build`
+- [x] 2.7 One-off colour scan over the auth pages and components finds nothing
+- [x] 2.8 Smoke test passes against dev: `npm run smoke`
 
 #### Manual
 
