@@ -1,14 +1,15 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase";
+import { validationErrorCode } from "@/lib/errors";
 
 export const prerender = false;
 
 const decimalKg = z
   .string()
-  .regex(/^\d{1,3}(\.\d)?$/, "Enter a number with at most 1 decimal place")
+  .regex(/^\d{1,3}(\.\d)?$/, "weight_format")
   .transform(Number)
-  .pipe(z.number().min(30).max(300));
+  .pipe(z.number().min(30, "weight_range").max(300, "weight_range"));
 
 const ProfileUpdateSchema = z.object({
   weight: decimalKg,
@@ -31,18 +32,17 @@ export const POST: APIRoute = async (context) => {
     doctor_advised_different_protein,
   });
   if (!parsed.success) {
-    const message = parsed.error.issues[0]?.message ?? "Invalid input";
-    return context.redirect(`/profile?error=${encodeURIComponent(message)}`);
+    return context.redirect(`/profile?error=${validationErrorCode(parsed.error)}`);
   }
 
   const supabase = createClient(context.request.headers, context.cookies);
   if (!supabase) {
-    return context.redirect(`/profile?error=${encodeURIComponent("Supabase is not configured")}`);
+    return context.redirect("/profile?error=service_unavailable");
   }
 
   const user = context.locals.user;
   if (!user) {
-    return context.redirect(`/profile?error=${encodeURIComponent("You must be signed in")}`);
+    return context.redirect("/profile?error=not_signed_in");
   }
 
   const {
@@ -63,7 +63,9 @@ export const POST: APIRoute = async (context) => {
     .eq("id", user.id);
 
   if (error) {
-    return context.redirect(`/profile?error=${encodeURIComponent(error.message)}`);
+    // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the URL
+    console.error("profile update failed", { code: error.code, message: error.message });
+    return context.redirect("/profile?error=save_failed");
   }
 
   return context.redirect("/profile?success=1");

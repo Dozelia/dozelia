@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ERROR_MESSAGES, authErrorCode, errorMessage, passwordCharsMissing, validationErrorCode } from "./errors";
 
@@ -118,4 +120,41 @@ describe("passwordCharsMissing", () => {
     expect(passwordCharsMissing(2)).toBe("Brakuje jeszcze 2 znaków");
     expect(passwordCharsMissing(5)).toBe("Brakuje jeszcze 5 znaków");
   });
+});
+
+describe("API routes and pages", () => {
+  const apiDir = join(__dirname, "../pages/api");
+  const walk = (dir: string): string[] =>
+    readdirSync(dir).flatMap((name) => {
+      const path = join(dir, name);
+      return statSync(path).isDirectory() ? walk(path) : [path];
+    });
+  const routes = walk(apiDir).filter((f) => f.endsWith(".ts"));
+  const redirects = routes.flatMap((file) =>
+    [...readFileSync(file, "utf8").matchAll(/context\.redirect\(([\s\S]*?)\);/g)].map((m) => ({
+      file: relative(apiDir, file),
+      call: m[1],
+    })),
+  );
+
+  it("scans the route files", () => {
+    expect(routes.length).toBeGreaterThanOrEqual(7);
+    expect(redirects.length).toBeGreaterThan(15);
+  });
+
+  it("never passes raw error text or a hard-coded literal to a redirect", () => {
+    const bad = redirects.filter(
+      ({ call }) =>
+        call.includes("error.message") || call.includes("issues[0]?.message") || call.includes('encodeURIComponent("'),
+    );
+    expect(bad).toEqual([]);
+  });
+
+  it.each(["auth/signin", "auth/signup", "dashboard", "profile"])(
+    "page %s resolves errors through errorMessage",
+    (page) => {
+      const source = readFileSync(join(__dirname, `../pages/${page}.astro`), "utf8");
+      expect(source).toContain("errorMessage");
+    },
+  );
 });

@@ -330,8 +330,8 @@ Old bookmarked URLs carrying English `?error=` text now show the Polish fallback
 
 #### Automated
 
-- [x] 1.1 Unit tests pass: `npm test`
-- [x] 1.2 Lint passes: `npm run lint`
+- [x] 1.1 Unit tests pass: `npm test` — cd90cd5
+- [x] 1.2 Lint passes: `npm run lint` — cd90cd5
 
 #### Manual
 
@@ -341,14 +341,14 @@ Old bookmarked URLs carrying English `?error=` text now show the Polish fallback
 
 #### Automated
 
-- [ ] 2.1 Unit tests including the source scan pass: `npm test`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Astro type check passes: `npx astro check`
-- [ ] 2.4 Build passes: `npm run build`
-- [ ] 2.5 Smoke passes against a local preview with local Supabase: `npm run smoke`
-- [ ] 2.6 curl future `dose_date` → `/dashboard?error=date_in_future` and Polish text in dashboard HTML
-- [ ] 2.7 curl `weight=500` → `/profile?error=weight_range` and Polish text in profile HTML
-- [ ] 2.8 curl valid `weight` with `goal_weight=500` → `/profile?error=weight_range` (union path)
+- [x] 2.1 Unit tests including the source scan pass: `npm test`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Astro type check passes: `npx astro check`
+- [x] 2.4 Build passes: `npm run build`
+- [x] 2.5 Smoke passes against a local preview with local Supabase: `npm run smoke`
+- [x] 2.6 curl future `dose_date` → `/dashboard?error=date_in_future` and Polish text in dashboard HTML
+- [x] 2.7 curl `weight=500` → `/profile?error=weight_range` and Polish text in profile HTML
+- [x] 2.8 curl valid `weight` with `goal_weight=500` → `/profile?error=weight_range` (union path)
 
 #### Manual
 

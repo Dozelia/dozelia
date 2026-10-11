@@ -36,7 +36,7 @@ async function request(path, { method = "GET", form } = {}) {
     body: form ? new URLSearchParams(form).toString() : undefined,
   });
   storeCookies(response);
-  return { status: response.status, location: response.headers.get("location") ?? "" };
+  return { status: response.status, location: response.headers.get("location") ?? "", body: await response.text() };
 }
 
 const steps = [
@@ -48,9 +48,24 @@ const steps = [
     { status: 302, location: "/auth/confirm-email" },
   ],
   [
+    "signup rejects existing email",
+    () => request("/api/auth/signup", { method: "POST", form: { email, password } }),
+    { status: 302, location: "/auth/signup?error=email_taken" },
+  ],
+  [
     "signin rejects wrong password",
     () => request("/api/auth/signin", { method: "POST", form: { email, password: "wrong" } }),
-    { status: 302, location: "/auth/signin?error=" },
+    { status: 302, location: "/auth/signin?error=invalid_credentials" },
+  ],
+  [
+    "signin page shows Polish error",
+    () => request("/auth/signin?error=invalid_credentials"),
+    { status: 200, bodyIncludes: "Nieprawidłowy adres e-mail lub hasło." },
+  ],
+  [
+    "signin page hides raw query text",
+    () => request("/auth/signin?error=Invalid%20login%20credentials"),
+    { status: 200, bodyIncludes: "Coś poszło nie tak. Spróbuj ponownie.", bodyExcludes: "Invalid login credentials" },
   ],
   [
     "signin accepts correct password",
@@ -73,7 +88,7 @@ const steps = [
   [
     "signin is rejected after account deletion",
     () => request("/api/auth/signin", { method: "POST", form: { email, password } }),
-    { status: 302, location: "/auth/signin?error=" },
+    { status: 302, location: "/auth/signin?error=invalid_credentials" },
   ],
 ];
 
@@ -82,7 +97,9 @@ for (const [name, run, expected] of steps) {
   const actual = await run();
   const ok =
     actual.status === expected.status &&
-    (expected.location === undefined || actual.location.startsWith(expected.location));
+    (expected.location === undefined || actual.location.startsWith(expected.location)) &&
+    (expected.bodyIncludes === undefined || actual.body.includes(expected.bodyIncludes)) &&
+    (expected.bodyExcludes === undefined || !actual.body.includes(expected.bodyExcludes));
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}  -> ${actual.status} ${actual.location}`);
   if (!ok) {
     failed++;

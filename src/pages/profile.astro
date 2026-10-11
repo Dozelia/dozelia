@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import { errorMessage } from "@/lib/errors";
 import ProfileForm from "@/components/profile/ProfileForm";
 import DeleteAccountForm from "@/components/profile/DeleteAccountForm";
 import { createClient } from "@/lib/supabase";
@@ -35,8 +36,8 @@ if (supabase && user) {
 }
 
 const success = Astro.url.searchParams.get("success") === "1";
-const error = Astro.url.searchParams.get("error");
-const deleteError = Astro.url.searchParams.get("delete_error");
+const error = errorMessage(Astro.url.searchParams.get("error"));
+const deleteError = errorMessage(Astro.url.searchParams.get("delete_error"));
 ---
 
 <Layout title="Profil">
