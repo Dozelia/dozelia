@@ -5,6 +5,6 @@
   "globalName": "Dozelia",
   "srcDir": "src/components/ui",
   "tsconfig": "tsconfig.json",
-  "cssEntry": "dist/client/_astro/Layout.B5JdwGCY.css",
+  "cssEntry": "dist/client/_astro/button.DnRahbQF.css",
   "readmeHeader": ".design-sync/conventions.md"
 }
