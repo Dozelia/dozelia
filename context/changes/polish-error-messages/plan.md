@@ -358,11 +358,11 @@ Old bookmarked URLs carrying English `?error=` text now show the Polish fallback
 
 #### Automated
 
-- [x] 3.1 No English validation literal remains in the three forms (grep returns nothing)
-- [x] 3.2 Unit tests pass: `npm test`
-- [x] 3.3 Lint passes: `npm run lint`
-- [x] 3.4 Astro type check passes: `npx astro check`
-- [x] 3.5 Build passes: `npm run build`
+- [x] 3.1 No English validation literal remains in the three forms (grep returns nothing) — 1ca8f99
+- [x] 3.2 Unit tests pass: `npm test` — 1ca8f99
+- [x] 3.3 Lint passes: `npm run lint` — 1ca8f99
+- [x] 3.4 Astro type check passes: `npx astro check` — 1ca8f99
+- [x] 3.5 Build passes: `npm run build` — 1ca8f99
 
 #### Manual
 
