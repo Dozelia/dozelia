@@ -16,7 +16,8 @@ import DoseLogForm from "@/components/DoseLogForm.astro";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { plPlural } from "@/lib/utils";
+import { Clock } from "lucide-react";
+import { cn, plPlural } from "@/lib/utils";
 import type { DietaryExclusion, Dose, Meal } from "@/types";
 
 const { user } = Astro.locals;
@@ -95,6 +96,13 @@ function formatDate(iso: string): string {
   });
 }
 
+const FOCUS =
+  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring";
+const LINK = `text-primary hover:text-foreground rounded-sm underline underline-offset-4 ${FOCUS}`;
+const NAV_LINK = `text-foreground hover:bg-secondary hover:text-secondary-foreground inline-flex min-h-11 items-center rounded-md px-3.5 font-medium ${FOCUS}`;
+const NOTE = "text-[15px]";
+const mutedOnPlan = nausea ? "text-secondary-foreground" : "text-muted-foreground";
+
 const DAYS_FORMS = { one: "dzień", few: "dni", many: "dni" };
 const formatNumber = (value: number): string => value.toLocaleString("pl-PL");
 const proteinRuleText =
@@ -103,90 +111,134 @@ const proteinRuleText =
     : `${formatNumber(PROTEIN_RULE.gramsPerKg)} g białka na kg Twojej masy ciała (${formatNumber(weight)} kg).`;
 ---
 
-<Layout title="Panel">
-  <div class="dark bg-background text-foreground flex min-h-screen items-center justify-center p-4">
-    <Card className="w-full max-w-md gap-0 rounded-2xl p-8">
-      <h1 class="text-foreground mb-4 text-3xl font-bold">Panel</h1>
-      <p class="text-muted-foreground">
-        Witaj, <span class="text-foreground font-semibold">{user?.email}</span>
-      </p>
+<Layout title="Panel" colorScheme="system">
+  <div class="bg-background text-foreground font-sans min-h-screen text-[17px] leading-relaxed">
+    <main
+      class:list={[
+        "mx-auto grid w-full max-w-[1120px] gap-4 px-4 py-5 md:gap-6 md:p-8",
+        showPlan && "md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-[auto_1fr] md:items-start",
+      ]}
+    >
+      <div class:list={["flex min-w-0 flex-col gap-4 md:gap-6", showPlan && "md:col-start-1 md:row-start-1"]}>
+        <header class="flex flex-col gap-1">
+          <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">Panel</h1>
+          <p class:list={cn("text-muted-foreground", NOTE)}>
+            Witaj, <span class="text-foreground font-semibold break-all">{user?.email}</span>
+          </p>
+        </header>
 
-      {success ? (
-        <Alert variant="success" role={undefined} className="mt-4 px-3 py-2">
-          <AlertDescription>Zapisano.</AlertDescription>
-        </Alert>
-      ) : null}
-      {error ? (
-        <Alert variant="destructive" role={undefined} className="mt-4 px-3 py-2">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      ) : null}
+        {success ? (
+          <Alert variant="success" role={undefined}>
+            <AlertDescription className="text-card-foreground">Zapisano.</AlertDescription>
+          </Alert>
+        ) : null}
+        {error ? (
+          <Alert variant="destructive" role={undefined}>
+            <AlertDescription className="text-card-foreground">{error}</AlertDescription>
+          </Alert>
+        ) : null}
 
-      {showWeightPrompt ? (
-        <p class="text-muted-foreground mt-4 text-sm">
-          Ustaw swoją wagę w{" "}
-          <a href="/profile" class="text-primary hover:underline">
-            profilu
-          </a>{" "}
-          i zobacz cel białkowy oraz plan posiłków.
-        </p>
-      ) : null}
+        {showWeightPrompt ? (
+          <p class="border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]">
+            Ustaw swoją wagę w{" "}
+            <a href="/profile" class:list={LINK}>
+              profilu
+            </a>{" "}
+            i zobacz cel białkowy oraz plan posiłków.
+          </p>
+        ) : null}
 
-      {!dose ? <DoseLogForm todayIso={todayIso} submitLabel="Zapisz dawkę" /> : null}
+        {!dose ? <DoseLogForm todayIso={todayIso} submitLabel="Zapisz dawkę" /> : null}
 
-      {dose && cycle ? (
-        <Card className="bg-muted/30 mt-6 gap-0 rounded-lg p-4 shadow-none">
-          <p class="text-muted-foreground text-sm">Lek</p>
-          <p class="text-2xl font-bold">{drugLabel}</p>
-          {cycle.state === "on_track" ? (
-            <>
-              <p class="mt-2 text-2xl font-bold">
-                Dzień {cycle.cycleDay} / {cycle.cycleLengthDays}
-              </p>
-              <p class="text-muted-foreground text-sm">Termin następnej dawki: {formatDate(cycle.nextDoseDue)}</p>
-            </>
-          ) : (
-            <>
-              <p class="mt-2 text-2xl font-bold">Dzień {cycle.cycleDay} od ostatniej dawki</p>
-              {cycle.state === "due_today" ? (
-                <p class="text-muted-foreground text-sm">Termin następnej dawki: dziś</p>
-              ) : null}
-              {cycle.state === "overdue" ? (
-                <>
-                  <p class="text-warning mt-1 font-semibold">
-                    Opóźnienie: {cycle.overdueByDays} {plPlural(cycle.overdueByDays, DAYS_FORMS)}
-                  </p>
-                  <p class="text-muted-foreground text-sm">
-                    Zgodnie z informacją o leku {drugLabel} pominiętą dawkę można jeszcze przyjąć w ciągu {windowDays}{" "}
-                    {plPlural(windowDays, DAYS_FORMS)} od zaplanowanego dnia — do {formatDate(cycle.windowClosesOn)}.
-                  </p>
-                </>
-              ) : null}
-              {cycle.state === "missed" ? (
-                <p class="text-muted-foreground mt-1 text-sm">
-                  Zgodnie z informacją o leku {drugLabel} okno na dawkę zaplanowaną na{" "}
-                  {formatDate(cycle.missedDoseDate)} już minęło: pomiń ją i przyjmij kolejną dawkę w swoim zwykłym dniu,{" "}
-                  {formatDate(cycle.nextDoseDue)}.
+        {dose && cycle ? (
+          <Card className="gap-3 rounded-xl p-5 shadow-none">
+            <div class="flex flex-col gap-1">
+              <p class="text-muted-foreground text-[15px] font-semibold">Lek</p>
+              <p class="text-[32px] leading-tight font-bold tabular-nums">{drugLabel}</p>
+            </div>
+            {cycle.state === "on_track" ? (
+              <>
+                <p class="text-[32px] leading-tight font-bold tabular-nums">
+                  Dzień {cycle.cycleDay} / {cycle.cycleLengthDays}
                 </p>
-              ) : null}
-            </>
-          )}
-          {cycle.longGap ? <p class="text-warning mt-2 text-sm">{LONG_GAP_WARNING}</p> : null}
-          {cycle.state !== "on_track" ? (
-            <Alert variant="warning" role="note" className="mt-3 px-3 py-2">
-              <AlertDescription>
-                <p>
-                  <strong>{CYCLE_DISCLAIMER.heading}</strong> {CYCLE_DISCLAIMER.body}
+                <div aria-hidden="true" class="flex gap-1">
+                  {Array.from({ length: cycle.cycleLengthDays }, (_, index) => (
+                    <span
+                      class:list={[
+                        "rounded-pill h-2 flex-1",
+                        index < cycle.cycleDay - 1 && "bg-primary",
+                        index === cycle.cycleDay - 1 && "bg-primary outline-accent outline-2 outline-offset-1",
+                        index > cycle.cycleDay - 1 && "bg-border",
+                      ]}
+                    />
+                  ))}
+                </div>
+                <p class="bg-accent text-accent-foreground rounded-pill inline-flex w-fit items-center gap-2 px-3.5 py-1.5 text-[15px] font-semibold">
+                  <Clock aria-hidden="true" className="size-5 shrink-0" />
+                  Termin następnej dawki: {formatDate(cycle.nextDoseDue)}
                 </p>
-              </AlertDescription>
-            </Alert>
-          ) : null}
-        </Card>
-      ) : null}
+              </>
+            ) : (
+              <>
+                <p class="text-[32px] leading-tight font-bold tabular-nums">
+                  Dzień {cycle.cycleDay} od ostatniej dawki
+                </p>
+                {cycle.state === "due_today" ? (
+                  <p class="bg-accent text-accent-foreground rounded-pill inline-flex w-fit items-center gap-2 px-3.5 py-1.5 text-[15px] font-semibold">
+                    <Clock aria-hidden="true" className="size-5 shrink-0" />
+                    Termin następnej dawki: dziś
+                  </p>
+                ) : null}
+                {cycle.state === "overdue" ? (
+                  <Alert variant="warning" role={undefined}>
+                    <AlertDescription>
+                      <p class="font-bold">
+                        Opóźnienie: {cycle.overdueByDays} {plPlural(cycle.overdueByDays, DAYS_FORMS)}
+                      </p>
+                      <p>
+                        Zgodnie z informacją o leku {drugLabel} pominiętą dawkę można jeszcze przyjąć w ciągu{" "}
+                        {windowDays} {plPlural(windowDays, DAYS_FORMS)} od zaplanowanego dnia — do{" "}
+                        {formatDate(cycle.windowClosesOn)}.
+                      </p>
+                    </AlertDescription>
+                  </Alert>
+                ) : null}
+                {cycle.state === "missed" ? (
+                  <p class:list={cn("text-muted-foreground", NOTE)}>
+                    Zgodnie z informacją o leku {drugLabel} okno na dawkę zaplanowaną na{" "}
+                    {formatDate(cycle.missedDoseDate)} już minęło: pomiń ją i przyjmij kolejną dawkę w swoim zwykłym
+                    dniu, {formatDate(cycle.nextDoseDue)}.
+                  </p>
+                ) : null}
+              </>
+            )}
+            {cycle.longGap ? (
+              <Alert variant="warning" role={undefined}>
+                <AlertDescription>{LONG_GAP_WARNING}</AlertDescription>
+              </Alert>
+            ) : null}
+            {cycle.state !== "on_track" ? (
+              <Alert variant="info" role="note">
+                <AlertDescription>
+                  <p>
+                    <strong>{CYCLE_DISCLAIMER.heading}</strong> {CYCLE_DISCLAIMER.body}
+                  </p>
+                </AlertDescription>
+              </Alert>
+            ) : null}
+          </Card>
+        ) : null}
+      </div>
 
       {showPlan ? (
-        <div class="mt-6 space-y-4">
-          <Alert variant="warning" role="note" className="px-3 py-2">
+        <Card
+          data-plan
+          className={cn(
+            "min-w-0 gap-4 rounded-xl p-5 shadow-none md:col-start-2 md:row-span-2 md:row-start-1",
+            nausea && "bg-secondary text-secondary-foreground border-primary/35",
+          )}
+        >
+          <Alert variant="info" role="note">
             <AlertDescription>
               <p>
                 <strong>{MEAL_PLAN_DISCLAIMER.heading}</strong> {MEAL_PLAN_DISCLAIMER.body}
@@ -195,75 +247,80 @@ const proteinRuleText =
           </Alert>
           {proteinTarget?.kind === "goal" ? (
             <>
-              <Card className="bg-muted/30 gap-0 rounded-lg p-4 shadow-none">
-                <p class="text-muted-foreground text-sm">Dzisiejszy cel białkowy</p>
-                <p class="text-2xl font-bold">{proteinTarget.grams}g</p>
-                <p class="text-muted-foreground mt-2 text-sm">{proteinRuleText}</p>
+              <div class:list={cn("flex flex-col gap-1 rounded-lg p-4", nausea ? "bg-card" : "bg-muted")}>
+                <p class="text-muted-foreground text-[15px] font-semibold">Dzisiejszy cel białkowy</p>
+                <p data-skeleton class="text-primary w-fit text-5xl leading-tight font-bold tabular-nums">
+                  {proteinTarget.grams}g
+                </p>
+                <p class:list={cn("text-muted-foreground mt-1", NOTE)}>{proteinRuleText}</p>
                 {proteinTarget.capped ? (
-                  <p class="text-muted-foreground mt-1 text-sm">{PROTEIN_GUARD.capNote}</p>
+                  <p class:list={cn("text-muted-foreground", NOTE)}>{PROTEIN_GUARD.capNote}</p>
                 ) : null}
-                <p class="text-muted-foreground mt-1 text-sm">
+                <p class:list={cn("text-muted-foreground", NOTE)}>
                   Źródło:{" "}
-                  <a
-                    href={PROTEIN_RULE.source.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-primary hover:underline"
-                  >
+                  <a href={PROTEIN_RULE.source.url} target="_blank" rel="noopener noreferrer" class:list={LINK}>
                     {PROTEIN_RULE.source.label}
                   </a>
                   .
                 </p>
-                <p class="text-muted-foreground mt-1 text-sm">
+                <p class:list={cn("text-muted-foreground", NOTE)}>
                   Dla porównania, polska norma RDA dla dorosłych wynosi{" "}
                   {formatNumber(PROTEIN_RULE.referenceIntake.gramsPerKg)} g/kg (
                   <a
                     href={PROTEIN_RULE.referenceIntake.source.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="text-primary hover:underline"
+                    class:list={LINK}
                   >
                     {PROTEIN_RULE.referenceIntake.source.label}
                   </a>
                   ).
                 </p>
-                <p class="text-muted-foreground mt-1 text-sm">{PROTEIN_CARD_NOTES.adjustedWeight}</p>
-                <p class="text-muted-foreground mt-1 text-sm">{PROTEIN_CARD_NOTES.notReviewed}</p>
-              </Card>
+                <p class:list={cn("text-muted-foreground", NOTE)}>{PROTEIN_CARD_NOTES.adjustedWeight}</p>
+                <p class:list={cn("text-muted-foreground", NOTE)}>{PROTEIN_CARD_NOTES.notReviewed}</p>
+              </div>
 
-              <form method="GET" action="/dashboard">
-                <label class="text-muted-foreground flex items-center gap-2 text-sm">
+              <form method="GET" action="/dashboard" data-nausea-form>
+                <label
+                  class:list={`border-input bg-card text-foreground hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-secondary has-[:checked]:text-secondary-foreground flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border-2 px-4 py-3 text-[17px] font-medium has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-ring`}
+                >
                   <input
                     type="checkbox"
                     name="nausea"
                     value="1"
                     checked={nausea}
                     onchange="this.form.requestSubmit()"
-                    class="border-input accent-primary size-4 rounded"
+                    class="border-input accent-primary size-6 shrink-0 cursor-pointer rounded"
                   />
                   Mam dziś nudności (pokaż tylko lżejsze posiłki)
                 </label>
               </form>
 
-              <div>
+              <div class="flex flex-col gap-2">
                 {mealPhase ? (
-                  <p class="text-primary text-sm font-semibold">
+                  <p class="text-primary text-[15px] font-semibold">
                     {MEAL_PHASE_LABELS[mealPhase].label} · {MEAL_PHASE_LABELS[mealPhase].days}
                   </p>
                 ) : null}
-                <p class="text-muted-foreground mb-2 text-sm">Posiłki na dziś</p>
+                <p class:list={cn(mutedOnPlan, NOTE)}>Posiłki na dziś</p>
                 {filteredMeals.length === 0 ? (
-                  <p class="text-muted-foreground text-sm">
+                  <p class="border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]">
                     Obecnie brak posiłków pasujących do Twoich wykluczeń w tej fazie.
                   </p>
                 ) : (
-                  <ul class="space-y-2">
+                  <ul class="flex flex-col gap-2">
                     {filteredMeals.map((meal) => (
-                      <li class="border-border bg-muted/30 rounded-lg border p-3">
-                        <p class="font-semibold">
-                          {meal.name} <span class="text-muted-foreground font-normal">— {meal.protein_g} g białka</span>
+                      <li
+                        data-skeleton
+                        class="border-border bg-card flex min-h-16 flex-col justify-center gap-1 rounded-lg border p-3"
+                      >
+                        <p class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 font-semibold break-words hyphens-auto">
+                          <span class="min-w-0 wrap-anywhere">{meal.name}</span>
+                          <span class="text-primary font-semibold whitespace-nowrap tabular-nums">
+                            — {meal.protein_g} g białka
+                          </span>
                         </p>
-                        <p class="text-muted-foreground text-sm">{meal.description}</p>
+                        <p class="text-muted-foreground text-[15px] break-words">{meal.description}</p>
                       </li>
                     ))}
                   </ul>
@@ -272,37 +329,77 @@ const proteinRuleText =
             </>
           ) : null}
           {proteinTarget?.kind === "withheld" ? (
-            <Alert variant="warning" role="note" className="px-3 py-2">
+            <Alert variant="warning" role="note">
               <AlertDescription>{proteinTarget.message}</AlertDescription>
             </Alert>
           ) : null}
 
           <form method="POST" action="/api/doses/delete">
             <input type="hidden" name="dose_id" value={dose?.id} />
-            <Button type="submit" variant="destructive" className="w-full">
+            <Button type="submit" variant="destructive" size="touch" className="w-full dark:bg-destructive">
               Usuń tę dawkę
             </Button>
           </form>
-        </div>
+        </Card>
       ) : null}
 
-      {dose ? <DoseLogForm todayIso={todayIso} defaultDrug={dose.drug} submitLabel="Zapisz kolejną dawkę" /> : null}
+      <div class:list={["flex min-w-0 flex-col gap-4 md:gap-6", showPlan && "md:col-start-1 md:row-start-2"]}>
+        {dose ? <DoseLogForm todayIso={todayIso} defaultDrug={dose.drug} submitLabel="Zapisz kolejną dawkę" /> : null}
 
-      <p class="mt-6">
-        <a href="/profile" class="text-primary hover:underline">
-          Edytuj profil
-        </a>
-      </p>
-      <p class="mt-2">
-        <a href="/taper" class="text-primary hover:underline">
-          Plan zakończenia terapii
-        </a>
-      </p>
-      <form method="POST" action="/api/auth/signout" class="mt-4">
-        <Button type="submit" variant="outline">
-          Wyloguj się
-        </Button>
-      </form>
-    </Card>
+        <div class="flex flex-col items-start gap-1">
+          <a href="/profile" class:list={NAV_LINK}>
+            Edytuj profil
+          </a>
+          <a href="/taper" class:list={NAV_LINK}>
+            Plan zakończenia terapii
+          </a>
+        </div>
+        <form method="POST" action="/api/auth/signout">
+          <Button type="submit" variant="outline" size="touch">
+            Wyloguj się
+          </Button>
+        </form>
+      </div>
+    </main>
   </div>
 </Layout>
+
+<style is:global>
+  [aria-busy="true"] [data-skeleton] {
+    color: transparent;
+    background: var(--border);
+    border-color: transparent;
+    border-radius: var(--radius-sm);
+    pointer-events: none;
+  }
+  [aria-busy="true"] [data-skeleton] * {
+    color: transparent;
+  }
+</style>
+
+<script>
+  const forms = document.querySelectorAll<HTMLFormElement>("main form");
+
+  function setBusy(form: HTMLFormElement, busy: boolean) {
+    if (busy) form.setAttribute("aria-busy", "true");
+    else form.removeAttribute("aria-busy");
+    form.querySelectorAll<HTMLButtonElement>("button[type='submit']").forEach((button) => {
+      button.disabled = busy;
+    });
+    if (form.hasAttribute("data-nausea-form")) {
+      const plan = document.querySelector("[data-plan]");
+      if (busy) plan?.setAttribute("aria-busy", "true");
+      else plan?.removeAttribute("aria-busy");
+    }
+  }
+
+  forms.forEach((form) => {
+    form.addEventListener("submit", () => {
+      setBusy(form, true);
+    });
+  });
+
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) forms.forEach((form) => setBusy(form, false));
+  });
+</script>

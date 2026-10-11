@@ -30,9 +30,9 @@ const { variant = "info" } = Astro.props;
     border-color: var(--info);
   }
   .banner--warning {
-    background: color-mix(in oklab, var(--warning) 12%, var(--background));
-    color: color-mix(in oklab, var(--warning) 70%, var(--foreground));
-    border-color: var(--warning);
+    background: var(--warning);
+    color: var(--warning-foreground);
+    border-color: var(--warning-foreground);
   }
   .banner--error {
     background: color-mix(in oklab, var(--destructive) 12%, var(--background));

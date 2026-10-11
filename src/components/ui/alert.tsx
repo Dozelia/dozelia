@@ -1,20 +1,19 @@
 import * as React from "react";
+import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const alertVariants = cva(
-  "relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-lg border px-4 py-3 text-sm has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current",
+  "relative grid w-full grid-cols-[1.375rem_1fr] items-start gap-x-3 gap-y-0.5 rounded-lg border px-4 py-3.5 text-[15px]",
   {
     variants: {
       variant: {
         default: "bg-card text-card-foreground",
-        destructive:
-          "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 [&>svg]:text-current",
+        destructive: "border-destructive bg-card text-card-foreground",
         warning:
-          "border-warning/30 bg-warning/10 text-warning *:data-[slot=alert-description]:text-warning/90 [&>svg]:text-current",
-        success:
-          "border-success/30 bg-success/10 text-success *:data-[slot=alert-description]:text-success/90 [&>svg]:text-current",
-        info: "border-info/30 bg-info/10 text-info *:data-[slot=alert-description]:text-info/90 [&>svg]:text-current",
+          "border-warning-foreground bg-warning text-warning-foreground *:data-[slot=alert-description]:text-warning-foreground",
+        success: "border-success bg-card text-card-foreground",
+        info: "border-info bg-card text-card-foreground",
       },
     },
     defaultVariants: {
@@ -23,8 +22,30 @@ const alertVariants = cva(
   },
 );
 
-function Alert({ className, variant, ...props }: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
-  return <div data-slot="alert" role="alert" className={cn(alertVariants({ variant }), className)} {...props} />;
+const alertIcons = {
+  destructive: { Icon: CircleAlert, className: "text-destructive" },
+  warning: { Icon: TriangleAlert, className: "" },
+  success: { Icon: CircleCheck, className: "text-success" },
+  info: { Icon: Info, className: "text-info" },
+};
+
+function Alert({
+  className,
+  variant,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+  const icon = variant && variant !== "default" ? alertIcons[variant] : null;
+  return (
+    <div data-slot="alert" role="alert" className={cn(alertVariants({ variant }), className)} {...props}>
+      {icon ? (
+        <icon.Icon aria-hidden="true" className={cn("size-[22px] translate-y-px", icon.className)} />
+      ) : (
+        <span aria-hidden="true" />
+      )}
+      {children}
+    </div>
+  );
 }
 
 function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
@@ -42,7 +63,7 @@ function AlertDescription({ className, ...props }: React.ComponentProps<"div">) 
     <div
       data-slot="alert-description"
       className={cn(
-        "text-muted-foreground col-start-2 grid justify-items-start gap-1 text-sm [&_p]:leading-relaxed",
+        "text-muted-foreground col-start-2 grid justify-items-start gap-1 text-[15px] [&_p]:leading-relaxed",
         className,
       )}
       {...props}
