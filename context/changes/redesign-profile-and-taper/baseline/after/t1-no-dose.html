@@ -345,6 +345,12 @@
   .mx-auto {
     margin-inline: auto;
   }
+  .mt-0 {
+    margin-top: 0px;
+  }
+  .mt-0\.5 {
+    margin-top: calc(var(--spacing) * 0.5);
+  }
   .mt-1 {
     margin-top: var(--spacing);
   }
@@ -359,6 +365,9 @@
   }
   .mb-1 {
     margin-bottom: var(--spacing);
+  }
+  .mb-1\.5 {
+    margin-bottom: calc(var(--spacing) * 1.5);
   }
   .mb-2 {
     margin-bottom: calc(var(--spacing) * 2);
@@ -850,6 +859,9 @@
       border-color: color-mix(in oklab, var(--color-white) 30%, transparent);
     }
   }
+  .border-t-transparent {
+    border-top-color: transparent;
+  }
   .border-t-white {
     border-top-color: var(--color-white);
   }
@@ -1031,6 +1043,9 @@
   .bg-clip-text {
     background-clip: text;
   }
+  .p-0 {
+    padding: 0px;
+  }
   .p-2 {
     padding: calc(var(--spacing) * 2);
   }
@@ -1140,6 +1155,10 @@
   .text-sm {
     font-size: var(--text-sm);
     line-height: var(--tw-leading, var(--text-sm--line-height));
+  }
+  .text-xl {
+    font-size: var(--text-xl);
+    line-height: var(--tw-leading, var(--text-xl--line-height));
   }
   .text-xs {
     font-size: var(--text-xs);
@@ -1630,6 +1649,9 @@
     --tw-outline-style: none;
     outline-style: none;
   }
+  .focus-visible\:border-input:focus-visible {
+    border-color: var(--input);
+  }
   .focus-visible\:border-ring:focus-visible {
     border-color: var(--ring);
   }
@@ -1750,6 +1772,16 @@
   .has-\[\:focus-visible\]\:outline-solid:has(:is(:focus-visible)) {
     --tw-outline-style: solid;
     outline-style: solid;
+  }
+  .has-\[button\:disabled\]\:border-dashed:has(:is(button:disabled)) {
+    --tw-border-style: dashed;
+    border-style: dashed;
+  }
+  .has-\[button\:disabled\]\:bg-muted:has(:is(button:disabled)) {
+    background-color: var(--muted);
+  }
+  .has-\[button\:disabled\]\:text-muted-foreground:has(:is(button:disabled)) {
+    color: var(--muted-foreground);
   }
   .has-\[button\:focus-visible\]\:outline-3:has(:is(button:focus-visible)) {
     outline-style: var(--tw-outline-style);
@@ -2629,4 +2661,4 @@
   }
   [aria-busy="true"] [data-skeleton] * {
     color: transparent;
-  }</style><script type="module" src="/@vite/client"></script><script type="module" src="/@id/astro/runtime/client/dev-toolbar/entrypoint.js"></script><script>window.__astro_dev_toolbar__ = {"root":"file:///Users/lukaszgolojuch/.herdr/worktrees/glp1-companion/slice-redesign-profile-and-taper/","version":"7.3.2","latestAstroVersion":"7.3.8","debugInfo":""}</script><script type="module" src="/src/styles/global.css"></script><script type="module" src="/node_modules/@fontsource-variable/source-sans-3/index.css"></script><script type="module" src="/src/components/Banner.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/layouts/Layout.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/pages/taper.astro?astro&type=style&index=0&lang.css"></script></head><body data-astro-cid-ju4pidww><div class="bg-background text-foreground font-sans min-h-screen text-[17px] leading-relaxed"><main class="mx-auto grid w-full max-w-[720px] gap-5 px-4 py-6 md:px-8 md:py-10"><h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">Plan zakończenia terapii</h1><div data-slot="alert" role="note" class="relative grid w-full grid-cols-[1.375rem_1fr] items-start gap-x-3 gap-y-0.5 rounded-lg border px-4 py-3.5 text-[15px] border-warning-foreground bg-warning text-warning-foreground *:data-[slot=alert-description]:text-warning-foreground"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-triangle-alert lucide-alert-triangle size-[22px] translate-y-px" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><div data-slot="alert-description" class="text-muted-foreground col-start-2 grid justify-items-start gap-1 text-[15px] [&amp;_p]:leading-relaxed"><strong class="block font-bold">Tylko informacyjnie — to nie jest porada medyczna.</strong> <span>To przykładowy harmonogram, który nie został potwierdzony przez lekarza. Każdą zmianę dawki uzgadniaj z lekarzem, który przepisał lek.</span></div></div><div data-slot="card" class="bg-card text-card-foreground flex flex-col border border-border gap-4 rounded-xl p-5 shadow-none"><form method="GET" action="/taper" class="grid gap-4" data-taper-form><div class="grid gap-1.5"><label for="drug" class="text-foreground text-[15px] font-semibold">Lek</label><select id="drug" name="drug" class="border-input bg-card text-card-foreground hover:border-foreground disabled:bg-muted disabled:text-muted-foreground block min-h-12 w-full rounded-md border px-3.5 text-[17px] tabular-nums disabled:cursor-not-allowed disabled:border-dashed focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"><option value="" selected>Wybierz swój lek…</option><option value="ozempic">Ozempic</option><option value="mounjaro">Mounjaro</option><option value="wegovy">Wegovy</option></select></div><button data-slot="button" class="inline-flex items-center justify-center gap-2 whitespace-nowrap transition-all disabled:pointer-events-none [&amp;_svg]:pointer-events-none [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 shrink-0 [&amp;_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 min-h-12 rounded-md px-5 py-2 text-[17px] font-semibold focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring disabled:cursor-not-allowed disabled:border disabled:border-dashed disabled:border-input disabled:bg-muted dark:disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 w-full" type="submit">Pokaż harmonogram</button></form></div><p><a href="/dashboard" class="text-primary hover:text-foreground inline-flex min-h-11 items-center gap-2 rounded-md font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Wróć do panelu</a></p></main></div></body></html><script type="module" src="/Users/lukaszgolojuch/.herdr/worktrees/glp1-companion/slice-redesign-profile-and-taper/src/pages/taper.astro?astro&type=script&index=0&lang.ts"></script>
+  }</style><script type="module" src="/@vite/client"></script><script type="module" src="/@id/astro/runtime/client/dev-toolbar/entrypoint.js"></script><script>window.__astro_dev_toolbar__ = {"root":"file:///Users/lukaszgolojuch/.herdr/worktrees/glp1-companion/slice-redesign-profile-and-taper/","version":"7.3.2","debugInfo":""}</script><script type="module" src="/src/styles/global.css"></script><script type="module" src="/node_modules/@fontsource-variable/source-sans-3/index.css"></script><script type="module" src="/src/components/Banner.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/layouts/Layout.astro?astro&type=style&index=0&lang.css"></script><script type="module" src="/src/pages/taper.astro?astro&type=style&index=0&lang.css"></script></head><body data-astro-cid-ju4pidww><div class="bg-background text-foreground font-sans min-h-screen text-[17px] leading-relaxed"><main class="mx-auto grid w-full max-w-[720px] gap-5 px-4 py-6 md:px-8 md:py-10"><h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">Plan zakończenia terapii</h1><div data-slot="alert" role="note" class="relative grid w-full grid-cols-[1.375rem_1fr] items-start gap-x-3 gap-y-0.5 rounded-lg border px-4 py-3.5 text-[15px] border-warning-foreground bg-warning text-warning-foreground *:data-[slot=alert-description]:text-warning-foreground"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-triangle-alert lucide-alert-triangle size-[22px] translate-y-px" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><div data-slot="alert-description" class="text-muted-foreground col-start-2 grid justify-items-start gap-1 text-[15px] [&amp;_p]:leading-relaxed"><strong class="block font-bold">Tylko informacyjnie — to nie jest porada medyczna.</strong> <span>To przykładowy harmonogram, który nie został potwierdzony przez lekarza. Każdą zmianę dawki uzgadniaj z lekarzem, który przepisał lek.</span></div></div><div data-slot="card" class="bg-card text-card-foreground flex flex-col border border-border gap-4 rounded-xl p-5 shadow-none"><form method="GET" action="/taper" class="grid gap-4" data-taper-form><div class="grid gap-1.5"><label for="drug" class="text-foreground text-[15px] font-semibold">Lek</label><select id="drug" name="drug" class="border-input bg-card text-card-foreground hover:border-foreground disabled:bg-muted disabled:text-muted-foreground block min-h-12 w-full rounded-md border px-3.5 text-[17px] tabular-nums disabled:border-dashed focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"><option value="" selected>Wybierz swój lek…</option><option value="ozempic">Ozempic</option><option value="mounjaro">Mounjaro</option><option value="wegovy">Wegovy</option></select></div><button data-slot="button" class="inline-flex items-center justify-center gap-2 whitespace-nowrap transition-all disabled:pointer-events-none [&amp;_svg]:pointer-events-none [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 shrink-0 [&amp;_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 min-h-12 rounded-md px-5 py-2 text-[17px] font-semibold focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring disabled:cursor-not-allowed disabled:border disabled:border-dashed disabled:border-input disabled:bg-muted dark:disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 w-full" type="submit">Pokaż harmonogram</button></form></div><p><a href="/dashboard" class="text-primary hover:text-foreground inline-flex min-h-11 items-center gap-2 rounded-md font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left size-5" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Wróć do panelu</a></p></main></div></body></html><script type="module" src="/Users/lukaszgolojuch/.herdr/worktrees/glp1-companion/slice-redesign-profile-and-taper/src/pages/taper.astro?astro&type=script&index=0&lang.ts"></script>

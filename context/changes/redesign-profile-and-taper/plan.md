@@ -298,16 +298,16 @@ No data or API change. Rollback is a revert of the change's commits.
 
 #### Automated
 
-- [x] 2.1 Taper text and controls diff empty for all 8 taper states
-- [x] 2.2 `TAPER_DISCLAIMER` present, solid warning, `role="note"`, never hidden or busy, in every taper state
-- [x] 2.3 No literal colours and no warning text/tint in `taper.astro` (one-off scan)
-- [x] 2.4 No `bg-cosmic` in `taper.astro`
-- [x] 2.5 Every link, button and select in the taper HTML has a minimum-height class of at least 44 px
-- [x] 2.6 Pinned disclaimer test passes unchanged
-- [x] 2.7 Lint passes: `npm run lint`
-- [x] 2.8 Unit tests pass: `npm test`
-- [x] 2.9 Type check passes: `npx astro check`
-- [x] 2.10 Build passes: `npm run build`
+- [x] 2.1 Taper text and controls diff empty for all 8 taper states — 73e3f6f
+- [x] 2.2 `TAPER_DISCLAIMER` present, solid warning, `role="note"`, never hidden or busy, in every taper state — 73e3f6f
+- [x] 2.3 No literal colours and no warning text/tint in `taper.astro` (one-off scan) — 73e3f6f
+- [x] 2.4 No `bg-cosmic` in `taper.astro` — 73e3f6f
+- [x] 2.5 Every link, button and select in the taper HTML has a minimum-height class of at least 44 px — 73e3f6f
+- [x] 2.6 Pinned disclaimer test passes unchanged — 73e3f6f
+- [x] 2.7 Lint passes: `npm run lint` — 73e3f6f
+- [x] 2.8 Unit tests pass: `npm test` — 73e3f6f
+- [x] 2.9 Type check passes: `npx astro check` — 73e3f6f
+- [x] 2.10 Build passes: `npm run build` — 73e3f6f
 
 #### Manual
 
@@ -319,20 +319,20 @@ No data or API change. Rollback is a revert of the change's commits.
 
 #### Automated
 
-- [ ] 3.1 Text and controls diff empty for all 15 states
-- [ ] 3.2 Delete error tied to the `confirm` input in both delete-error states
-- [ ] 3.3 Doctor-advised setting and consent, and the danger zone with a disabled button, present in every profile state
-- [ ] 3.4 No profile file imports from `@/components/auth/`
-- [ ] 3.5 No literal colours and no warning text/tint in profile files (one-off scan)
-- [ ] 3.6 No `bg-cosmic` in owned pages; `bg-cosmic` still defined in `global.css`
-- [ ] 3.7 Every interactive element in the profile HTML has a minimum-height class of at least 44 px
-- [ ] 3.8 Only owned files changed
-- [ ] 3.9 Pinned constant and bounds tests pass unchanged
-- [ ] 3.10 Lint passes: `npm run lint`
-- [ ] 3.11 Unit tests pass: `npm test`
-- [ ] 3.12 Type check passes: `npx astro check`
-- [ ] 3.13 Build passes: `npm run build`
-- [ ] 3.14 Account deletion still works end to end against the local Supabase
+- [x] 3.1 Text and controls diff empty for all 15 states
+- [x] 3.2 Delete error tied to the `confirm` input in both delete-error states
+- [x] 3.3 Doctor-advised setting and consent, and the danger zone with a disabled button, present in every profile state
+- [x] 3.4 No profile file imports from `@/components/auth/`
+- [x] 3.5 No literal colours and no warning text/tint in profile files (one-off scan)
+- [x] 3.6 No `bg-cosmic` in owned pages; `bg-cosmic` still defined in `global.css`
+- [x] 3.7 Every interactive element in the profile HTML has a minimum-height class of at least 44 px
+- [x] 3.8 Only owned files changed
+- [x] 3.9 Pinned constant and bounds tests pass unchanged
+- [x] 3.10 Lint passes: `npm run lint`
+- [x] 3.11 Unit tests pass: `npm test`
+- [x] 3.12 Type check passes: `npx astro check`
+- [x] 3.13 Build passes: `npm run build`
+- [x] 3.14 Account deletion still works end to end against the local Supabase
 
 #### Manual
 
