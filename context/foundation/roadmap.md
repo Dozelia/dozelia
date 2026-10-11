@@ -46,14 +46,14 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID                  | Outcome (user can …)                                                                                                      | Prerequisites | PRD refs     | Status   |
-| ---- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------ | -------- |
-| S-21 | dashboard-token-contract   | use a dashboard drawn only from design tokens and shared components, with a scan showing no hard-coded colours left on it | —             | MS-03, MS-05 | done     |
-| S-22 | claude-design-prototype    | review and approve an interactive prototype of the new dashboard, made in Claude Design from the repo's design system     | S-21          | MS-01        | proposed |
-| S-23 | dashboard-redesign         | use the dashboard in its new, approved design, with all seven interactive states handled                                  | S-22          | MS-02, MS-04 | proposed |
-| S-24 | redesign-entry-screens     | sign in, sign up, confirm their email and see the home page in the new design                                             | S-23          | MS-02, MS-04 | proposed |
-| S-25 | redesign-profile-and-taper | edit their profile, delete their account and read the tapering plan in the new design                                     | S-23          | MS-02, MS-04 | proposed |
-| S-26 | ui-literal-gate            | rely on the app staying consistent, because a scan over every screen fails the build when a hard-coded colour is added    | S-24, S-25    | MS-05        | proposed |
+| ID   | Change ID                  | Outcome (user can …)                                                                                                                                          | Prerequisites | PRD refs     | Status   |
+| ---- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------ | -------- |
+| S-21 | dashboard-token-contract   | use a dashboard drawn only from design tokens and shared components, with a scan showing no hard-coded colours left on it                                     | —             | MS-03, MS-05 | done     |
+| S-22 | claude-design-prototype    | review and approve an interactive prototype of the new dashboard and every other in-app and entry screen, made in Claude Design from the repo's design system | S-21          | MS-01        | proposed |
+| S-23 | dashboard-redesign         | use the dashboard in its new, approved design, with all seven interactive states handled                                                                      | S-22          | MS-02, MS-04 | proposed |
+| S-24 | redesign-entry-screens     | sign in, sign up, confirm their email and see the home page in the new design                                                                                 | S-23          | MS-02, MS-04 | proposed |
+| S-25 | redesign-profile-and-taper | edit their profile, delete their account and read the tapering plan in the new design                                                                         | S-23          | MS-02, MS-04 | proposed |
+| S-26 | ui-literal-gate            | rely on the app staying consistent, because a scan over every screen fails the build when a hard-coded colour is added                                        | S-24, S-25    | MS-05        | proposed |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
@@ -105,9 +105,9 @@ Nothing below needs re-scaffolding.
 - **Risk:** The dashboard shows the protein target and medical notices; the rewiring must not change what is shown or its meaning (the pinned disclaimer wording is checked by tests). Appearance should stay close to today's, since the real look comes from the design in S-22.
 - **Status:** done
 
-### S-22: Review and approve a prototype of the new dashboard in Claude Design
+### S-22: Review and approve a prototype of the new UI in Claude Design
 
-- **Outcome:** user can review and approve an interactive prototype of the new dashboard, made in Claude Design from the repo's design system, before any redesign code is written.
+- **Outcome:** user can review and approve an interactive prototype of the new dashboard and shared header, and of the tapering plan, profile, sign-in, sign-up, confirm-email and home screens, made in Claude Design from the repo's design system, before any redesign code is written.
 - **Change ID:** `claude-design-prototype`
 - **PRD refs:** MS-01
 - **Prerequisites:** S-21
@@ -115,9 +115,10 @@ Nothing below needs re-scaffolding.
 - **Blockers:** — (Claude Design is a beta product in the paid Anthropic plans; the user confirmed on 2026-10-11 that their plan includes it.)
 - **Unknowns:**
   - Resolved 2026-10-11: the user's plan includes Claude Design. — Owner: user. Block: no.
-  - The user has a visual direction (confirmed 2026-10-11) but has not shared it yet; it is needed before the prototype is made, and the slice's plan must record it (palette or preset, references, mood) in the repo. — Owner: user. Block: no.
-  - Does the prototype cover only the dashboard, or also the shared header? Recorded as dashboard plus the header, the parts S-21 and every later screen share. — Owner: user (to confirm). Block: no.
-- **Risk:** The import is only as good as the repo's styles, which is why S-21 comes first. The slice ends with a human approval that no agent can give; the approved design, with the exact token values and screenshots, must be saved in the repo, because a design that lives only in the chat or in Claude Design cannot be built from later.
+  - Resolved 2026-10-11: the user's visual direction ("sea teal on warm paper") is saved in `context/foundation/design-brief.md`; the prompt for the other screens is `context/foundation/design-brief-screens.md`. — Owner: user. Block: no.
+  - Resolved 2026-10-11: scope widened by the user to all screens: dashboard and shared header first, then the tapering plan, profile, sign-in, sign-up, confirm-email and home page (with the account-deleted notice), designed in the same Claude Design project so they share one token set. S-23 to S-25 still build them slice by slice. — Owner: user. Block: no.
+  - The tapering screen has three names in the app ("Plan zakończenia terapii", "Plan wyjścia z terapii") and the user used a third ("Plan zmniejszania dawki"). Existing wording is kept; the user picks one name for S-25 if a rename is wanted. — Owner: user. Block: no.
+- **Risk:** The import is only as good as the repo's styles, which is why S-21 comes first. The slice ends with a human approval that no agent can give; the approved design for every screen, with the exact token values and screenshots, must be saved in the repo, because a design that lives only in the chat or in Claude Design cannot be built from later.
 - **Status:** proposed
 
 ### S-23: Dashboard in its new, approved design
@@ -173,21 +174,21 @@ Nothing below needs re-scaffolding.
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID                  | Suggested issue title                                               | Ready for `/10x-plan` | Notes                                                                     |
-| ---------- | -------------------------- | ------------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------- |
-| S-21       | dashboard-token-contract   | Put the dashboard on design tokens and shared components            | yes                   | Run `/10x-plan dashboard-token-contract`                                  |
-| S-22       | claude-design-prototype    | Design the new dashboard in Claude Design and approve the prototype | no                    | Needs S-21 and the user's visual direction; human approval ends the slice |
-| S-23       | dashboard-redesign         | Build the approved dashboard design with all states                 | no                    | Needs S-22's approved design                                              |
-| S-24       | redesign-entry-screens     | Redesign sign-in, sign-up, confirm-email and the home page          | no                    | Needs S-23                                                                |
-| S-25       | redesign-profile-and-taper | Redesign profile, account deletion and the tapering plan            | no                    | Needs S-23                                                                |
-| S-26       | ui-literal-gate            | Fail the build on hard-coded colours across all screens             | no                    | Needs S-24 and S-25                                                       |
+| Roadmap ID | Change ID                  | Suggested issue title                                        | Ready for `/10x-plan` | Notes                                                                 |
+| ---------- | -------------------------- | ------------------------------------------------------------ | --------------------- | --------------------------------------------------------------------- |
+| S-21       | dashboard-token-contract   | Put the dashboard on design tokens and shared components     | yes                   | Run `/10x-plan dashboard-token-contract`                              |
+| S-22       | claude-design-prototype    | Design the new UI in Claude Design and approve the prototype | no                    | Needs S-21 (done) and the saved briefs; human approval ends the slice |
+| S-23       | dashboard-redesign         | Build the approved dashboard design with all states          | no                    | Needs S-22's approved design                                          |
+| S-24       | redesign-entry-screens     | Redesign sign-in, sign-up, confirm-email and the home page   | no                    | Needs S-23                                                            |
+| S-25       | redesign-profile-and-taper | Redesign profile, account deletion and the tapering plan     | no                    | Needs S-23                                                            |
+| S-26       | ui-literal-gate            | Fail the build on hard-coded colours across all screens      | no                    | Needs S-24 and S-25                                                   |
 
 This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Include one row for every `F-NN` and `S-NN`. It should be compact enough to copy into issues, but it must not duplicate the detailed roadmap body.
 
 ## Open Roadmap Questions
 
 1. **(Resolved 2026-10-11.)** The user's Anthropic plan includes Claude Design. — Owner: user. Block: no.
-2. **Visual direction for the new UI.** The user has one and has not shared it yet; share it (palette or preset, reference products, mood) before S-22 starts. — Owner: user. Block: S-22 (needed before the prototype is made).
+2. **(Resolved 2026-10-11.)** The visual direction is saved in `context/foundation/design-brief.md` (dashboard) and `context/foundation/design-brief-screens.md` (other screens). — Owner: user. Block: no.
 3. **(Resolved 2026-10-11.)** The home page stays inside S-24. — Owner: user. Block: no.
 4. **Tapering (S-04) has no table of its own, so there is no "new S-04 table" for the deletion cascade to cover — confirm that reading, or say if you expect a tapering table in a later change.** — Owner: user. Block: no.
 5. **The per-phase meal rule shipped in M-2 (S-09) is an unreviewed placeholder: should a dietitian review become its own slice?** — Owner: user. Block: no.
