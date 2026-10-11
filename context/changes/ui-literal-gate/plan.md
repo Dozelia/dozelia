@@ -213,26 +213,26 @@ None.
 
 #### Automated
 
-- [x] 1.1 One-off scan of every `.astro`/`.tsx` under `src/` reports 0 findings, per-file before and after rows recorded in decisions.md
-- [x] 1.2 `grep -rn cosmic src` hits only the two `color-scan` files, none in `global.css`
-- [x] 1.3 `npm test` passes
-- [x] 1.4 `npm run build` passes
-- [x] 1.5 `npx eslint src` passes
+- [x] 1.1 One-off scan of every `.astro`/`.tsx` under `src/` reports 0 findings, per-file before and after rows recorded in decisions.md — ecd549c
+- [x] 1.2 `grep -rn cosmic src` hits only the two `color-scan` files, none in `global.css` — ecd549c
+- [x] 1.3 `npm test` passes — ecd549c
+- [x] 1.4 `npm run build` passes — ecd549c
+- [x] 1.5 `npx eslint src` passes — ecd549c
 
 ### Phase 2: Widen the gate to every screen with a rot-proof allow-list
 
 #### Automated
 
-- [x] 2.1 `npm test` passes, including all pre-existing `findHardCodedColors` unit tests
-- [x] 2.2 Negative control: a palette class in a non-dashboard page fails `npm test`; revert restores green
-- [x] 2.3 Negative controls: a stale allow-list entry and an under-counted entry fail the gate; revert restores green
-- [x] 2.4 `grep -rn DASHBOARD_FILES src` returns nothing
-- [x] 2.5 `npx eslint src` and `npx astro check` pass
+- [x] 2.1 `npm test` passes, including all pre-existing `findHardCodedColors` unit tests — ecd549c
+- [x] 2.2 Negative control: a palette class in a non-dashboard page fails `npm test`; revert restores green — ecd549c
+- [x] 2.3 Negative controls: a stale allow-list entry and an under-counted entry fail the gate; revert restores green — ecd549c
+- [x] 2.4 `grep -rn DASHBOARD_FILES src` returns nothing — ecd549c
+- [x] 2.5 `npx eslint src` and `npx astro check` pass — ecd549c
 
 ### Phase 3: Rule text and after count
 
 #### Automated
 
-- [x] 3.1 `CLAUDE.md` changed only at the `UI colours` bullet, nothing inside the `10x-cli` markers
-- [x] 3.2 `npm test`, `npm run build`, `npx eslint src` and `npx astro check` pass on the final tree
-- [x] 3.3 decisions.md contains before and after counts for all 29 files
+- [x] 3.1 `CLAUDE.md` changed only at the `UI colours` bullet, nothing inside the `10x-cli` markers — ecd549c
+- [x] 3.2 `npm test`, `npm run build`, `npx eslint src` and `npx astro check` pass on the final tree — ecd549c
+- [x] 3.3 decisions.md contains before and after counts for all 29 files — ecd549c
