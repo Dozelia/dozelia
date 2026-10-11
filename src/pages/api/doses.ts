@@ -1,17 +1,18 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase";
+import { validationErrorCode } from "@/lib/errors";
 import { DRUGS } from "@/lib/drugs";
 import { todayInWarsaw } from "@/lib/services/cycle";
 
 export const prerender = false;
 
 const DoseCreateSchema = z.object({
-  drug: z.enum(DRUGS, { error: "Choose your medication" }),
+  drug: z.enum(DRUGS, { error: "drug_required" }),
   dose_date: z
     .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date")
-    .refine((value) => value <= todayInWarsaw(new Date()), "Dose date cannot be in the future"),
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "date_invalid")
+    .refine((value) => value <= todayInWarsaw(new Date()), "date_in_future"),
 });
 
 export const POST: APIRoute = async (context) => {
@@ -21,18 +22,17 @@ export const POST: APIRoute = async (context) => {
 
   const parsed = DoseCreateSchema.safeParse({ drug, dose_date });
   if (!parsed.success) {
-    const message = parsed.error.issues[0]?.message ?? "Invalid input";
-    return context.redirect(`/dashboard?error=${encodeURIComponent(message)}`);
+    return context.redirect(`/dashboard?error=${validationErrorCode(parsed.error)}`);
   }
 
   const supabase = createClient(context.request.headers, context.cookies);
   if (!supabase) {
-    return context.redirect(`/dashboard?error=${encodeURIComponent("Supabase is not configured")}`);
+    return context.redirect("/dashboard?error=service_unavailable");
   }
 
   const user = context.locals.user;
   if (!user) {
-    return context.redirect(`/dashboard?error=${encodeURIComponent("You must be signed in")}`);
+    return context.redirect("/dashboard?error=not_signed_in");
   }
 
   const { drug: parsedDrug, dose_date: parsedDoseDate } = parsed.data;
@@ -44,7 +44,9 @@ export const POST: APIRoute = async (context) => {
   });
 
   if (error) {
-    return context.redirect(`/dashboard?error=${encodeURIComponent(error.message)}`);
+    // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the URL
+    console.error("dose insert failed", { code: error.code, message: error.message });
+    return context.redirect("/dashboard?error=save_failed");
   }
 
   return context.redirect("/dashboard?success=1");

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  PROTEIN_CARD_NOTES,
   PROTEIN_GUARD,
   PROTEIN_OPT_OUT,
   PROTEIN_RULE,
@@ -40,9 +41,20 @@ describe("PROTEIN_GUARD", () => {
 
   it("pins the user-facing wording", () => {
     expect(PROTEIN_GUARD.lowWeightMessage).toBe(
-      "We do not show a protein goal or protein-based meal suggestions for a body weight below 50 kg. Please talk to your doctor or dietitian about how much protein is right for you.",
+      "Nie pokazujemy celu białkowego ani propozycji posiłków opartych na białku przy masie ciała poniżej 50 kg. Porozmawiaj z lekarzem lub dietetykiem o tym, ile białka jest dla Ciebie odpowiednie.",
     );
-    expect(PROTEIN_GUARD.capNote).toBe("This goal is capped at 2.0 g of protein per kg of your body weight.");
+    expect(PROTEIN_GUARD.capNote).toBe("Ten cel jest ograniczony do 2,0 g białka na kg Twojej masy ciała.");
+  });
+});
+
+describe("PROTEIN_CARD_NOTES", () => {
+  it("pins the protein card disclaimer wording", () => {
+    expect(PROTEIN_CARD_NOTES.adjustedWeight).toBe(
+      "Źródła opierają ten cel na skorygowanej masie ciała osób z otyłością; ta aplikacja używa Twojej rzeczywistej masy ciała.",
+    );
+    expect(PROTEIN_CARD_NOTES.notReviewed).toBe(
+      "To ogólne wskazówki z opublikowanych źródeł. Nie zostały zweryfikowane przez dietetyka.",
+    );
   });
 });
 
@@ -82,13 +94,13 @@ describe("proteinTargetForWeight", () => {
 describe("PROTEIN_OPT_OUT", () => {
   it("pins the setting label, consent statement and message wording", () => {
     expect(PROTEIN_OPT_OUT.settingLabel).toBe(
-      "My doctor has advised a different protein intake (for example because of kidney disease)",
+      "Mój lekarz zalecił inne spożycie białka (na przykład z powodu choroby nerek)",
     );
     expect(PROTEIN_OPT_OUT.consentStatement).toBe(
-      "We store this answer only to hide the protein goal. You can change it at any time.",
+      "Przechowujemy tę odpowiedź wyłącznie po to, aby ukryć cel białkowy. Możesz ją zmienić w dowolnym momencie.",
     );
     expect(PROTEIN_OPT_OUT.doctorAdvisedMessage).toBe(
-      "You told us your doctor has advised a different protein intake, so we do not show a protein goal or protein-based meal suggestions. Please follow the advice of your doctor or dietitian about how much protein is right for you.",
+      "Z Twojej odpowiedzi wynika, że lekarz zalecił inne spożycie białka, więc nie pokazujemy celu białkowego ani propozycji posiłków opartych na białku. Postępuj zgodnie z zaleceniami lekarza lub dietetyka dotyczącymi tego, ile białka jest dla Ciebie odpowiednie.",
     );
   });
 });

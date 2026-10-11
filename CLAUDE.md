@@ -16,6 +16,7 @@ This repo currently ships as an auth-only starter; the target product is **Dozel
 - `npm run format` — Prettier (includes prettier-plugin-astro + prettier-plugin-tailwindcss)
 - `npm run test:db` — pgTAP tests in `supabase/tests/` against local Supabase (`npx supabase start` first); proves RLS isolation between two accounts and (catalog-driven) that account deletion cascades to every user table; runs in CI's `smoke` job.
 - `npm run smoke` — dependency-free auth-flow smoke test (`scripts/smoke.mjs`, ends by deleting its own account via `/api/account/delete`, so the server needs `SUPABASE_SERVICE_ROLE_KEY`) against a running server, `BASE_URL` env (default `http://localhost:4321`). Run after dependency upgrades; CI runs it against the production preview with a local Supabase.
+- `npm run emails:check` / `npm run emails:apply` — compare / push the Polish auth email templates (`supabase/templates/` + `config.toml`) to the production Supabase project via the Management API; needs `SUPABASE_ACCESS_TOKEN` + `SUPABASE_PROJECT_REF`. Local template changes do not reach production until applied.
 
 Pre-commit hooks: husky + lint-staged runs `eslint --fix` on `*.{ts,tsx,astro}` and `prettier --write` on `*.{json,css,md}`.
 

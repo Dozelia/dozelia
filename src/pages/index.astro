@@ -7,6 +7,6 @@ const deleted = Astro.url.searchParams.get("deleted") === "1";
 ---
 
 <Layout>
-  {deleted ? <Banner variant="info">Your account has been deleted.</Banner> : null}
+  {deleted ? <Banner variant="info">Twoje konto zostało usunięte.</Banner> : null}
   <Welcome />
 </Layout>

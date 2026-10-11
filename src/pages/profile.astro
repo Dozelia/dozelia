@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import { errorMessage } from "@/lib/errors";
 import ProfileForm from "@/components/profile/ProfileForm";
 import DeleteAccountForm from "@/components/profile/DeleteAccountForm";
 import { createClient } from "@/lib/supabase";
@@ -35,15 +36,15 @@ if (supabase && user) {
 }
 
 const success = Astro.url.searchParams.get("success") === "1";
-const error = Astro.url.searchParams.get("error");
-const deleteError = Astro.url.searchParams.get("delete_error");
+const error = errorMessage(Astro.url.searchParams.get("error"));
+const deleteError = errorMessage(Astro.url.searchParams.get("delete_error"));
 ---
 
-<Layout title="Profile">
+<Layout title="Profil">
   <div class="bg-cosmic flex min-h-screen items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-white/10 p-8 text-white backdrop-blur-xl">
       <h1 class="mb-6 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-center text-2xl font-bold text-transparent">
-        Profile
+        Profil
       </h1>
       <ProfileForm
         weight={weight}
@@ -55,13 +56,13 @@ const deleteError = Astro.url.searchParams.get("delete_error");
         client:load
       />
       <section class="mt-8 border-t border-red-500/20 pt-6">
-        <h2 class="mb-3 text-lg font-semibold text-red-300">Danger zone</h2>
+        <h2 class="mb-3 text-lg font-semibold text-red-300">Strefa niebezpieczna</h2>
         <DeleteAccountForm error={deleteError} client:load />
       </section>
       <p class="mt-4 text-center text-sm text-blue-100/60">
         <a href="/dashboard" class="text-purple-300 hover:underline">
           {" "}
-          Back to dashboard{" "}
+          Wróć do panelu{" "}
         </a>
       </p>
     </div>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DRUGS, DRUG_CYCLE_RULES } from "@/lib/drugs";
-import { doseCycleStatus, todayInWarsaw } from "@/lib/services/cycle";
+import { CYCLE_DISCLAIMER, doseCycleStatus, LONG_GAP_WARNING, todayInWarsaw } from "@/lib/services/cycle";
 
 const DOSE_DATE = "2026-10-01";
 
@@ -109,5 +109,18 @@ describe("doseCycleStatus literal cases", () => {
 describe("todayInWarsaw", () => {
   it("returns the next calendar day when Warsaw is past midnight", () => {
     expect(todayInWarsaw(new Date("2026-10-05T22:30:00Z"))).toBe("2026-10-06");
+  });
+});
+
+describe("cycle disclaimers", () => {
+  it("pins the required informational-only notice wording", () => {
+    expect(CYCLE_DISCLAIMER.heading).toBe("Tylko informacyjnie — to nie jest porada medyczna.");
+    expect(CYCLE_DISCLAIMER.body).toBe("Postępuj zgodnie z zaleceniami lekarza, który przepisał lek.");
+  });
+
+  it("pins the long-gap warning wording", () => {
+    expect(LONG_GAP_WARNING).toBe(
+      "Pominięto kilka dawek. Skonsultuj się z lekarzem przed wznowieniem — dawka może wymagać dostosowania.",
+    );
   });
 });

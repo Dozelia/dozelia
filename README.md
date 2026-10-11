@@ -181,6 +181,17 @@ It needs a reachable Supabase instance (local or cloud) with email confirmation 
 
 > **Note:** this script exists primarily to guard the development of the starter itself — it is a fast sanity check that dependency upgrades did not break the build, the Cloudflare adapter or the Supabase auth flow. It is **not** a substitute for a real test suite. Once you build your own product on top of this starter, add proper tests (unit, integration, end-to-end) suited to your application.
 
+## Emails
+
+Auth emails are Polish. Templates live in `supabase/templates/*.html`, subjects and paths in `supabase/config.toml` (`[auth.email.template.*]`); `npm test` pins them. Local changes do **not** reach the hosted project. To publish them, create a personal access token (Supabase dashboard → Account → Access Tokens) and run:
+
+```bash
+SUPABASE_ACCESS_TOKEN=... SUPABASE_PROJECT_REF=... npm run emails:apply
+SUPABASE_ACCESS_TOKEN=... SUPABASE_PROJECT_REF=... npm run emails:check   # read-only; exits non-zero on any difference
+```
+
+Only the mailer subject/template fields are written; `site_url` and other auth settings are left alone. Hosted Supabase's built-in sender only mails team members until custom SMTP is configured.
+
 ## CI
 
 GitHub Actions runs two jobs on every push and PR to `master`:

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <title>Potwierdź zmianę adresu e-mail w Dozelii</title>
+  </head>
+  <body
+    style="margin: 0; padding: 24px; background: #f6f6f4; font-family: Arial, Helvetica, sans-serif; color: #1f2933"
+  >
+    <div style="max-width: 480px; margin: 0 auto; padding: 24px; background: #ffffff; border-radius: 8px">
+      <h1 style="margin: 0 0 16px; font-size: 20px">Dozelia</h1>
+      <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.5">Cześć,</p>
+      <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.5">
+        Otrzymaliśmy prośbę o zmianę adresu e-mail Twojego konta w Dozelii na {{ .NewEmail }}. Kliknij przycisk poniżej,
+        aby potwierdzić zmianę.
+      </p>
+      <p style="margin: 0 0 16px">
+        <a
+          href="{{ .ConfirmationURL }}"
+          style="
+            display: inline-block;
+            padding: 12px 20px;
+            background: #0f766e;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 16px;
+          "
+          >Potwierdź zmianę adresu</a
+        >
+      </p>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #52606d">
+        Jeśli to nie Ty prosisz o zmianę, zignoruj tę wiadomość — adres e-mail pozostanie bez zmian.
+      </p>
+    </div>
+  </body>
+</html>

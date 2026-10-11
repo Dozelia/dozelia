@@ -13,7 +13,7 @@ const { todayIso, defaultDrug, submitLabel } = Astro.props;
 
 <form method="POST" action="/api/doses" class="mt-6 space-y-3">
   <fieldset class="space-y-2">
-    <legend class="mb-1 text-sm text-blue-100/80">Medication</legend>
+    <legend class="mb-1 text-sm text-blue-100/80">Lek</legend>
     {DRUGS.map((drug) => (
       <label class="flex items-center gap-2 text-sm text-blue-100/80">
         <input
@@ -31,7 +31,7 @@ const { todayIso, defaultDrug, submitLabel } = Astro.props;
   <div>
     <label for="dose_date" class="mb-1 block text-sm text-blue-100/80">
       {" "}
-      Dose date{" "}
+      Data dawki{" "}
     </label>
     <input
       id="dose_date"

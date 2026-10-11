@@ -7,10 +7,16 @@ export function mealPhaseForCycleDay(cycleDay: number): MealPhase {
 }
 
 export const MEAL_PHASE_LABELS: Record<MealPhase, { label: string; days: string }> = {
-  post_injection: { label: "Post-injection", days: "days 1–2" },
-  mid_cycle: { label: "Mid-cycle", days: "days 3–5" },
-  pre_next_dose: { label: "Pre-next-dose", days: "days 6–7+" },
+  post_injection: { label: "Po wstrzyknięciu", days: "dni 1–2" },
+  mid_cycle: { label: "Środek cyklu", days: "dni 3–5" },
+  pre_next_dose: { label: "Przed kolejną dawką", days: "dni 6–7+" },
 };
+
+// Required meal-plan notice (roadmap FR). Rendered by dashboard.astro and pinned in mealplan.test.ts.
+export const MEAL_PLAN_DISCLAIMER = Object.freeze({
+  heading: "Tylko informacyjnie — to nie jest porada medyczna.",
+  body: "Ten plan posiłków nie zastępuje porady dietetyka ani lekarza. Propozycje posiłków według fazy cyklu mają charakter ogólny i nie zostały zweryfikowane przez dietetyka. Stosuj się do zaleceń lekarza, który przepisał lek, oraz dietetyka.",
+});
 
 // UNREVIEWED PLACEHOLDER — NOT DIETITIAN-VERIFIED. The 20 g threshold has no clinical or dietetic
 // source; it only makes "higher-protein choices after the injection" concrete with existing meal
