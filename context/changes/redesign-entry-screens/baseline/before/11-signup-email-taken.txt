@@ -1,0 +1,7 @@
+Rejestracja Rejestracja E-mail Hasło Powtórz hasło Konto z tym adresem e-mail już istnieje. Załóż konto Masz już konto? Zaloguj się
+--- attributes ---
+input[placeholder]=ty@example.com
+input[placeholder]=Min. 6 znaków
+button[aria-label]=Pokaż hasło
+input[placeholder]=Wpisz hasło ponownie
+button[aria-label]=Pokaż hasło

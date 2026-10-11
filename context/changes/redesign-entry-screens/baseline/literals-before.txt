@@ -1,0 +1,53 @@
+src/pages/index.astro	Twoje konto zostało usunięte.
+src/pages/auth/confirm-email.astro	Przejdź do logowania
+src/pages/auth/confirm-email.astro	Rejestracja zakończona
+src/pages/auth/confirm-email.astro	Sprawdź swoją skrzynkę e-mail
+src/pages/auth/confirm-email.astro	Twoje konto zostało utworzone. Możesz się teraz zalogować.
+src/pages/auth/confirm-email.astro	Wróć do logowania
+src/pages/auth/confirm-email.astro	Wysłaliśmy link potwierdzający na Twój adres e-mail. Kliknij go, aby aktywować konto.
+src/pages/auth/signin.astro	Logowanie
+src/pages/auth/signin.astro	Załóż konto
+src/pages/auth/signup.astro	Rejestracja
+src/pages/auth/signup.astro	Zaloguj się
+src/components/auth/PasswordToggle.tsx	Pokaż hasło
+src/components/auth/PasswordToggle.tsx	Ukryj hasło
+src/components/auth/SignInForm.tsx	E-mail
+src/components/auth/SignInForm.tsx	Hasło
+src/components/auth/SignInForm.tsx	Logowanie...
+src/components/auth/SignInForm.tsx	POST
+src/components/auth/SignInForm.tsx	Twoje hasło
+src/components/auth/SignInForm.tsx	Zaloguj się
+src/components/auth/SignUpForm.tsx	) : undefined; return (
+src/components/auth/SignUpForm.tsx	0 && password.length
+src/components/auth/SignUpForm.tsx	E-mail
+src/components/auth/SignUpForm.tsx	Hasło
+src/components/auth/SignUpForm.tsx	Min. 6 znaków
+src/components/auth/SignUpForm.tsx	POST
+src/components/auth/SignUpForm.tsx	Powtórz hasło
+src/components/auth/SignUpForm.tsx	Tworzenie konta...
+src/components/auth/SignUpForm.tsx	Wpisz hasło ponownie
+src/components/auth/SignUpForm.tsx	Załóż konto
+src/components/Welcome.astro	Dozelia
+src/components/Welcome.astro	Dziennik dawek
+src/components/Welcome.astro	Jadłospis na dany dzień cyklu
+src/components/Welcome.astro	M7 11V7a5 5 0 0 1 10 0v4
+src/components/Welcome.astro	Plan posiłków dopasowany do dnia cyklu dawkowania, z uwzględnieniem celu białkowego.
+src/components/Welcome.astro	Plan wyjścia z terapii
+src/components/Welcome.astro	Towarzysz terapii GLP-1: dziennik dawek, jadłospis dopasowany do dnia cyklu i plan wyjścia z terapii.
+src/components/Welcome.astro	Zaloguj się
+src/components/Welcome.astro	Zapisuj przyjmowane dawki leku.
+src/components/Welcome.astro	Załóż konto
+src/components/Welcome.astro	Zobacz harmonogram stopniowego zmniejszania dawki w ramach wyjścia z terapii.
+src/components/Welcome.astro	background-image: radial-gradient(circle, rgba(255,255,255,0.15) 1px, transparent 1px), radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px), radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1px); background-size: 200px 200px, 150px 150px, 100px 100px; background-position: 0 0, 40px 60px, 80px 30px;
+src/components/Topbar.astro	Nie jesteś zalogowany
+src/components/Topbar.astro	POST
+src/components/Topbar.astro	Panel
+src/components/Topbar.astro	Wyloguj się
+src/components/Topbar.astro	Zaloguj się
+src/components/Topbar.astro	Załóż konto
+src/layouts/Layout.astro	Dokumentacja
+src/layouts/Layout.astro	Dozelia
+src/layouts/Layout.astro	UTF-8
+src/layouts/Layout.astro	Uwaga:
+src/layouts/Layout.astro	light dark
+src/layouts/Layout.astro	noopener noreferrer
