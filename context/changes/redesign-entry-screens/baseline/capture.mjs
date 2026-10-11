@@ -46,11 +46,14 @@ const decode = (s) =>
     .replaceAll("&#x27;", "'")
     .replaceAll("&amp;", "&");
 
+// A tag, allowing ">" inside quoted attribute values (e.g. class="has-[>svg]:px-3").
+const TAG = /<(?:"[^"]*"|'[^']*'|[^'">])*>/g;
+
 function strip(html, email) {
   let text = html
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]*>/g, " ");
+    .replace(TAG, " ");
   text = decode(text);
   if (email) text = text.replaceAll(email, "<EMAIL>");
   return text.replace(/\s+/g, " ").trim();
@@ -59,7 +62,7 @@ function strip(html, email) {
 function attributes(html, email) {
   const lines = [];
   const noIslands = html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ");
-  for (const tag of noIslands.match(/<[a-zA-Z][^>]*>/g) ?? []) {
+  for (const tag of noIslands.match(/<[a-zA-Z](?:"[^"]*"|'[^']*'|[^'">])*>/g) ?? []) {
     if (/^<astro-island/i.test(tag)) {
       // island props are serialized data, not user-facing attributes
       continue;
@@ -127,7 +130,7 @@ for (const [index, state] of states.entries()) {
       if (!up.location.startsWith("/auth/confirm-email")) throw new Error(`signup -> ${up.status} ${up.location}`);
     }
     const page = await state.run(request);
-    if (page.status !== 200) throw new Error(`page -> ${page.status}`);
+    if (page.status !== 200 || page.body.length < 500) throw new Error(`page -> ${page.status}, ${page.body.length} bytes`);
     const out = `${strip(page.body, email)}\n--- attributes ---\n${attributes(page.body, email).join("\n")}\n`;
     writeFileSync(join(outDir, `${state.name}.txt`), out);
     if (saveHtml) writeFileSync(join(outDir, `${state.name}.html`), page.body.replaceAll(email, "<EMAIL>"));

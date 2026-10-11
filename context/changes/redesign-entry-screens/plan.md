@@ -327,14 +327,14 @@ No data or API change. Rollback is a revert of the slice's commits.
 
 #### Automated
 
-- [x] 2.1 Auth states 4–13 diff empty against `before/`
-- [x] 2.2 Field wiring unit test passes: `npx vitest run src/components/auth`
-- [x] 2.3 `ProfileForm.tsx` still type-checks unchanged: `npx astro check`
-- [x] 2.4 Full unit suite passes: `npm test`
-- [x] 2.5 Lint passes: `npm run lint`
-- [x] 2.6 Build passes: `npm run build`
-- [x] 2.7 One-off colour scan over the auth pages and components finds nothing
-- [x] 2.8 Smoke test passes against dev: `npm run smoke`
+- [x] 2.1 Auth states 4–13 diff empty against `before/` — 631f88f
+- [x] 2.2 Field wiring unit test passes: `npx vitest run src/components/auth` — 631f88f
+- [x] 2.3 `ProfileForm.tsx` still type-checks unchanged: `npx astro check` — 631f88f
+- [x] 2.4 Full unit suite passes: `npm test` — 631f88f
+- [x] 2.5 Lint passes: `npm run lint` — 631f88f
+- [x] 2.6 Build passes: `npm run build` — 631f88f
+- [x] 2.7 One-off colour scan over the auth pages and components finds nothing — 631f88f
+- [x] 2.8 Smoke test passes against dev: `npm run smoke` — 631f88f
 
 #### Manual
 
@@ -347,21 +347,21 @@ No data or API change. Rollback is a revert of the slice's commits.
 
 #### Automated
 
-- [ ] 3.1 Text and attribute diff is empty for all 15 states
-- [ ] 3.2 Literal snapshot is identical
-- [ ] 3.3 Deleted notice and server errors present and not hidden in saved HTML
-- [ ] 3.4 No `bg-cosmic` use in owned files; utility still defined
-- [ ] 3.5 One-off colour scan over every owned file finds nothing
-- [ ] 3.6 No `text-warning` and no warning tint in owned files
-- [ ] 3.7 Dashboard colour gate passes and is not widened
-- [ ] 3.8 Only owned files changed in `src/`; `global.css` unchanged
-- [ ] 3.9 Interactive elements carry a minimum-size class of at least 44 px
-- [ ] 3.10 Full unit suite passes: `npm test`
-- [ ] 3.11 Lint passes: `npm run lint`
-- [ ] 3.12 Type check passes: `npx astro check`
-- [ ] 3.13 Build passes: `npm run build`
-- [ ] 3.14 Smoke test passes against dev: `npm run smoke`
-- [ ] 3.15 Dev and preview servers on 4351 are stopped
+- [x] 3.1 Text and attribute diff is empty for all 15 states
+- [x] 3.2 Literal snapshot is identical
+- [x] 3.3 Deleted notice and server errors present and not hidden in saved HTML
+- [x] 3.4 No `bg-cosmic` use in owned files; utility still defined
+- [x] 3.5 One-off colour scan over every owned file finds nothing
+- [x] 3.6 No `text-warning` and no warning tint in owned files
+- [x] 3.7 Dashboard colour gate passes and is not widened
+- [x] 3.8 Only owned files changed in `src/`; `global.css` unchanged
+- [x] 3.9 Interactive elements carry a minimum-size class of at least 44 px
+- [x] 3.10 Full unit suite passes: `npm test`
+- [x] 3.11 Lint passes: `npm run lint`
+- [x] 3.12 Type check passes: `npx astro check`
+- [x] 3.13 Build passes: `npm run build`
+- [x] 3.14 Smoke test passes against dev: `npm run smoke`
+- [x] 3.15 Dev and preview servers on 4351 are stopped
 
 #### Manual
 

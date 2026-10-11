@@ -6,7 +6,7 @@ import Layout from "@/layouts/Layout.astro";
 const deleted = Astro.url.searchParams.get("deleted") === "1";
 ---
 
-<Layout>
+<Layout colorScheme="system">
   {deleted ? <Banner variant="info">Twoje konto zostało usunięte.</Banner> : null}
   <Welcome />
 </Layout>
