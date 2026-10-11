@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dozelia — ekrany</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="dozelia-theme.css"><link rel="stylesheet" href="dashboard.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="_ds_bundle.js"></script></head><body><div id="root"></div>
+<script type="text/babel" src="app.jsx"></script>
+<script type="text/babel" src="screens1.jsx"></script>
+<script type="text/babel" src="screens2.jsx"></script>
+<script type="text/babel">
+const S = {
+ tapering:['Plan zakończenia terapii',[['empty','Empty',{}],['drug','Drug, no dose',{drug:'Mounjaro'}],['err','Error: no drug',{err:1}],['err2','Error: no dose',{drug:'Wegovy',err:1}],['full','Full schedule',{drug:'Ozempic',dose:'1',shown:1}],['long','Long table (Mounjaro 15 mg)',{drug:'Mounjaro',dose:'15',shown:1}],['load','Loading',{drug:'Ozempic',dose:'1',loading:1}]]],
+ profile:['Profil',[['def','Default',{}],['saved','Saved',{saved:1}],['err','Field errors',{w:'abc',tw:'',err:1}],['saving','Saving',{saving:1}],['conf','Delete: confirm',{del:'confirm'}],['deling','Delete: in progress',{del:'deleting'}],['delerr','Delete: error',{del:'error'}]]],
+ login:['Logowanie',[['def','Default',{}],['err','Field errors',{err:1}],['srv','Server error',{email:'ty@example.com',pw:'haslo123',server:1}],['load','Loading',{email:'ty@example.com',pw:'haslo123',loading:1}],['shown','Password shown',{email:'ty@example.com',pw:'haslo123',shown:1}]]],
+ register:['Rejestracja',[['def','Default',{}],['short','Too short',{email:'ty@example.com',pw:'abc',pw2:'abc',err:1}],['mis','Mismatch',{email:'ty@example.com',pw:'haslo123',pw2:'haslo124',err:1}],['srv','Server error',{email:'ty@example.com',pw:'haslo123',pw2:'haslo123',server:1}],['load','Loading',{email:'ty@example.com',pw:'haslo123',pw2:'haslo123',loading:1}],['shown','Password shown',{email:'ty@example.com',pw:'haslo123',pw2:'haslo123',shown:1}]]],
+ confirm:['Potwierdzenie e-mail',[['def','Default',{}]]],
+ home:['Strona główna',[['def','Logged out',{}],['deleted','Account deleted',{deleted:1}],['nobe','Backend not configured',{nobackend:1}]]]};
+function Stage(){
+  const h=new URLSearchParams(location.hash.slice(1));
+  const [sc,setSc]=React.useState(h.get('c')||'tapering'),[st,setSt]=React.useState(h.get('s')||'0'),[dark,setDark]=React.useState(h.get('t')==='dark'),[w,setW]=React.useState(+h.get('w')||360),[n,setN]=React.useState(0);
+  React.useEffect(()=>{history.replaceState(null,'','#c='+sc+'&s='+st+'&t='+(dark?'dark':'light')+'&w='+w)},[sc,st,dark,w]);
+  const states=S[sc][1], init=(states[+st]||states[0])[2];
+  const nav=(c,s)=>{setSc(c);setSt('0');if(c==='home'&&s==='deleted')setSt('1');setN(n+1)};
+  const pick=(c)=>{setSc(c);setSt('0')};
+  const props={init,onNav:nav}, key=sc+st+w+n;
+  const el={tapering:<Tapering key={key} {...props}/>,profile:<Profile key={key} {...props}/>,login:<Auth key={key} mode="login" {...props}/>,register:<Auth key={key} mode="register" {...props}/>,confirm:<Confirm key={key} {...props}/>,home:<Home key={key} {...props}/>}[sc];
+  return <div className={dark?'dark':''} style={{background:'var(--muted)',minHeight:'100vh'}}>
+    <div className="stage-bar">
+      <div className="grp"><b>Screen</b>{Object.entries(S).map(([k,[l]])=><button key={k} className="chip" aria-pressed={sc===k} onClick={()=>pick(k)}>{l}</button>)}</div>
+      <div className="grp"><b>State</b>{states.map(([k,l],i)=><button key={k} className="chip" aria-pressed={+st===i} onClick={()=>setSt(String(i))}>{l}</button>)}</div>
+      <div className="grp"><b>Width</b>{[['360 px',360],['Desktop',1120]].map(([l,v])=><button key={v} className="chip" aria-pressed={w===v} onClick={()=>setW(v)}>{l}</button>)}</div>
+      <div className="grp"><b>Theme</b>{[['Light',false],['Dark',true]].map(([l,v])=><button key={l} className="chip" aria-pressed={dark===v} onClick={()=>setDark(v)}>{l}</button>)}</div>
+      <span style={{marginLeft:'auto',display:'flex',gap:16}}><a href="Dozelia Dashboard.html">Dashboard</a><a href="Dozelia Tokens.html">Tokens</a></span>
+    </div>
+    <div className="stage"><div className="frame" style={{width:w}}>{el}</div></div>
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Stage/>);
+</script></body></html>
