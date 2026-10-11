@@ -46,14 +46,14 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID                  | Outcome (user can …)                                                                                                                                          | Prerequisites | PRD refs     | Status   |
-| ---- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------ | -------- |
-| S-21 | dashboard-token-contract   | use a dashboard drawn only from design tokens and shared components, with a scan showing no hard-coded colours left on it                                     | —             | MS-03, MS-05 | done     |
-| S-22 | claude-design-prototype    | review and approve an interactive prototype of the new dashboard and every other in-app and entry screen, made in Claude Design from the repo's design system | S-21          | MS-01        | done     |
-| S-23 | dashboard-redesign         | use the dashboard in its new, approved design, with all seven interactive states handled                                                                      | S-22          | MS-02, MS-04 | done     |
-| S-24 | redesign-entry-screens     | sign in, sign up, confirm their email and see the home page in the new design                                                                                 | S-23          | MS-02, MS-04 | done     |
-| S-25 | redesign-profile-and-taper | edit their profile, delete their account and read the tapering plan in the new design                                                                         | S-23          | MS-02, MS-04 | done     |
-| S-26 | ui-literal-gate            | rely on the app staying consistent, because a scan over every screen fails the build when a hard-coded colour is added                                        | S-24, S-25    | MS-05        | proposed |
+| ID   | Change ID                  | Outcome (user can …)                                                                                                                                          | Prerequisites | PRD refs     | Status      |
+| ---- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------ | ----------- |
+| S-21 | dashboard-token-contract   | use a dashboard drawn only from design tokens and shared components, with a scan showing no hard-coded colours left on it                                     | —             | MS-03, MS-05 | done        |
+| S-22 | claude-design-prototype    | review and approve an interactive prototype of the new dashboard and every other in-app and entry screen, made in Claude Design from the repo's design system | S-21          | MS-01        | done        |
+| S-23 | dashboard-redesign         | use the dashboard in its new, approved design, with all seven interactive states handled                                                                      | S-22          | MS-02, MS-04 | done        |
+| S-24 | redesign-entry-screens     | sign in, sign up, confirm their email and see the home page in the new design                                                                                 | S-23          | MS-02, MS-04 | done        |
+| S-25 | redesign-profile-and-taper | edit their profile, delete their account and read the tapering plan in the new design                                                                         | S-23          | MS-02, MS-04 | done        |
+| S-26 | ui-literal-gate            | rely on the app staying consistent, because a scan over every screen fails the build when a hard-coded colour is added                                        | S-24, S-25    | MS-05        | in-progress |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
@@ -170,7 +170,7 @@ Nothing below needs re-scaffolding.
 - **Unknowns:**
   - Are any literal colours legitimate (for example the logo, or colours inside a design asset)? The scan needs an explicit allow-list with a reason per entry. — Owner: TBD. Block: no.
 - **Risk:** A scan that is too strict gets disabled and one that is too loose catches nothing; it must start from the dashboard's scoped scan in S-21 and widen only after every screen is clean, with before and after counts recorded.
-- **Status:** proposed
+- **Status:** in-progress
 
 ## Backlog Handoff
 
