@@ -283,9 +283,9 @@ None. There is no data or API change. Rollback is a revert of the change's commi
 
 #### Automated
 
-- [x] 2.1 New unit tests pass: `npx vitest run src/lib/color-scan.test.ts`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Full unit suite passes: `npm test`
+- [x] 2.1 New unit tests pass: `npx vitest run src/lib/color-scan.test.ts` — 4d5ba09
+- [x] 2.2 Lint passes: `npm run lint` — 4d5ba09
+- [x] 2.3 Full unit suite passes: `npm test` — 4d5ba09
 
 ### Phase 3: Rewire the dashboard and turn on the gate
 
