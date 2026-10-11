@@ -6,174 +6,196 @@ created: 2026-09-23
 updated: 2026-10-11
 prd_version: 1
 main_goal: quality
-top_blocker: external
-milestone_id: polish-and-performance
-milestone_seq: 5
+top_blocker: decisions
+milestone_id: ui-redesign
+milestone_seq: 6
 milestone_status: open
 ---
 
 # Roadmap: Dozelia
 
-> Derived from the user's M-5 description + the PRD's performance requirement + auto-researched codebase baseline (carried from M-4 and re-checked against the layout, API routes, Supabase config and wrangler config).
+> Derived from the user's M-6 description and the UI lesson they named + auto-researched codebase baseline (carried from M-5 and re-checked against the views, the shared components and the style file).
 > Edit-in-place; archive when superseded.
 > Slices below are listed in dependency order. The "At a glance" table is the index.
 
 ## Milestone
 
-**M-5: Polish and performance** — Status: open
+**M-6: UI redesign** — Status: open
 
-- **Intent:** Turn two PRD promises from believed into measured: the meal plan is visible within 1–2 s of saving a dose (measured on the deployed Worker, not locally), and the whole product speaks Polish — every screen string, every error and every email.
-- **Source materials:** user description (anchors below). Context from `context/foundation/prd.md` (v1): `## Non-Functional Requirements` (meal plan visible within 1–2 s of saving a dose or marking nausea), `## Vision & Problem Statement` (a Polish-language tool for people in Poland).
+- **Intent:** Replace the generic look the app has today with a designed one: first make the repo's styles usable as a design contract, then design the new UI in Claude Design, then build that design into the application. The user approves the design before any redesign code is written.
+- **Source materials:** user description (anchors below) and the lesson file `/Users/lukaszgolojuch/Downloads/praca-nad-interfejsem-graficznym-aplikacji-ui.md` (outside the repo; its rules are recorded in the anchors). No PRD requirement changes; the PRD does not mention visual design.
 - **Done when:** every S-NN below is `done`.
-- **Scope anchors** (user description, verbatim: "Polish and performance. The PRD wants the meal plan visible within 1–2 s of saving a dose. Measure it on the deployed Worker. The app is Polish-language, so confirm every string, error and email is Polish."):
-  - MS-01: Measure, on the deployed Worker, how long it takes from saving a dose until the meal plan is visible (and the same for marking nausea, which the PRD's requirement also names).
-  - MS-02: The meal plan is visible within 1–2 s of saving a dose.
-  - MS-03: Every string, error and email the product shows is Polish.
-- **Starting point (checked 2026-10-06):** saving a dose is a form post to `src/pages/api/doses.ts` that redirects to `/dashboard`, which renders the meal plan on the server; nothing times that path, and no performance check exists in CI or against the live Worker. Language is mixed: the layout declares `lang="en"`, page titles are English (`Profile`, `Dashboard`, `Therapy exit plan`), validation messages in the API routes are English (`Choose your medication`, `Enter a valid date`, `You must be signed in`), the sign-in and sign-up routes pass Supabase's own English `error.message` to the UI, while `src/lib/config-status.ts` is already Polish. The repo holds no email templates and `supabase/config.toml` leaves them commented out, so every email the product sends is Supabase's English default.
+- **Human gate:** S-22 ends with the user approving a prototype in Claude Design, which is a paid-plan beta product used in the browser. An agent cannot approve it, so an autonomous run stops there and resumes after approval.
+- **Scope anchors** (user description, verbatim: "Can we use Claude Design? … I want to design new UI then implement it in the application."):
+  - MS-01: Design a new UI for Dozelia in Claude Design: import the design system from the repo (via `/design-sync` in Claude Code) and produce an interactive prototype.
+  - MS-02: Implement the approved design in the application.
+  - MS-03: Before the design sync, bring the repo's styles into a usable contract — colours come from shared tokens and views use shared components — starting with the dashboard, the screen used most (lesson: the quality of the import depends on the repo's styles).
+  - MS-04: Every redesigned screen handles the seven interactive states: default, hover, focus, disabled, error, empty and loading (lesson's definition of done).
+  - MS-05: Keep the contract for later sessions: a short UI rule in the agent instructions file and a scan that finds hard-coded colours (lesson).
+- **Starting point (checked 2026-10-11):** the style file has a full set of tokens for light and dark, but they are shadcn's factory neutral palette (no colour), and only the button and checkbox exist as shared components (plus a badge for library logos). 122 hard-coded colour classes (purple, blue, slate, red and so on) sit in 16 files; the dashboard alone has 33 in 307 lines and uses none of the tokens, and the home page is a purple "cosmic" gradient with stars. No visual-regression tests exist. The agent instructions file has a block between `10x-cli` markers that the course tool overwrites, so a UI rule must go outside it.
 
 ## Vision recap
 
-People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetite suppression, muscle-mass loss risk and recurring nausea days, and have no dedicated Polish-language tool linking a dose journal to therapy-aware meal planning. The product's central moment is saving a dose and seeing the day's meal plan at once, so a slow response or a half-English interface breaks the promise for the exact audience it was written for.
+People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetite suppression, muscle-mass loss risk and recurring nausea days, and have no dedicated Polish-language tool linking a dose journal to therapy-aware meal planning. The product is used daily, often on a phone, by people who feel unwell, so a clear, calm and consistent interface is part of how well it serves them.
 
 ## North star
 
-**S-16: Meal plan time after saving a dose is measured on the deployed Worker** — it turns the PRD's 1–2 s requirement from a claim into a number, and every later performance decision depends on it.
+**S-21: Dashboard drawn only from design tokens and shared components** — it turns the style file into a contract that both Claude Design and later agent sessions can follow, which is what the rest of the milestone depends on.
 
 > A reader-facing note on what "north star" means here: the smallest end-to-end slice whose successful delivery would prove the core of the milestone, placed as early as its Prerequisites allow because everything else only matters if it works.
 
 ## At a glance
 
-| ID   | Change ID               | Outcome (user can …)                                                                                                               | Prerequisites | PRD refs | Status  |
-| ---- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------- | ------- |
-| S-16 | meal-plan-latency-proof | rely on the meal plan appearing quickly after saving a dose or marking nausea, because the time is measured on the deployed Worker | —             | MS-01    | dropped |
-| S-17 | polish-screen-copy      | read every screen of the app in Polish, with the page language and titles set to match                                             | —             | MS-03    | done    |
-| S-18 | polish-error-messages   | get every error and validation message in Polish, including the ones that come from sign-in and sign-up                            | —             | MS-03    | done    |
-| S-19 | polish-auth-emails      | receive every email the product sends in Polish                                                                                    | —             | MS-03    | done    |
-| S-20 | meal-plan-within-budget | see the meal plan within 1–2 s of saving a dose, with the measurement showing it                                                   | S-16          | MS-02    | dropped |
+| ID   | Change ID                  | Outcome (user can …)                                                                                                      | Prerequisites | PRD refs     | Status   |
+| ---- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------ | -------- |
+| S-21 | dashboard-token-contract   | use a dashboard drawn only from design tokens and shared components, with a scan showing no hard-coded colours left on it | —             | MS-03, MS-05 | ready    |
+| S-22 | claude-design-prototype    | review and approve an interactive prototype of the new dashboard, made in Claude Design from the repo's design system     | S-21          | MS-01        | proposed |
+| S-23 | dashboard-redesign         | use the dashboard in its new, approved design, with all seven interactive states handled                                  | S-22          | MS-02, MS-04 | proposed |
+| S-24 | redesign-entry-screens     | sign in, sign up, confirm their email and see the home page in the new design                                             | S-23          | MS-02, MS-04 | proposed |
+| S-25 | redesign-profile-and-taper | edit their profile, delete their account and read the tapering plan in the new design                                     | S-23          | MS-02, MS-04 | proposed |
+| S-26 | ui-literal-gate            | rely on the app staying consistent, because a scan over every screen fails the build when a hard-coded colour is added    | S-24, S-25    | MS-05        | proposed |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
-- Wave 1: S-16, S-17, S-18, S-19 — no shared prerequisites.
-- Wave 2: S-20 — needs S-16's numbers; may turn out to need no change (see its Unknowns).
+- Wave 1: S-21.
+- Wave 2: S-22 — human gate: the user approves the prototype.
+- Wave 3: S-23.
+- Wave 4: S-24, S-25 — independent screens, run together.
+- Wave 5: S-26.
 
 ## Streams
 
 Navigation aid — groups items that share a Prerequisites chain. Canonical ordering still lives in the dependency graph below; this table is the proposed reading order across parallel tracks.
 
-| Stream | Theme                   | Chain           | Note                                                                                               |
-| ------ | ----------------------- | --------------- | -------------------------------------------------------------------------------------------------- |
-| A      | Meal plan speed         | `S-16` → `S-20` | Carries the north star `S-16`; sequenced for quality, so the number comes before any optimisation. |
-| B      | Polish language, in-app | `S-17`          | Standalone; screen copy only.                                                                      |
-| C      | Polish language, errors | `S-18`          | Standalone; touches the API routes and the auth forms' error display.                              |
-| D      | Polish language, emails | `S-19`          | Standalone; part of it lives in the hosted Supabase project, outside the repo.                     |
+| Stream | Theme                          | Chain                                      | Note                                                                                          |
+| ------ | ------------------------------ | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| A      | Contract, design, first screen | `S-21` → `S-22` → `S-23` → `S-24` → `S-26` | Carries the north star `S-21`; sequenced for quality, so nothing is designed on a messy base. |
+| B      | Remaining in-app screens       | `S-25`                                     | Joins Stream A at `S-23`; `S-26` waits for it too.                                            |
 
 ## Baseline
 
-What's already in place in the codebase as of `2026-10-06` (carried from M-4, re-checked against the layout, API routes, Supabase config and wrangler config).
+What's already in place in the codebase as of `2026-10-11` (carried from M-5, re-checked against the views, the shared components and the style file).
 Nothing below needs re-scaffolding.
 
-- **Frontend:** present — Astro SSR with React islands, Tailwind and shadcn/ui; dashboard, profile and tapering pages. Mixed language: `lang="en"` and English titles, some Polish copy.
-- **Backend / API:** present — Astro API routes with zod validation; validation and auth errors are English and are passed to the UI through a redirect query string.
-- **Data:** present — Supabase Postgres with RLS on `profiles` and `doses`, and on `meals` (shared reference data).
-- **Auth:** present — Supabase SSR auth, protected routes in middleware; sign-in and sign-up pass Supabase's English error text to the UI. Email confirmation is off in the local config.
-- **Deploy / infra:** present — live on Cloudflare Workers (`dozelia`, `workers_dev` on); CI runs lint, unit tests, type check, build, database tests and a smoke test against a local Supabase. No CI step touches the deployed Worker.
-- **Observability:** partial — Cloudflare platform request logs only (`observability.enabled`); no timing of the save-dose-to-meal-plan path.
-- **Tests:** present for isolation and deletion (pgTAP), partial elsewhere — Vitest for pure logic, smoke test for the auth flow; nothing checks language or response time.
+- **Frontend:** partial — Astro SSR with React islands, Tailwind 4 and shadcn/ui; tokens exist for light and dark but are the neutral factory palette; only `button.tsx` and `checkbox.tsx` are shared components; 122 hard-coded colour classes in 16 files, the dashboard (33) and home page (11) the largest.
+- **Backend / API:** present — Astro API routes with zod validation; error codes mapped to Polish text from one catalogue.
+- **Data:** present — Supabase Postgres with RLS, tested in CI; no change needed for this milestone.
+- **Auth:** present — Supabase SSR auth, protected routes in middleware.
+- **Deploy / infra:** present — live on Cloudflare Workers (`dozelia`); CI runs lint, unit tests, type check, build, database tests and a smoke test against a local Supabase.
+- **Observability:** partial — platform request logs only.
+- **Tests:** partial — unit tests for pure logic, a database test suite and a smoke test; no screenshot or visual tests, so the visual gate is human review.
 
 ## Foundations
 
-(None. A measurement script is introduced inside S-16, the first slice that needs it; the language checks are introduced inside S-17 to S-19.)
+(None. The token and component work is introduced inside S-21, the first slice that needs it, so it is exercised through a real screen.)
 
 ## Slices
 
-### S-16: Meal plan time after saving a dose is measured on the deployed Worker
+### S-21: Dashboard drawn only from design tokens and shared components
 
-- **Outcome:** user can rely on the meal plan appearing quickly after saving a dose or marking nausea, because a repeatable measurement against the deployed Worker reports the time from the action to the meal plan being visible and compares it with the PRD's 2 s ceiling.
-- **Change ID:** `meal-plan-latency-proof`
-- **PRD refs:** MS-01
+- **Outcome:** user can use a dashboard drawn only from design tokens and shared components, because the colours come from the style file, the missing shared components are added, and a scan shows no hard-coded colours left on that screen.
+- **Change ID:** `dashboard-token-contract`
+- **PRD refs:** MS-03, MS-05
 - **Prerequisites:** —
-- **Parallel with:** S-17, S-18, S-19
-- **Blockers:** A production test account is needed; it holds health data, so it must be created for the run and deleted afterwards through the account-deletion route.
-- **Unknowns:**
-  - The doctor-advised protein-setting migration (`20261006120000_add_doctor_advised_different_protein`) is not applied to production (Open Roadmap Question #2), so the live dashboard may not render at all until it is — apply it, or confirm the live page works without it. — Owner: user. Block: yes.
-  - Does "visible" mean the response arrives or the page paints? Recorded as the time until the meal plan is present in the rendered page after the redirect; the script says so in its own output. — Owner: user (to confirm). Block: no.
-  - Is the nausea toggle a server round trip? If so it is measured the same way; if it is client-only the script records it as such. — Owner: TBD. Block: no.
-- **Risk:** One run on one connection proves little: the measurement needs several repetitions, a cold-start case and a median plus worst-case figure, and it must say plainly what it timed so nobody reads a server time as what the user feels.
-- **Status:** dropped — 2026-10-11, by the user's decision (not needed now)
-
-### S-17: Every screen of the app is in Polish
-
-- **Outcome:** user can read every screen of the app in Polish, because the page language and titles are Polish and no English copy remains in the pages and components, checked by an automated scan that fails on new English strings.
-- **Change ID:** `polish-screen-copy`
-- **PRD refs:** MS-03
-- **Prerequisites:** —
-- **Parallel with:** S-16, S-18, S-19
-- **Blockers:** —
-- **Unknowns:**
-  - Drug names, units and clinical terms (for example Ozempic, g/kg) stay as they are; the scan needs an allow-list for them. — Owner: user (to confirm). Block: no.
-- **Risk:** A one-off translation pass goes stale on the next English string anyone adds; the automated check is what makes "confirm every string" last, but a naive scan will flag proper names, so the allow-list has to be explicit and short.
-- **Status:** done
-
-### S-18: Every error and validation message is in Polish
-
-- **Outcome:** user can get every error and validation message in Polish, including those from sign-in and sign-up, because the API routes use Polish text and Supabase's own English errors are mapped to Polish messages with a Polish fallback for any unmapped one.
-- **Change ID:** `polish-error-messages`
-- **PRD refs:** MS-03
-- **Prerequisites:** —
-- **Parallel with:** S-16, S-17, S-19
-- **Blockers:** —
-- **Unknowns:**
-  - The set of Supabase auth errors a user can realistically hit (wrong credentials, existing email, weak password, rate limit) has to come from the running service, not guesswork. — Owner: TBD. Block: no.
-- **Risk:** Passing `error.message` through is how English leaks in; any error that is neither mapped nor caught by the fallback would still show English, so the fallback must be the default path and a test must prove it.
-- **Status:** done
-
-### S-19: Every email the product sends is in Polish
-
-- **Outcome:** user can receive every email the product sends in Polish, because the email templates (confirmation, password reset and any other the project sends) are Polish and are applied to the production Supabase project, not only the local one.
-- **Change ID:** `polish-auth-emails`
-- **PRD refs:** MS-03
-- **Prerequisites:** —
-- **Parallel with:** S-16, S-17, S-18
-- **Blockers:** Template and sender settings on the hosted Supabase project are changed in its dashboard, outside the repo, so a human has to apply them or confirm they were applied.
-- **Unknowns:**
-  - Which emails does the live project actually send? Email confirmation is off in the local config; production may differ. — Owner: user. Block: no.
-- **Risk:** Templates in the repo only affect the local Supabase; without the production step the repo looks Polish while real users still get English. The slice is not done until a real email from the live project has been seen in Polish.
-- **Status:** done
-
-### S-20: Meal plan appears within 1–2 s of saving a dose
-
-- **Outcome:** user can see the meal plan within 1–2 s of saving a dose, because the path measured in S-16 is brought under the PRD's ceiling and the measurement shows it.
-- **Change ID:** `meal-plan-within-budget`
-- **PRD refs:** MS-02
-- **Prerequisites:** S-16
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:**
-  - Is S-16's measured time already under 2 s? If so this slice closes with the measurement as its evidence and no code change; if not, the fix is chosen from where the time goes. — Owner: user (after S-16). Block: yes.
-- **Risk:** Optimising before measuring would tune the wrong step; the slice is held until S-16's figures exist, and it must re-run the same measurement afterwards so the improvement is a number, not a belief.
-- **Status:** dropped — 2026-10-11, by the user's decision (not needed now) ; depended on S-16
+  - Which shared components does the dashboard need beyond the button and checkbox (for example card, badge, input, alert)? Answered by the slice's own audit; added from the shadcn registry, not hand-written. — Owner: TBD. Block: no.
+  - The functional colours (error, warning, success) are missing as tokens; the contract adds them with their text colours. The values are placeholders until the design in S-22. — Owner: TBD. Block: no.
+- **Risk:** The dashboard shows the protein target and medical notices; the rewiring must not change what is shown or its meaning (the pinned disclaimer wording is checked by tests). Appearance should stay close to today's, since the real look comes from the design in S-22.
+- **Status:** ready
+
+### S-22: Review and approve a prototype of the new dashboard in Claude Design
+
+- **Outcome:** user can review and approve an interactive prototype of the new dashboard, made in Claude Design from the repo's design system, before any redesign code is written.
+- **Change ID:** `claude-design-prototype`
+- **PRD refs:** MS-01
+- **Prerequisites:** S-21
+- **Parallel with:** —
+- **Blockers:** — (Claude Design is a beta product in the paid Anthropic plans; the user confirmed on 2026-10-11 that their plan includes it.)
+- **Unknowns:**
+  - Resolved 2026-10-11: the user's plan includes Claude Design. — Owner: user. Block: no.
+  - The user has a visual direction (confirmed 2026-10-11) but has not shared it yet; it is needed before the prototype is made, and the slice's plan must record it (palette or preset, references, mood) in the repo. — Owner: user. Block: no.
+  - Does the prototype cover only the dashboard, or also the shared header? Recorded as dashboard plus the header, the parts S-21 and every later screen share. — Owner: user (to confirm). Block: no.
+- **Risk:** The import is only as good as the repo's styles, which is why S-21 comes first. The slice ends with a human approval that no agent can give; the approved design, with the exact token values and screenshots, must be saved in the repo, because a design that lives only in the chat or in Claude Design cannot be built from later.
+- **Status:** proposed
+
+### S-23: Dashboard in its new, approved design
+
+- **Outcome:** user can use the dashboard in its new, approved design, with the default, hover, focus, disabled, error, empty and loading states all handled.
+- **Change ID:** `dashboard-redesign`
+- **PRD refs:** MS-02, MS-04
+- **Prerequisites:** S-22
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:**
+  - The approved design's colours replace the placeholder token values from S-21; they must be mapped onto the existing token names instead of adding new ones per screen. — Owner: TBD. Block: no.
+- **Risk:** The dashboard carries the safety notices and the protein target; the redesign must keep every notice visible in every state (empty list, nausea on, target withheld, loading). Contrast has to hold in both light and dark.
+- **Status:** proposed
+
+### S-24: Entry screens in the new design
+
+- **Outcome:** user can sign in, sign up, confirm their email and see the home page in the new design, in all seven interactive states.
+- **Change ID:** `redesign-entry-screens`
+- **PRD refs:** MS-02, MS-04
+- **Prerequisites:** S-23
+- **Parallel with:** S-25
+- **Blockers:** —
+- **Unknowns:**
+  - Resolved 2026-10-11: the user chose to keep the home page in this slice, although the lesson treats a landing page as a separate change with its own goal. — Owner: user. Block: no.
+- **Risk:** The sign-in and sign-up forms show Polish server errors from one catalogue and keep their wording pinned by tests; the redesign must keep both the messages and the way they are tied to the fields.
+- **Status:** proposed
+
+### S-25: Profile, account deletion and tapering plan in the new design
+
+- **Outcome:** user can edit their profile, delete their account and read the tapering plan in the new design, in all seven interactive states.
+- **Change ID:** `redesign-profile-and-taper`
+- **PRD refs:** MS-02, MS-04
+- **Prerequisites:** S-23
+- **Parallel with:** S-24
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** Account deletion is irreversible, so its confirmation must stay unmistakable in the new look; the tapering plan carries a medical disclaimer that must stay prominent and unchanged in wording.
+- **Status:** proposed
+
+### S-26: A scan over every screen fails the build on hard-coded colours
+
+- **Outcome:** user can rely on the app staying consistent, because a scan over every screen and component fails the build when a hard-coded colour is added.
+- **Change ID:** `ui-literal-gate`
+- **PRD refs:** MS-05
+- **Prerequisites:** S-24, S-25
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:**
+  - Are any literal colours legitimate (for example the logo, or colours inside a design asset)? The scan needs an explicit allow-list with a reason per entry. — Owner: TBD. Block: no.
+- **Risk:** A scan that is too strict gets disabled and one that is too loose catches nothing; it must start from the dashboard's scoped scan in S-21 and widen only after every screen is clean, with before and after counts recorded.
+- **Status:** proposed
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID               | Suggested issue title                                                    | Ready for `/10x-plan` | Notes                                                             |
-| ---------- | ----------------------- | ------------------------------------------------------------------------ | --------------------- | ----------------------------------------------------------------- |
-| S-16       | meal-plan-latency-proof | Measure save-dose to meal-plan time on the deployed Worker               | no                    | Needs the production migration applied or confirmed (Unknown 1)   |
-| S-17       | polish-screen-copy      | Translate all screen copy to Polish, set page language, add a scan check | yes                   | Run `/10x-plan polish-screen-copy`                                |
-| S-18       | polish-error-messages   | Polish validation and auth error messages, with a Polish fallback        | yes                   | Run `/10x-plan polish-error-messages`                             |
-| S-19       | polish-auth-emails      | Polish email templates, applied to the production Supabase project       | yes                   | Run `/10x-plan polish-auth-emails`; production step needs a human |
-| S-20       | meal-plan-within-budget | Bring save-dose to meal-plan under 2 s, shown by the S-16 measurement    | no                    | Needs S-16's numbers; may close with no change                    |
+| Roadmap ID | Change ID                  | Suggested issue title                                               | Ready for `/10x-plan` | Notes                                                                     |
+| ---------- | -------------------------- | ------------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------- |
+| S-21       | dashboard-token-contract   | Put the dashboard on design tokens and shared components            | yes                   | Run `/10x-plan dashboard-token-contract`                                  |
+| S-22       | claude-design-prototype    | Design the new dashboard in Claude Design and approve the prototype | no                    | Needs S-21 and the user's visual direction; human approval ends the slice |
+| S-23       | dashboard-redesign         | Build the approved dashboard design with all states                 | no                    | Needs S-22's approved design                                              |
+| S-24       | redesign-entry-screens     | Redesign sign-in, sign-up, confirm-email and the home page          | no                    | Needs S-23                                                                |
+| S-25       | redesign-profile-and-taper | Redesign profile, account deletion and the tapering plan            | no                    | Needs S-23                                                                |
+| S-26       | ui-literal-gate            | Fail the build on hard-coded colours across all screens             | no                    | Needs S-24 and S-25                                                       |
 
 This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Include one row for every `F-NN` and `S-NN`. It should be compact enough to copy into issues, but it must not duplicate the detailed roadmap body.
 
 ## Open Roadmap Questions
 
-1. **Tapering (S-04) has no table of its own, so there is no "new S-04 table" for the deletion cascade to cover — confirm that reading of MS-01 and MS-02 of M-4, or say if you expect a tapering table in a later change.** — Owner: user. Block: no.
-2. **The migration for the doctor-advised protein setting (`20261006120000_add_doctor_advised_different_protein`) is not yet applied to production; the proof runs against a local database, so production could differ from what is tested.** — Owner: user. Block: S-16 (the live dashboard may not render without it).
-3. **The per-phase meal rule shipped in M-2 (S-09) is an unreviewed placeholder: should a dietitian review become its own slice?** — Owner: user. Block: no.
-4. **Is the 4-week step-down tapering rule (placeholder, FR-010) acceptable, or does a clinician need to confirm or replace it? The Wegovy dose ladder in the tapering schedule is also still unverified against the primary label.** — Owner: user. Block: no (the schedule ships behind a disclaimer).
-5. **PRD's `## Access Control` describes an Admin role (account review/disable) but no FR covers delivering that capability — add an FR before implementing, or explicitly defer it as a non-goal?** — Owner: user. Block: roadmap-wide. (If an admin role is ever built, it must be added to the isolation test.)
-6. **A privacy notice and any data-protection assessment for the health data the app stores still need human legal review.** — Owner: user. Block: no.
-7. **Medical and clinical wording (the safety notice, the protein rule's sources, the tapering disclaimer) is Polish today but has not been read by a Polish-speaking clinician; S-17 checks that it is Polish, not that it is correct.** — Owner: user. Block: no.
+1. **(Resolved 2026-10-11.)** The user's Anthropic plan includes Claude Design. — Owner: user. Block: no.
+2. **Visual direction for the new UI.** The user has one and has not shared it yet; share it (palette or preset, reference products, mood) before S-22 starts. — Owner: user. Block: S-22 (needed before the prototype is made).
+3. **(Resolved 2026-10-11.)** The home page stays inside S-24. — Owner: user. Block: no.
+4. **Tapering (S-04) has no table of its own, so there is no "new S-04 table" for the deletion cascade to cover — confirm that reading, or say if you expect a tapering table in a later change.** — Owner: user. Block: no.
+5. **The per-phase meal rule shipped in M-2 (S-09) is an unreviewed placeholder: should a dietitian review become its own slice?** — Owner: user. Block: no.
+6. **Is the 4-week step-down tapering rule (placeholder, FR-010) acceptable, or does a clinician need to confirm or replace it? The Wegovy dose ladder is also still unverified against the primary label.** — Owner: user. Block: no (the schedule ships behind a disclaimer).
+7. **PRD's `## Access Control` describes an Admin role (account review/disable) but no FR covers delivering that capability — add an FR before implementing, or explicitly defer it as a non-goal?** — Owner: user. Block: roadmap-wide. (If an admin role is ever built, it must be added to the isolation test.)
+8. **A privacy notice and any data-protection assessment for the health data the app stores still need human legal review.** — Owner: user. Block: no.
+9. **Medical and clinical wording (the safety notice, the protein rule's sources, the tapering disclaimer) is Polish today but has not been read by a Polish-speaking clinician.** — Owner: user. Block: no.
+10. **Pending human checks from M-5: native-speaker read of the Polish messages and browser checks (S-18 rows 1.3, 2.9, 3.6–3.9), and running `npm run emails:apply` so production sends Polish emails (S-19).** — Owner: user. Block: no.
 
 ## Parked
 
@@ -181,12 +203,14 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **Monitoring dostępności leku w aptekach** — Why parked: PRD `## Non-Goals` — requires scraping multiple pharmacy sites with no official API.
 - **Pełna personalizacja diet medycznych / konsultacje dietetyczne** — Why parked: PRD `## Non-Goals` — MVP scope is capped at the basic exclusions in FR-008.
 - **2FA dla logowania (FR-002 wzmocnienie)** — Why parked: PRD Socratic note on FR-002 — consciously deferred to a post-MVP version.
-- **Admin role (account review/disable)** — Why parked: no FR covers it (Open Roadmap Question #5).
-- **Testing RLS or deletion against the production database** — Why parked: not in the M-5 anchors; the proof runs against a local database in CI.
-- **A performance check in CI against the deployed Worker** — Why parked: not in the M-5 anchors, which ask for a measurement, not a gate; S-16's script can be wired into CI later.
-- **Multi-language support / language switcher** — Why parked: the user said the app is Polish-language; M-5 only confirms Polish, it does not add other languages.
-
-- **Meal-plan latency measurement and tuning (S-16, S-20)** — Why parked: dropped by the user on 2026-10-11; not needed now. S-20 depended on S-16's numbers. The PRD's 1–2 s ceiling stays unmeasured on the deployed Worker; an unfinished plan was discarded, not archived.
+- **Admin role (account review/disable)** — Why parked: no FR covers it (Open Roadmap Question #7).
+- **Testing RLS or deletion against the production database** — Why parked: the proof runs against a local database in CI.
+- **Meal-plan latency measurement and tuning (S-16, S-20)** — Why parked: dropped by the user on 2026-10-11; not needed now. The PRD's 1–2 s ceiling stays unmeasured on the deployed Worker; an unfinished plan was discarded, not archived.
+- **A performance check in CI against the deployed Worker** — Why parked: depends on the dropped latency measurement.
+- **Multi-language support / language switcher** — Why parked: the app is Polish-language; no other languages are planned.
+- **Dark-mode redesign beyond keeping both themes legible** — Why parked: not in the M-6 anchors; the tokens already define both themes and each redesigned screen must stay legible in both, but a dedicated dark-mode design pass is a separate change.
+- **Figma mock-ups and Figma Code Connect** — Why parked: the user chose Claude Design; the lesson calls Code Connect extra overhead for a small project.
+- **Visual-regression (screenshot) tests** — Why parked: not in the M-6 anchors; the visual gate is human review of the prototype and screenshots.
 
 ## Milestone History
 
@@ -194,6 +218,7 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **M-2: All three GLP-1 drugs supported end to end** (`all-three-drugs-supported`) — closed 2026-10-05. Ozempic, Mounjaro and Wegovy can be logged; cycle day, next-dose-due and overdue/missed state follow a per-drug rule table; /taper uses the per-drug dose ladder; the meal plan varies by cycle phase (placeholder rule, needs dietitian review).
 - **M-3: Sourced and safety-framed meal plan** (`sourced-safe-meal-plan`) — closed 2026-10-06. The protein target shows its rule (1.2 g/kg) and sources, the meal plan says it does not replace a dietitian or doctor, the target is withheld below 50 kg and never exceeds 2.0 g/kg, and a user can hide it on their doctor's advice. The rule and thresholds come from published sources and orchestrator decisions and are not clinician-reviewed.
 - **M-4: Privacy proof** (`privacy-proof`) — closed 2026-10-06. Two automated database tests now run in CI: user B provably cannot read or change user A's doses or profile (with canary policies proving the test can fail), and deleting an account removes its rows from every user table, with the table list taken from the database catalog so a new user table without a cascade fails the build. The smoke test also deletes its own account through the real route. Tapering has no table of its own and is covered through `doses`; the CI run on the PR and making the `smoke` job a required check on master still need a human.
+- **M-5: Polish and performance** (`polish-and-performance`) — closed 2026-10-11. The product now speaks Polish: screens and page titles (S-17, with a scan that fails on new English strings), every error and validation message including sign-in and sign-up (S-18), and the email templates (S-19). Two slices were dropped by the user, not delivered: the latency measurement on the deployed Worker (S-16) and the tuning that depended on it (S-20), so the PRD's 1–2 s meal-plan ceiling is still unmeasured. Production emails stay English until `npm run emails:apply` is run by a human with a Supabase access token.
 
 ## Done
 
