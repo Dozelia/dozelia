@@ -335,9 +335,9 @@ No data or API change. Rollback is a revert of the change's commits and removal 
 
 #### Automated
 
-- [x] 3.1 The warning guard passes: `npx vitest run src/lib/color-scan.repo.test.ts`
-- [x] 3.2 The guard is real: a temporary `text-warning` makes it fail
-- [x] 3.3 Full unit suite passes: `npm test`
-- [x] 3.4 Lint passes: `npm run lint`
-- [x] 3.5 `.design-sync/conventions.md` no longer teaches `text-warning` or warning tints
-- [x] 3.6 The UI rule sits above the `10x-cli` BEGIN marker in `CLAUDE.md`
+- [x] 3.1 The warning guard passes: `npx vitest run src/lib/color-scan.repo.test.ts` — e18f1b0
+- [x] 3.2 The guard is real: a temporary `text-warning` makes it fail — e18f1b0
+- [x] 3.3 Full unit suite passes: `npm test` — e18f1b0
+- [x] 3.4 Lint passes: `npm run lint` — e18f1b0
+- [x] 3.5 `.design-sync/conventions.md` no longer teaches `text-warning` or warning tints — e18f1b0
+- [x] 3.6 The UI rule sits above the `10x-cli` BEGIN marker in `CLAUDE.md` — e18f1b0
