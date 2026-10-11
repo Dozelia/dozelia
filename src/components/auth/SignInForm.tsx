@@ -4,6 +4,7 @@ import { FormField } from "@/components/auth/FormField";
 import { PasswordToggle } from "@/components/auth/PasswordToggle";
 import { SubmitButton } from "@/components/auth/SubmitButton";
 import { ServerError } from "@/components/auth/ServerError";
+import { ERROR_MESSAGES } from "@/lib/errors";
 
 interface Props {
   serverError?: string | null;
@@ -18,12 +19,12 @@ export default function SignInForm({ serverError }: Props) {
   function validate() {
     const next: typeof errors = {};
     if (!email.trim()) {
-      next.email = "Podaj adres e-mail";
+      next.email = ERROR_MESSAGES.email_required;
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      next.email = "Podaj poprawny adres e-mail";
+      next.email = ERROR_MESSAGES.invalid_email;
     }
     if (!password) {
-      next.password = "Podaj hasło";
+      next.password = ERROR_MESSAGES.password_required;
     }
     setErrors(next);
     return Object.keys(next).length === 0;

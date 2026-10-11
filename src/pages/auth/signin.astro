@@ -1,8 +1,9 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import { errorMessage } from "@/lib/errors";
 import SignInForm from "@/components/auth/SignInForm";
 
-const error = Astro.url.searchParams.get("error");
+const error = errorMessage(Astro.url.searchParams.get("error"));
 ---
 
 <Layout title="Logowanie">

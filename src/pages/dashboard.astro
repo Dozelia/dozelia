@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import { errorMessage } from "@/lib/errors";
 import { createClient } from "@/lib/supabase";
 import { filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS, MEAL_PLAN_DISCLAIMER } from "@/lib/services/mealplan";
 import {
@@ -60,7 +61,7 @@ if (supabase && user) {
 
 const nausea = Astro.url.searchParams.get("nausea") === "1";
 const success = Astro.url.searchParams.get("success") === "1";
-const error = Astro.url.searchParams.get("error");
+const error = errorMessage(Astro.url.searchParams.get("error"));
 
 const showWeightPrompt = weight === null;
 const showPlan = dose !== null && weight !== null;
