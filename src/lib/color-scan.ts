@@ -43,6 +43,10 @@ const LEGACY_RE = new RegExp(
 const LITERAL_COLOR_RE =
   /(?<![\w-])(?:#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\()/g;
 
+/** Named CSS colours used as a property value inside style regions (`color: white`). */
+const NAMED_COLOR_RE =
+  /(?<![\w-])(?:color|background(?:-color)?|border(?:-(?:top|right|bottom|left))?(?:-color)?|fill|stroke|outline(?:-color)?)\s*:\s*(?:white|black|red|green|blue|yellow|orange|purple|pink|gray|grey|navy|teal|cyan|magenta|silver|maroon|lime|olive|aqua|fuchsia)(?![\w-])/gi;
+
 /** `<style>` bodies, `style="..."` / `style='...'` values and JSX `style={{ ... }}` objects. */
 const STYLE_REGION_RE = /<style\b[^>]*>([\s\S]*?)<\/style>|\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\{([\s\S]*?)\}\})/g;
 
@@ -58,7 +62,9 @@ export function findHardCodedColors(source: string): ColorFinding[] {
     const body = groups.find((g) => g !== undefined) ?? "";
     const bodyStart =
       region.index + region[0].indexOf(body, region[0].startsWith("<style") ? region[0].indexOf(">") : 0);
-    for (const m of body.matchAll(LITERAL_COLOR_RE)) hits.push({ offset: bodyStart + m.index, match: m[0] });
+    for (const re of [LITERAL_COLOR_RE, NAMED_COLOR_RE]) {
+      for (const m of body.matchAll(re)) hits.push({ offset: bodyStart + m.index, match: m[0] });
+    }
   }
 
   hits.sort((a, b) => a.offset - b.offset);

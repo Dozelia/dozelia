@@ -90,4 +90,14 @@ describe("findHardCodedColors: does not flag", () => {
   it("matches whole class tokens only", () => {
     expect(findHardCodedColors('<div class="text-whitespace-nowrap bg-cosmic-foo my-text-white">x</div>')).toEqual([]);
   });
+
+  it("flags named CSS colours in style regions but not keywords or tokens", () => {
+    expect(findHardCodedColors("<style>\n.a { color: white; }\n</style>")).toEqual([
+      { line: 2, match: "color: white" },
+    ]);
+    expect(findHardCodedColors('<div style="background: red">x</div>')).toHaveLength(1);
+    expect(
+      findHardCodedColors("<style>.a { color: var(--info); background: transparent; border-color: inherit; }</style>"),
+    ).toEqual([]);
+  });
 });

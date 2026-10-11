@@ -60,3 +60,9 @@ Unattended run. Each question below was auto-answered with the option the planne
 ## FOLLOW-UP
 
 - FOLLOW-UP: `alert.tsx`/`card.tsx`/`input.tsx` from shadcn initially imported `cn` from a bogus npm package `cn`; imports were rewritten to `@/lib/utils` and the stray dependency removed. `node_modules/cn` may linger locally (harmless).
+
+## Impl review
+
+- impl-review — Triage of F1–F3 → F1, F2 fixed (WARNING, LOW impact); F3 skipped (OBSERVATION, class not in lessons.md or other reviews) — per triage rule; no accept-as-risk items.
+- impl-review — F1 fix: repo test now asserts every ui import in the gated files is in `DASHBOARD_FILES`. F2 fix: `color-scan.ts` flags named CSS colours in style regions, with unit tests.
+- impl-review — Manual rows 1.6, 3.10–3.12 remain unticked; see NEEDS HUMAN CHECK above (browser-only).

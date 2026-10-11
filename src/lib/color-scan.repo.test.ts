@@ -29,4 +29,14 @@ describe("dashboard hard-coded colour gate", () => {
     );
     expect(findings).toEqual([]);
   });
+
+  it("lists every shared ui component the dashboard files import", () => {
+    const imported = new Set<string>();
+    for (const file of DASHBOARD_FILES) {
+      const src = readFileSync(join(ROOT, file), "utf8");
+      for (const m of src.matchAll(/from\s+"@\/components\/ui\/([\w-]+)"/g))
+        imported.add(`src/components/ui/${m[1]}.tsx`);
+    }
+    for (const file of imported) expect(DASHBOARD_FILES, file).toContain(file);
+  });
 });
