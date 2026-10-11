@@ -6,182 +6,107 @@ created: 2026-09-23
 updated: 2026-10-11
 prd_version: 1
 main_goal: quality
-top_blocker: decisions
-milestone_id: ui-redesign
-milestone_seq: 6
-milestone_status: done
+top_blocker: time
+milestone_id: dose-correction
+milestone_seq: 7
+milestone_status: open
 ---
 
 # Roadmap: Dozelia
 
-> Derived from the user's M-6 description and the UI lesson they named + auto-researched codebase baseline (carried from M-5 and re-checked against the views, the shared components and the style file).
+> Derived from the user's M-7 description (anchors below) and the PRD's guardrail on correcting dose entries + an auto-researched codebase baseline (carried from M-6 and re-checked against the dose routes, the dashboard query, the dose table's access rules and the isolation test).
 > Edit-in-place; archive when superseded.
 > Slices below are listed in dependency order. The "At a glance" table is the index.
 
 ## Milestone
 
-**M-6: UI redesign** — Status: done
+**M-7: Dose correction** — Status: open
 
-- **Intent:** Replace the generic look the app has today with a designed one: first make the repo's styles usable as a design contract, then design the new UI in Claude Design, then build that design into the application. The user approves the design before any redesign code is written.
-- **Source materials:** user description (anchors below) and the lesson file `/Users/lukaszgolojuch/Downloads/praca-nad-interfejsem-graficznym-aplikacji-ui.md` (outside the repo; its rules are recorded in the anchors). No PRD requirement changes; the PRD does not mention visual design.
+- **Intent:** Make a wrong or duplicate dose entry correctable: first stop the same dose from being saved twice, then let the user change a saved dose, without the cycle day or the meal plan ending up wrong. This honours the PRD guardrail that a wrong or duplicate dose entry can be corrected without a lasting mismatch between the therapy cycle day and the meal plan.
+- **Source materials:** user description (anchors below) and the PRD guardrail in `context/foundation/prd.md` (v1, `## Success Criteria` → Guardrails). No PRD requirement changes.
 - **Done when:** every S-NN below is `done`.
-- **Human gate:** S-22 ends with the user approving a prototype in Claude Design, which is a paid-plan beta product used in the browser. An agent cannot approve it, so an autonomous run stops there and resumes after approval.
-- **Scope anchors** (user description, verbatim: "Can we use Claude Design? … I want to design new UI then implement it in the application."):
-  - MS-01: Design a new UI for Dozelia in Claude Design: import the design system from the repo (via `/design-sync` in Claude Code) and produce an interactive prototype.
-  - MS-02: Implement the approved design in the application.
-  - MS-03: Before the design sync, bring the repo's styles into a usable contract — colours come from shared tokens and views use shared components — starting with the dashboard, the screen used most (lesson: the quality of the import depends on the repo's styles).
-  - MS-04: Every redesigned screen handles the seven interactive states: default, hover, focus, disabled, error, empty and loading (lesson's definition of done).
-  - MS-05: Keep the contract for later sessions: a short UI rule in the agent instructions file and a scan that finds hard-coded colours (lesson).
-- **Starting point (checked 2026-10-11):** the style file has a full set of tokens for light and dark, but they are shadcn's factory neutral palette (no colour), and only the button and checkbox exist as shared components (plus a badge for library logos). 122 hard-coded colour classes (purple, blue, slate, red and so on) sit in 16 files; the dashboard alone has 33 in 307 lines and uses none of the tokens, and the home page is a purple "cosmic" gradient with stars. No visual-regression tests exist. The agent instructions file has a block between `10x-cli` markers that the course tool overwrites, so a UI rule must go outside it.
+- **Scope anchors** (user description, verbatim: "Edit a dose (not just delete). The PRD guardrail is 'a wrong or duplicate entry can be corrected'. Delete exists, but an edit flow and duplicate detection (same drug and date) would honour it properly."):
+  - MS-01: Edit a saved dose (not just delete it), so a wrong entry can be corrected.
+  - MS-02: Detect a duplicate dose (same drug and same date) so a duplicate entry is stopped or corrected.
+- **Starting point (checked 2026-10-11):** the dashboard loads only the latest dose (`limit(1)`), and the "delete" button removes only that one. The dose table has access rules for select, insert and delete and none for update, and the database isolation test asserts that an update changes 0 rows. Nothing prevents two rows with the same user, drug and date, and the dose route inserts without a check. The cycle day, next-dose-due and the meal plan are all computed from the latest dose, so a correction flows through by itself once the stored dose is right.
 
 ## Vision recap
 
-People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetite suppression, muscle-mass loss risk and recurring nausea days, and have no dedicated Polish-language tool linking a dose journal to therapy-aware meal planning. The product is used daily, often on a phone, by people who feel unwell, so a clear, calm and consistent interface is part of how well it serves them.
+People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetite suppression, muscle-mass loss risk and recurring nausea days, and have no dedicated Polish-language tool linking a dose journal to therapy-aware meal planning. The dose they log sets their cycle day and today's meal plan, so a mistaken or doubled entry quietly gives wrong guidance until it is fixed.
 
 ## North star
 
-**S-21: Dashboard drawn only from design tokens and shared components** — it turns the style file into a contract that both Claude Design and later agent sessions can follow, which is what the rest of the milestone depends on.
+**S-28: Edit a saved dose** — it is the capability the user asked for and the one that proves the PRD guardrail holds (a wrong entry can be corrected and the cycle day and meal plan follow).
 
-> A reader-facing note on what "north star" means here: the smallest end-to-end slice whose successful delivery would prove the core of the milestone, placed as early as its Prerequisites allow because everything else only matters if it works.
+> A reader-facing note on what "north star" means here: the smallest end-to-end slice whose successful delivery would prove the core of the milestone, placed as early as its Prerequisites allow because everything else only matters if it works. S-28 comes second only because it reuses the duplicate rule from S-27.
 
 ## At a glance
 
-| ID   | Change ID                  | Outcome (user can …)                                                                                                                                          | Prerequisites | PRD refs     | Status |
-| ---- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------ | ------ |
-| S-21 | dashboard-token-contract   | use a dashboard drawn only from design tokens and shared components, with a scan showing no hard-coded colours left on it                                     | —             | MS-03, MS-05 | done   |
-| S-22 | claude-design-prototype    | review and approve an interactive prototype of the new dashboard and every other in-app and entry screen, made in Claude Design from the repo's design system | S-21          | MS-01        | done   |
-| S-23 | dashboard-redesign         | use the dashboard in its new, approved design, with all seven interactive states handled                                                                      | S-22          | MS-02, MS-04 | done   |
-| S-24 | redesign-entry-screens     | sign in, sign up, confirm their email and see the home page in the new design                                                                                 | S-23          | MS-02, MS-04 | done   |
-| S-25 | redesign-profile-and-taper | edit their profile, delete their account and read the tapering plan in the new design                                                                         | S-23          | MS-02, MS-04 | done   |
-| S-26 | ui-literal-gate            | rely on the app staying consistent, because a scan over every screen fails the build when a hard-coded colour is added                                        | S-24, S-25    | MS-05        | done   |
+| ID   | Change ID            | Outcome (user can …)                                                                                                           | Prerequisites | PRD refs                 | Status   |
+| ---- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------ | -------- |
+| S-27 | dose-duplicate-guard | be stopped from saving a second dose with the same drug and date, with a clear Polish message instead of a silent double entry | —             | MS-02, FR-003, Guardrail | ready    |
+| S-28 | dose-edit            | correct the drug or date of a saved dose, and see the cycle day and meal plan follow the corrected dose                        | S-27          | MS-01, FR-003, FR-004    | proposed |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
-- Wave 1: S-21.
-- Wave 2: S-22 — human gate: the user approves the prototype.
-- Wave 3: S-23.
-- Wave 4: S-24, S-25 — independent screens, run together.
-- Wave 5: S-26.
+- Wave 1: S-27.
+- Wave 2: S-28.
 
-## Streams
-
-Navigation aid — groups items that share a Prerequisites chain. Canonical ordering still lives in the dependency graph below; this table is the proposed reading order across parallel tracks.
-
-| Stream | Theme                          | Chain                                      | Note                                                                                          |
-| ------ | ------------------------------ | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| A      | Contract, design, first screen | `S-21` → `S-22` → `S-23` → `S-24` → `S-26` | Carries the north star `S-21`; sequenced for quality, so nothing is designed on a messy base. |
-| B      | Remaining in-app screens       | `S-25`                                     | Joins Stream A at `S-23`; `S-26` waits for it too.                                            |
+There is no parallelism in this milestone: S-28 needs the duplicate rule from S-27 so that an edit onto an existing dose is refused by the same rule.
 
 ## Baseline
 
-What's already in place in the codebase as of `2026-10-11` (carried from M-5, re-checked against the views, the shared components and the style file).
+What's already in place in the codebase as of `2026-10-11` (carried from M-6, re-checked against the dose routes, the dashboard query and the database tests).
 Nothing below needs re-scaffolding.
 
-- **Frontend:** partial — Astro SSR with React islands, Tailwind 4 and shadcn/ui; tokens exist for light and dark but are the neutral factory palette; only `button.tsx` and `checkbox.tsx` are shared components; 122 hard-coded colour classes in 16 files, the dashboard (33) and home page (11) the largest.
-- **Backend / API:** present — Astro API routes with zod validation; error codes mapped to Polish text from one catalogue.
-- **Data:** present — Supabase Postgres with RLS, tested in CI; no change needed for this milestone.
+- **Frontend:** present — Astro SSR with React islands, Tailwind 4 and shadcn/ui; redesigned in M-6 with a build-failing colour scan; the dose form is a shared component used for the first and the following doses.
+- **Backend / API:** present — Astro API routes with zod validation; create and delete routes for doses exist, no update route; error codes are mapped to Polish text from one catalogue and a scan fails on English strings.
+- **Data:** present — Supabase Postgres with RLS; the dose table has select, insert and delete rules, no update rule, and no uniqueness rule; two database tests run in CI (isolation between two accounts, deletion cascade).
 - **Auth:** present — Supabase SSR auth, protected routes in middleware.
-- **Deploy / infra:** present — live on Cloudflare Workers (`dozelia`); CI runs lint, unit tests, type check, build, database tests and a smoke test against a local Supabase.
+- **Deploy / infra:** present — live on Cloudflare Workers (`dozelia`); CI runs lint, unit tests, type check, build, database tests and a smoke test. Migrations reach production by a human step (an earlier migration is still not applied there).
 - **Observability:** partial — platform request logs only.
-- **Tests:** partial — unit tests for pure logic, a database test suite and a smoke test; no screenshot or visual tests, so the visual gate is human review.
+- **Tests:** partial — unit tests for pure logic, a database test suite and a smoke test; no end-to-end browser tests.
 
 ## Foundations
 
-(None. The token and component work is introduced inside S-21, the first slice that needs it, so it is exercised through a real screen.)
+(None. The database rules this milestone needs are introduced inside the first slice that uses them: the uniqueness rule in S-27, the update rule in S-28.)
 
 ## Slices
 
-### S-21: Dashboard drawn only from design tokens and shared components
+### S-27: Stopped from saving the same dose twice
 
-- **Outcome:** user can use a dashboard drawn only from design tokens and shared components, because the colours come from the style file, the missing shared components are added, and a scan shows no hard-coded colours left on that screen.
-- **Change ID:** `dashboard-token-contract`
-- **PRD refs:** MS-03, MS-05
+- **Outcome:** user can be stopped from saving a second dose with the same drug and the same date, and sees a clear Polish message, because the database refuses the duplicate and the dose route turns that refusal into a message from the one error catalogue.
+- **Change ID:** `dose-duplicate-guard`
+- **PRD refs:** MS-02, FR-003, Guardrail (a wrong or duplicate dose entry can be corrected)
 - **Prerequisites:** —
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:**
-  - Which shared components does the dashboard need beyond the button and checkbox (for example card, badge, input, alert)? Answered by the slice's own audit; added from the shadcn registry, not hand-written. — Owner: TBD. Block: no.
-  - The functional colours (error, warning, success) are missing as tokens; the contract adds them with their text colours. The values are placeholders until the design in S-22. — Owner: TBD. Block: no.
-- **Risk:** The dashboard shows the protein target and medical notices; the rewiring must not change what is shown or its meaning (the pinned disclaimer wording is checked by tests). Appearance should stay close to today's, since the real look comes from the design in S-22.
-- **Status:** done
+  - Do any production users already have two doses with the same drug and date? Adding the rule must neither fail on those rows nor silently delete health data; how they are handled (keep one, ask the user) needs a decision before the production migration. — Owner: TBD. Block: no.
+  - Resolved by the user's wording: only the same drug and the same date count as a duplicate; two different drugs on the same day are allowed. — Owner: user. Block: no.
+- **Risk:** The rule lives in the database so a double-click or a retry cannot bypass it, and the existing deletion-cascade and isolation tests must still pass; the risk is the migration meeting existing duplicate rows in production.
+- **Status:** ready
 
-### S-22: Review and approve a prototype of the new UI in Claude Design
+### S-28: Edit a saved dose
 
-- **Outcome:** user can review and approve an interactive prototype of the new dashboard and shared header, and of the tapering plan, profile, sign-in, sign-up, confirm-email and home screens, made in Claude Design from the repo's design system, before any redesign code is written.
-- **Change ID:** `claude-design-prototype`
-- **PRD refs:** MS-01
-- **Prerequisites:** S-21
-- **Parallel with:** —
-- **Blockers:** — (Claude Design is a beta product in the paid Anthropic plans; the user confirmed on 2026-10-11 that their plan includes it.)
-- **Unknowns:**
-  - Resolved 2026-10-11: the user's plan includes Claude Design. — Owner: user. Block: no.
-  - Resolved 2026-10-11: the user's visual direction ("sea teal on warm paper") is saved in `context/foundation/design-brief.md`; the prompt for the other screens is `context/foundation/design-brief-screens.md`. — Owner: user. Block: no.
-  - Resolved 2026-10-11: scope widened by the user to all screens: dashboard and shared header first, then the tapering plan, profile, sign-in, sign-up, confirm-email and home page (with the account-deleted notice), designed in the same Claude Design project so they share one token set. S-23 to S-25 still build them slice by slice. — Owner: user. Block: no.
-  - The tapering screen has three names in the app ("Plan zakończenia terapii", "Plan wyjścia z terapii") and the user used a third ("Plan zmniejszania dawki"). Existing wording is kept; the user picks one name for S-25 if a rename is wanted. — Owner: user. Block: no.
-- **Risk:** The import is only as good as the repo's styles, which is why S-21 comes first. The slice ends with a human approval that no agent can give; the approved design for every screen, with the exact token values and screenshots, must be saved in the repo, because a design that lives only in the chat or in Claude Design cannot be built from later.
-- **Status:** done
-
-### S-23: Dashboard in its new, approved design
-
-- **Outcome:** user can use the dashboard in its new, approved design, with the default, hover, focus, disabled, error, empty and loading states all handled.
-- **Change ID:** `dashboard-redesign`
-- **PRD refs:** MS-02, MS-04
-- **Prerequisites:** S-22
+- **Outcome:** user can correct the drug or the date of a saved dose, and see the cycle day, next-dose-due and today's meal plan follow the corrected dose, because the stored dose can now be updated by its owner and by no one else.
+- **Change ID:** `dose-edit`
+- **PRD refs:** MS-01, FR-003, FR-004
+- **Prerequisites:** S-27
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:**
-  - The approved design's colours replace the placeholder token values from S-21; they must be mapped onto the existing token names instead of adding new ones per screen. — Owner: TBD. Block: no.
-- **Risk:** The dashboard carries the safety notices and the protein target; the redesign must keep every notice visible in every state (empty list, nausea on, target withheld, loading). Contrast has to hold in both light and dark.
-- **Status:** done
-
-### S-24: Entry screens in the new design
-
-- **Outcome:** user can sign in, sign up, confirm their email and see the home page in the new design, in all seven interactive states.
-- **Change ID:** `redesign-entry-screens`
-- **PRD refs:** MS-02, MS-04
-- **Prerequisites:** S-23
-- **Parallel with:** S-25
-- **Blockers:** —
-- **Unknowns:**
-  - Resolved 2026-10-11: the user chose to keep the home page in this slice, although the lesson treats a landing page as a separate change with its own goal. — Owner: user. Block: no.
-- **Risk:** The sign-in and sign-up forms show Polish server errors from one catalogue and keep their wording pinned by tests; the redesign must keep both the messages and the way they are tied to the fields.
-- **Status:** done
-
-### S-25: Profile, account deletion and tapering plan in the new design
-
-- **Outcome:** user can edit their profile, delete their account and read the tapering plan in the new design, in all seven interactive states.
-- **Change ID:** `redesign-profile-and-taper`
-- **PRD refs:** MS-02, MS-04
-- **Prerequisites:** S-23
-- **Parallel with:** S-24
-- **Blockers:** —
-- **Unknowns:** —
-- **Risk:** Account deletion is irreversible, so its confirmation must stay unmistakable in the new look; the tapering plan carries a medical disclaimer that must stay prominent and unchanged in wording.
-- **Status:** done
-
-### S-26: A scan over every screen fails the build on hard-coded colours
-
-- **Outcome:** user can rely on the app staying consistent, because a scan over every screen and component fails the build when a hard-coded colour is added.
-- **Change ID:** `ui-literal-gate`
-- **PRD refs:** MS-05
-- **Prerequisites:** S-24, S-25
-- **Parallel with:** —
-- **Blockers:** —
-- **Unknowns:**
-  - Are any literal colours legitimate (for example the logo, or colours inside a design asset)? The scan needs an explicit allow-list with a reason per entry. — Owner: TBD. Block: no.
-- **Risk:** A scan that is too strict gets disabled and one that is too loose catches nothing; it must start from the dashboard's scoped scan in S-21 and widen only after every screen is clean, with before and after counts recorded.
-- **Status:** done
+  - Which doses can be edited: only the latest one (the only one the dashboard shows today) or any past dose? The slice ships for the latest dose; reaching older doses needs a dose history, which is not in the anchors. — Owner: user. Block: no.
+  - The edit screen's Polish wording (button, labels, success message) has no approved constants yet; it should be added to the existing copy catalogue and covered by the English-string scan. — Owner: TBD. Block: no.
+- **Risk:** Adding an update rule to the dose table weakens what the isolation test currently proves (an update by another account changes 0 rows), so the test must be extended to prove the new rule keeps that, with a canary showing it can still fail. An edit to a date that is in the future, or onto an existing drug and date, must be refused by the same rules as a new dose. The cycle day is derived from the latest dose, so an edit that makes a different dose the latest must still give a correct cycle day.
+- **Status:** proposed
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID                  | Suggested issue title                                        | Ready for `/10x-plan` | Notes                                                                 |
-| ---------- | -------------------------- | ------------------------------------------------------------ | --------------------- | --------------------------------------------------------------------- |
-| S-21       | dashboard-token-contract   | Put the dashboard on design tokens and shared components     | yes                   | Run `/10x-plan dashboard-token-contract`                              |
-| S-22       | claude-design-prototype    | Design the new UI in Claude Design and approve the prototype | no                    | Needs S-21 (done) and the saved briefs; human approval ends the slice |
-| S-23       | dashboard-redesign         | Build the approved dashboard design with all states          | no                    | Needs S-22's approved design                                          |
-| S-24       | redesign-entry-screens     | Redesign sign-in, sign-up, confirm-email and the home page   | no                    | Needs S-23                                                            |
-| S-25       | redesign-profile-and-taper | Redesign profile, account deletion and the tapering plan     | no                    | Needs S-23                                                            |
-| S-26       | ui-literal-gate            | Fail the build on hard-coded colours across all screens      | no                    | Needs S-24 and S-25                                                   |
+| Roadmap ID | Change ID            | Suggested issue title                                        | Ready for `/10x-plan` | Notes                                |
+| ---------- | -------------------- | ------------------------------------------------------------ | --------------------- | ------------------------------------ |
+| S-27       | dose-duplicate-guard | Refuse a second dose with the same drug and date             | yes                   | Run `/10x-plan dose-duplicate-guard` |
+| S-28       | dose-edit            | Let the user edit a saved dose, keeping cycle and plan right | no                    | Needs S-27's duplicate rule          |
 
 This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Include one row for every `F-NN` and `S-NN`. It should be compact enough to copy into issues, but it must not duplicate the detailed roadmap body.
 
@@ -197,6 +122,8 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 8. **A privacy notice and any data-protection assessment for the health data the app stores still need human legal review.** — Owner: user. Block: no.
 9. **Medical and clinical wording (the safety notice, the protein rule's sources, the tapering disclaimer) is Polish today but has not been read by a Polish-speaking clinician.** — Owner: user. Block: no.
 10. **Pending human checks from M-5: native-speaker read of the Polish messages and browser checks (S-18 rows 1.3, 2.9, 3.6–3.9), and running `npm run emails:apply` so production sends Polish emails (S-19).** — Owner: user. Block: no.
+11. **Should a user be able to see and correct older doses, not only the latest one? The dashboard shows one dose today, so a wrong entry that is not the latest cannot be reached. This would need a dose history and was not in the M-7 anchors.** — Owner: user. Block: no (S-28 ships for the latest dose).
+12. **Do existing production doses contain duplicates (same user, drug and date), and how should they be handled when the duplicate rule is applied?** — Owner: TBD. Block: no (to settle before the S-27 migration reaches production).
 
 ## Parked
 
