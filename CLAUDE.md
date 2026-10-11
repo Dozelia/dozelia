@@ -48,6 +48,7 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 - **React**: no Next.js directives ("use client" etc.). Extract hooks to `src/components/hooks/`.
 - **Services/helpers** go in `src/lib/` (or `src/lib/services/` for extracted business logic).
 - **Shared types** (entities, DTOs) go in `src/types.ts`.
+- **UI colours**: take colours only from the tokens in `src/styles/global.css` (including `success`, `warning`, `info` and `destructive`); do not use palette classes, `white`/`black` or hex values in views. Build shared pieces from `src/components/ui/` (add with `npx shadcn@latest add`). `warning` is only a solid `bg-warning text-warning-foreground` fill with an icon and a label, never a text colour or tint. `src/lib/color-scan.repo.test.ts` enforces this for every `.astro`/`.tsx` under `src/` (found by walking the tree, so new files are covered); an exception needs an allow-list entry there with a reason and exact count.
 
 ### Environment
 

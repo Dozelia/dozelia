@@ -1,0 +1,3 @@
+Dozelia Twoje konto zostało usunięte. Nie jesteś zalogowany Zaloguj się Załóż konto Dozelia Towarzysz terapii GLP-1: dziennik dawek, jadłospis dopasowany do dnia cyklu i plan wyjścia z terapii. Zaloguj się Załóż konto Dziennik dawek Zapisuj przyjmowane dawki leku. Jadłospis na dany dzień cyklu Plan posiłków dopasowany do dnia cyklu dawkowania, z uwzględnieniem celu białkowego. Plan wyjścia z terapii Zobacz harmonogram stopniowego zmniejszania dawki w ramach wyjścia z terapii.
+--- attributes ---
+

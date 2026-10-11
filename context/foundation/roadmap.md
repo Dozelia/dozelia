@@ -9,7 +9,7 @@ main_goal: quality
 top_blocker: decisions
 milestone_id: ui-redesign
 milestone_seq: 6
-milestone_status: open
+milestone_status: done
 ---
 
 # Roadmap: Dozelia
@@ -20,7 +20,7 @@ milestone_status: open
 
 ## Milestone
 
-**M-6: UI redesign** — Status: open
+**M-6: UI redesign** — Status: done
 
 - **Intent:** Replace the generic look the app has today with a designed one: first make the repo's styles usable as a design contract, then design the new UI in Claude Design, then build that design into the application. The user approves the design before any redesign code is written.
 - **Source materials:** user description (anchors below) and the lesson file `/Users/lukaszgolojuch/Downloads/praca-nad-interfejsem-graficznym-aplikacji-ui.md` (outside the repo; its rules are recorded in the anchors). No PRD requirement changes; the PRD does not mention visual design.
@@ -46,14 +46,14 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID                  | Outcome (user can …)                                                                                                      | Prerequisites | PRD refs     | Status   |
-| ---- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------ | -------- |
-| S-21 | dashboard-token-contract   | use a dashboard drawn only from design tokens and shared components, with a scan showing no hard-coded colours left on it | —             | MS-03, MS-05 | ready    |
-| S-22 | claude-design-prototype    | review and approve an interactive prototype of the new dashboard, made in Claude Design from the repo's design system     | S-21          | MS-01        | proposed |
-| S-23 | dashboard-redesign         | use the dashboard in its new, approved design, with all seven interactive states handled                                  | S-22          | MS-02, MS-04 | proposed |
-| S-24 | redesign-entry-screens     | sign in, sign up, confirm their email and see the home page in the new design                                             | S-23          | MS-02, MS-04 | proposed |
-| S-25 | redesign-profile-and-taper | edit their profile, delete their account and read the tapering plan in the new design                                     | S-23          | MS-02, MS-04 | proposed |
-| S-26 | ui-literal-gate            | rely on the app staying consistent, because a scan over every screen fails the build when a hard-coded colour is added    | S-24, S-25    | MS-05        | proposed |
+| ID   | Change ID                  | Outcome (user can …)                                                                                                                                          | Prerequisites | PRD refs     | Status |
+| ---- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------ | ------ |
+| S-21 | dashboard-token-contract   | use a dashboard drawn only from design tokens and shared components, with a scan showing no hard-coded colours left on it                                     | —             | MS-03, MS-05 | done   |
+| S-22 | claude-design-prototype    | review and approve an interactive prototype of the new dashboard and every other in-app and entry screen, made in Claude Design from the repo's design system | S-21          | MS-01        | done   |
+| S-23 | dashboard-redesign         | use the dashboard in its new, approved design, with all seven interactive states handled                                                                      | S-22          | MS-02, MS-04 | done   |
+| S-24 | redesign-entry-screens     | sign in, sign up, confirm their email and see the home page in the new design                                                                                 | S-23          | MS-02, MS-04 | done   |
+| S-25 | redesign-profile-and-taper | edit their profile, delete their account and read the tapering plan in the new design                                                                         | S-23          | MS-02, MS-04 | done   |
+| S-26 | ui-literal-gate            | rely on the app staying consistent, because a scan over every screen fails the build when a hard-coded colour is added                                        | S-24, S-25    | MS-05        | done   |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
@@ -103,11 +103,11 @@ Nothing below needs re-scaffolding.
   - Which shared components does the dashboard need beyond the button and checkbox (for example card, badge, input, alert)? Answered by the slice's own audit; added from the shadcn registry, not hand-written. — Owner: TBD. Block: no.
   - The functional colours (error, warning, success) are missing as tokens; the contract adds them with their text colours. The values are placeholders until the design in S-22. — Owner: TBD. Block: no.
 - **Risk:** The dashboard shows the protein target and medical notices; the rewiring must not change what is shown or its meaning (the pinned disclaimer wording is checked by tests). Appearance should stay close to today's, since the real look comes from the design in S-22.
-- **Status:** ready
+- **Status:** done
 
-### S-22: Review and approve a prototype of the new dashboard in Claude Design
+### S-22: Review and approve a prototype of the new UI in Claude Design
 
-- **Outcome:** user can review and approve an interactive prototype of the new dashboard, made in Claude Design from the repo's design system, before any redesign code is written.
+- **Outcome:** user can review and approve an interactive prototype of the new dashboard and shared header, and of the tapering plan, profile, sign-in, sign-up, confirm-email and home screens, made in Claude Design from the repo's design system, before any redesign code is written.
 - **Change ID:** `claude-design-prototype`
 - **PRD refs:** MS-01
 - **Prerequisites:** S-21
@@ -115,10 +115,11 @@ Nothing below needs re-scaffolding.
 - **Blockers:** — (Claude Design is a beta product in the paid Anthropic plans; the user confirmed on 2026-10-11 that their plan includes it.)
 - **Unknowns:**
   - Resolved 2026-10-11: the user's plan includes Claude Design. — Owner: user. Block: no.
-  - The user has a visual direction (confirmed 2026-10-11) but has not shared it yet; it is needed before the prototype is made, and the slice's plan must record it (palette or preset, references, mood) in the repo. — Owner: user. Block: no.
-  - Does the prototype cover only the dashboard, or also the shared header? Recorded as dashboard plus the header, the parts S-21 and every later screen share. — Owner: user (to confirm). Block: no.
-- **Risk:** The import is only as good as the repo's styles, which is why S-21 comes first. The slice ends with a human approval that no agent can give; the approved design, with the exact token values and screenshots, must be saved in the repo, because a design that lives only in the chat or in Claude Design cannot be built from later.
-- **Status:** proposed
+  - Resolved 2026-10-11: the user's visual direction ("sea teal on warm paper") is saved in `context/foundation/design-brief.md`; the prompt for the other screens is `context/foundation/design-brief-screens.md`. — Owner: user. Block: no.
+  - Resolved 2026-10-11: scope widened by the user to all screens: dashboard and shared header first, then the tapering plan, profile, sign-in, sign-up, confirm-email and home page (with the account-deleted notice), designed in the same Claude Design project so they share one token set. S-23 to S-25 still build them slice by slice. — Owner: user. Block: no.
+  - The tapering screen has three names in the app ("Plan zakończenia terapii", "Plan wyjścia z terapii") and the user used a third ("Plan zmniejszania dawki"). Existing wording is kept; the user picks one name for S-25 if a rename is wanted. — Owner: user. Block: no.
+- **Risk:** The import is only as good as the repo's styles, which is why S-21 comes first. The slice ends with a human approval that no agent can give; the approved design for every screen, with the exact token values and screenshots, must be saved in the repo, because a design that lives only in the chat or in Claude Design cannot be built from later.
+- **Status:** done
 
 ### S-23: Dashboard in its new, approved design
 
@@ -131,7 +132,7 @@ Nothing below needs re-scaffolding.
 - **Unknowns:**
   - The approved design's colours replace the placeholder token values from S-21; they must be mapped onto the existing token names instead of adding new ones per screen. — Owner: TBD. Block: no.
 - **Risk:** The dashboard carries the safety notices and the protein target; the redesign must keep every notice visible in every state (empty list, nausea on, target withheld, loading). Contrast has to hold in both light and dark.
-- **Status:** proposed
+- **Status:** done
 
 ### S-24: Entry screens in the new design
 
@@ -144,7 +145,7 @@ Nothing below needs re-scaffolding.
 - **Unknowns:**
   - Resolved 2026-10-11: the user chose to keep the home page in this slice, although the lesson treats a landing page as a separate change with its own goal. — Owner: user. Block: no.
 - **Risk:** The sign-in and sign-up forms show Polish server errors from one catalogue and keep their wording pinned by tests; the redesign must keep both the messages and the way they are tied to the fields.
-- **Status:** proposed
+- **Status:** done
 
 ### S-25: Profile, account deletion and tapering plan in the new design
 
@@ -156,7 +157,7 @@ Nothing below needs re-scaffolding.
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Account deletion is irreversible, so its confirmation must stay unmistakable in the new look; the tapering plan carries a medical disclaimer that must stay prominent and unchanged in wording.
-- **Status:** proposed
+- **Status:** done
 
 ### S-26: A scan over every screen fails the build on hard-coded colours
 
@@ -169,25 +170,25 @@ Nothing below needs re-scaffolding.
 - **Unknowns:**
   - Are any literal colours legitimate (for example the logo, or colours inside a design asset)? The scan needs an explicit allow-list with a reason per entry. — Owner: TBD. Block: no.
 - **Risk:** A scan that is too strict gets disabled and one that is too loose catches nothing; it must start from the dashboard's scoped scan in S-21 and widen only after every screen is clean, with before and after counts recorded.
-- **Status:** proposed
+- **Status:** done
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID                  | Suggested issue title                                               | Ready for `/10x-plan` | Notes                                                                     |
-| ---------- | -------------------------- | ------------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------- |
-| S-21       | dashboard-token-contract   | Put the dashboard on design tokens and shared components            | yes                   | Run `/10x-plan dashboard-token-contract`                                  |
-| S-22       | claude-design-prototype    | Design the new dashboard in Claude Design and approve the prototype | no                    | Needs S-21 and the user's visual direction; human approval ends the slice |
-| S-23       | dashboard-redesign         | Build the approved dashboard design with all states                 | no                    | Needs S-22's approved design                                              |
-| S-24       | redesign-entry-screens     | Redesign sign-in, sign-up, confirm-email and the home page          | no                    | Needs S-23                                                                |
-| S-25       | redesign-profile-and-taper | Redesign profile, account deletion and the tapering plan            | no                    | Needs S-23                                                                |
-| S-26       | ui-literal-gate            | Fail the build on hard-coded colours across all screens             | no                    | Needs S-24 and S-25                                                       |
+| Roadmap ID | Change ID                  | Suggested issue title                                        | Ready for `/10x-plan` | Notes                                                                 |
+| ---------- | -------------------------- | ------------------------------------------------------------ | --------------------- | --------------------------------------------------------------------- |
+| S-21       | dashboard-token-contract   | Put the dashboard on design tokens and shared components     | yes                   | Run `/10x-plan dashboard-token-contract`                              |
+| S-22       | claude-design-prototype    | Design the new UI in Claude Design and approve the prototype | no                    | Needs S-21 (done) and the saved briefs; human approval ends the slice |
+| S-23       | dashboard-redesign         | Build the approved dashboard design with all states          | no                    | Needs S-22's approved design                                          |
+| S-24       | redesign-entry-screens     | Redesign sign-in, sign-up, confirm-email and the home page   | no                    | Needs S-23                                                            |
+| S-25       | redesign-profile-and-taper | Redesign profile, account deletion and the tapering plan     | no                    | Needs S-23                                                            |
+| S-26       | ui-literal-gate            | Fail the build on hard-coded colours across all screens      | no                    | Needs S-24 and S-25                                                   |
 
 This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Include one row for every `F-NN` and `S-NN`. It should be compact enough to copy into issues, but it must not duplicate the detailed roadmap body.
 
 ## Open Roadmap Questions
 
 1. **(Resolved 2026-10-11.)** The user's Anthropic plan includes Claude Design. — Owner: user. Block: no.
-2. **Visual direction for the new UI.** The user has one and has not shared it yet; share it (palette or preset, reference products, mood) before S-22 starts. — Owner: user. Block: S-22 (needed before the prototype is made).
+2. **(Resolved 2026-10-11.)** The visual direction is saved in `context/foundation/design-brief.md` (dashboard) and `context/foundation/design-brief-screens.md` (other screens). — Owner: user. Block: no.
 3. **(Resolved 2026-10-11.)** The home page stays inside S-24. — Owner: user. Block: no.
 4. **Tapering (S-04) has no table of its own, so there is no "new S-04 table" for the deletion cascade to cover — confirm that reading, or say if you expect a tapering table in a later change.** — Owner: user. Block: no.
 5. **The per-phase meal rule shipped in M-2 (S-09) is an unreviewed placeholder: should a dietitian review become its own slice?** — Owner: user. Block: no.
@@ -219,6 +220,7 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **M-3: Sourced and safety-framed meal plan** (`sourced-safe-meal-plan`) — closed 2026-10-06. The protein target shows its rule (1.2 g/kg) and sources, the meal plan says it does not replace a dietitian or doctor, the target is withheld below 50 kg and never exceeds 2.0 g/kg, and a user can hide it on their doctor's advice. The rule and thresholds come from published sources and orchestrator decisions and are not clinician-reviewed.
 - **M-4: Privacy proof** (`privacy-proof`) — closed 2026-10-06. Two automated database tests now run in CI: user B provably cannot read or change user A's doses or profile (with canary policies proving the test can fail), and deleting an account removes its rows from every user table, with the table list taken from the database catalog so a new user table without a cascade fails the build. The smoke test also deletes its own account through the real route. Tapering has no table of its own and is covered through `doses`; the CI run on the PR and making the `smoke` job a required check on master still need a human.
 - **M-5: Polish and performance** (`polish-and-performance`) — closed 2026-10-11. The product now speaks Polish: screens and page titles (S-17, with a scan that fails on new English strings), every error and validation message including sign-in and sign-up (S-18), and the email templates (S-19). Two slices were dropped by the user, not delivered: the latency measurement on the deployed Worker (S-16) and the tuning that depended on it (S-20), so the PRD's 1–2 s meal-plan ceiling is still unmeasured. Production emails stay English until `npm run emails:apply` is run by a human with a Supabase access token.
+- **M-6: UI redesign** (`ui-redesign`) — closed 2026-10-11. The app has a designed look instead of the generic one: the styles became a usable contract (S-21, with a scan and an agent rule), the user designed and approved a new UI in Claude Design with its tokens and prototype saved in the repo (S-22), and the dashboard (S-23), the sign-in, sign-up, confirm-email and home screens (S-24) and the profile, account-deletion and tapering screens (S-25) were rebuilt in it, with wording proven unchanged by before/after captures. A build-failing scan now covers every screen and component (S-26). Browser checks for S-21 and S-23 to S-25 (look, hover and focus, dark mode with no flash, the nausea skeleton, the account-deletion confirmation) still need a human; the Claude Design system needs a re-sync after the new tokens landed.
 
 ## Done
 
@@ -241,3 +243,9 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **S-19: user can receive every email the product sends in Polish, because the email templates are Polish and are applied to the production Supabase project, not only the local one** — Archived 2026-10-07 → `context/archive/2026-10-06-polish-auth-emails/`. Lesson: —. Note: manual rows 1.7 (template renders legibly in a real email client), 2.4 (`npm run emails:apply` against production), 2.5 (`npm run emails:check` against production, record `mailer_autoconfirm`) and 2.6 (a real Polish email from the live project) still need a human with a Supabase access token; until then production still sends English emails.
 - **S-17: user can read every screen of the app in Polish, because the page language and titles are Polish and no English copy remains in the pages and components, checked by an automated scan that fails on new English strings** — Archived 2026-10-07 → `context/archive/2026-10-06-polish-screen-copy/`. Lesson: —. Note: manual rows 2.5 and 3.6 (browser checks of the Polish form validation and delete-account flow) and 3.7 (native-speaker review that the translated clinical disclaimers match their previous meaning) still need a human; error text passed through the URL stays English until S-18 lands.
 - **S-18: user can get every error and validation message in Polish, including those from sign-in and sign-up, because the API routes send codes, the pages show Polish text from one catalogue, and Supabase's English errors are mapped to Polish with a fallback** — Archived 2026-10-11 → `context/archive/2026-10-06-polish-error-messages/`. Lesson: —. Note: manual rows 1.3, 2.9 and 3.6–3.9 (native-speaker wording read and browser checks) still need a human.
+- **S-21: user can use a dashboard drawn only from design tokens and shared components, with a scan showing no hard-coded colours left on it** — Archived 2026-10-11 → `context/archive/2026-10-11-dashboard-token-contract/`. Lesson: —. Note: manual rows 1.6 and 3.10–3.12 (browser checks of the dashboard look, nausea toggle, dose log/delete, home-page info banner) still need a human; the colour token values are placeholders until S-22.
+- **S-22: user can review and approve an interactive prototype of the new dashboard and every other in-app and entry screen, made in Claude Design from the repo's design system** — Approved by the user 2026-10-11; design saved to `context/design/ui-redesign/` (tokens in `tokens.md`, binding notes in `README.md`). No change folder: this was a human-gate slice (briefs `context/foundation/design-brief*.md`, design-system import `.design-sync/`). Lesson: —. Note: the prototype's Polish copy for clinical notices differs from the pinned wording; S-23 to S-25 must keep rendering the existing constants. `--warning` is not a text colour in the design, which changes S-21's `text-warning` usage. Font hosting (Source Sans 3) is undecided. No screenshots were exported.
+- **S-23: user can use the dashboard in its new, approved design, with the default, hover, focus, disabled, error, empty and loading states all handled** — Archived 2026-10-11 → `context/archive/2026-10-11-dashboard-redesign/`. Lesson: —. Note: manual rows 1.9 and 2.11–2.15 (browser checks: OS light/dark with no flash, fidelity to the prototype at 360 px and desktop, hover and focus, nausea skeleton without layout shift, long meal names, dark-mode warning and info notices) still need a human; the implementer's dark mode did not work until the Opus review fixed the theme script (F1), so rows 1.9 and 2.15 matter most. The new tokens and the self-hosted Source Sans 3 now apply app-wide, so untouched screens changed colour and font before S-24 and S-25. Follow-ups: shared site header (needs approved nav wording), re-run `/design-sync` after S-23 (needs `/design-login` and a fresh `cssEntry` hash), prototype date-error wording has no approved constant.
+- **S-25: user can edit their profile, delete their account and read the tapering plan in the new design, in all seven interactive states** — Archived 2026-10-11 → `context/archive/2026-10-11-redesign-profile-and-taper/`. Lesson: —. Note: manual rows 2.11–2.13 and 3.15–3.20 (browser checks of fidelity to the prototype, the disclaimer, focus and hover, client field errors, the saving state, checkbox rows and the account-deletion confirmation in both themes) still need a human; wording was proven byte-identical by a 15-state before/after capture. Follow-ups: the tapering page shows doses with a dot instead of pl-PL decimals (a pre-existing wording-rule violation, to be fixed in a wording change), the copy gate flags English words inside Tailwind class names, and the colour gate does not cover these files until S-26.
+- **S-24: user can sign in, sign up, confirm their email and see the home page in the new design, in all seven interactive states** — Archived 2026-10-11 → `context/archive/2026-10-11-redesign-entry-screens/`. Lesson: merge shared variant classes through `cn()` (`context/foundation/lessons.md`). Note: manual rows 2.9–2.12 and 3.16–3.19 (browser checks of fidelity to the prototype, hover and focus, field errors and the loading state, 44 px targets, the OS theme with no light flash, and the missing-config banner) still need a human; wording and form attributes were proven byte-identical by a 15-state before/after capture. S-25 merged first on purpose: until then `/profile` would have been illegible on the old dark page, because it shared the restyled auth field.
+- **S-26: user can rely on the app staying consistent, because a scan over every screen and component fails the build when a hard-coded colour is added** — Archived 2026-10-11 → `context/archive/2026-10-11-ui-literal-gate/`. Lesson: —. Note: before the cleanup the scan over all 29 `.astro` and `.tsx` files under `src/` found 4 literals, all in the unused `LibBadge.astro`, now swapped to tokens; the final count is 0 with an empty allow-list (a stale or under-counted entry fails the test), the walk discovers files itself, the warning-as-text guard covers every file, and the unused `bg-cosmic` utility was deleted. No manual checks. Follow-up: `LibBadge.astro` is imported nowhere and could be deleted.

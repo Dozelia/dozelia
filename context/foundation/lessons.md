@@ -43,3 +43,17 @@
 - **Problem**: The rows stay unticked with no record of who must check what, and they resurface as review findings in every slice: taper-multi-drug impl-review F2, meal-plan-dietitian-notice impl-review F1, polish-screen-copy impl-review F6.
 - **Rule**: Never tick a manual row you did not verify. For each one, add an entry under `NEEDS HUMAN CHECK` in the change's `decisions.md` with the row ID, the exact steps or text to check, and who must do it (browser user, native speaker, clinician).
 - **Applies to**: implement, impl-review
+
+## Fix pre-existing wording-rule violations in a wording change, not in a wording-frozen slice
+
+- **Context**: Redesign or restyle slices whose plan freezes visible wording and proves it with a before/after text capture (e.g. S-25 redesign-profile-and-taper `taper.astro` doses `{dose} mg`), when the touched page already breaks a wording rule from this file such as "Format decimals with pl-PL for display".
+- **Problem**: The violation resurfaces in every review of the page (polish-screen-copy impl-review F7, redesign-profile-and-taper impl-review F2), and fixing it inside the redesign would break the empty text diff that proves nothing else changed.
+- **Rule**: In a wording-frozen slice, leave pre-existing wording-rule violations untouched, report them in the review, and record a FOLLOW-UP in `decisions.md` that names the file and line for a separate, user-approved wording change.
+- **Applies to**: plan, implement, impl-review
+
+## Merge shared variant classes with overrides through cn()
+
+- **Context**: Any `.astro` or `.tsx` that combines `buttonVariants()` / `alertVariants()` (or another cva variant string) with call-site override classes, e.g. `src/components/Topbar.astro`, `Welcome.astro`, `src/pages/auth/confirm-email.astro`, dashboard buttons.
+- **Problem**: When two utilities set the same property (`text-sm` vs `text-base`, `ring-[3px]` vs `ring-0`, `dark:bg-*` vs `disabled:bg-*`), the one emitted later in the built CSS wins, not the one written last. The override is silently lost. dashboard-redesign impl-review F2: a disabled dark button kept its destructive fill. redesign-entry-screens impl-review F1: `class:list` kept Topbar buttons at 14 px and stacked a 3 px ring on the focus outline.
+- **Rule**: Join variant output and overrides only with `cn()` from `@/lib/utils` (never `class:list` arrays or string concatenation). When an override must beat a variant-prefixed class (`dark:hover:`, `disabled:`), add the same-prefix override too.
+- **Applies to**: implement, impl-review

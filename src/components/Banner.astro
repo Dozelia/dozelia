@@ -1,4 +1,6 @@
 ---
+import { CircleAlert, Info, TriangleAlert } from "lucide-react";
+
 type Variant = "info" | "warning" | "error";
 
 interface Props {
@@ -6,37 +8,29 @@ interface Props {
 }
 
 const { variant = "info" } = Astro.props;
+
+const variants = {
+  info: { box: "border-info bg-card text-card-foreground", Icon: Info, icon: "text-info" },
+  error: { box: "border-destructive bg-card text-card-foreground", Icon: CircleAlert, icon: "text-destructive" },
+  warning: {
+    box: "border-warning-foreground bg-warning text-warning-foreground",
+    Icon: TriangleAlert,
+    icon: "text-current",
+  },
+};
+const { box, Icon, icon } = variants[variant];
 ---
 
-<div class:list={["banner", `banner--${variant}`]} role={variant === "error" ? "alert" : "status"}>
-  <slot />
+<div
+  class:list={[
+    "mx-auto mt-4 grid w-[calc(100%-2rem)] max-w-[1000px] grid-cols-[1.375rem_1fr] items-start gap-x-3 rounded-lg border px-4 py-3.5 text-left text-[15px]",
+    "[&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-2 [&_a:focus-visible]:outline-3 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-current [&_a:focus-visible]:outline-solid",
+    box,
+  ]}
+  role={variant === "error" ? "alert" : "status"}
+>
+  <Icon aria-hidden="true" className={`size-[22px] translate-y-px ${icon}`} />
+  <div>
+    <slot />
+  </div>
 </div>
-
-<style>
-  .banner {
-    padding: 0.75rem 1rem;
-    font-size: 0.875rem;
-    text-align: center;
-    border-bottom: 1px solid;
-  }
-  .banner :global(a) {
-    color: inherit;
-    text-decoration: underline;
-    font-weight: 600;
-  }
-  .banner--info {
-    background: #dbeafe;
-    color: #1e3a8a;
-    border-color: #3b82f6;
-  }
-  .banner--warning {
-    background: #fef3c7;
-    color: #78350f;
-    border-color: #f59e0b;
-  }
-  .banner--error {
-    background: #fee2e2;
-    color: #7f1d1d;
-    border-color: #dc2626;
-  }
-</style>

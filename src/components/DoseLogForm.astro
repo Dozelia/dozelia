@@ -1,5 +1,9 @@
 ---
+import { Check } from "lucide-react";
 import { DRUGS, DRUG_LABELS } from "@/lib/drugs";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import type { Drug } from "@/types";
 
 interface Props {
@@ -11,42 +15,44 @@ interface Props {
 const { todayIso, defaultDrug, submitLabel } = Astro.props;
 ---
 
-<form method="POST" action="/api/doses" class="mt-6 space-y-3">
-  <fieldset class="space-y-2">
-    <legend class="mb-1 text-sm text-blue-100/80">Lek</legend>
-    {DRUGS.map((drug) => (
-      <label class="flex items-center gap-2 text-sm text-blue-100/80">
-        <input
-          type="radio"
-          name="drug"
-          value={drug}
-          checked={drug === defaultDrug}
-          required
-          class="size-4 border-white/20 bg-white/10"
-        />
-        {DRUG_LABELS[drug]}
+<Card className="rounded-xl p-5 shadow-none">
+  <form method="POST" action="/api/doses" class="flex flex-col gap-4">
+    <fieldset class="flex flex-col gap-2">
+      <legend class="text-foreground mb-2 text-[15px] font-semibold">Lek</legend>
+      <div class="grid grid-cols-3 gap-2">
+        {DRUGS.map((drug) => (
+          <label class="group border-input bg-card text-foreground hover:border-foreground not-has-[:checked]:hover:bg-secondary has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:disabled]:border-dashed has-[:disabled]:bg-muted has-[:disabled]:text-muted-foreground has-[:focus-visible]:outline-ring relative flex min-h-[52px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border px-2 py-3 text-base font-medium has-[:disabled]:cursor-not-allowed has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid">
+            <input
+              type="radio"
+              name="drug"
+              value={drug}
+              checked={drug === defaultDrug}
+              required
+              class="absolute inset-0 m-0 size-full min-h-[52px] cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed"
+            />
+            <Check aria-hidden="true" className="hidden size-5 shrink-0 group-has-[:checked]:block" />
+            {DRUG_LABELS[drug]}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <div class="flex flex-col gap-1.5">
+      <label for="dose_date" class="text-foreground block text-[15px] font-semibold">
+        {" "}
+        Data dawki{" "}
       </label>
-    ))}
-  </fieldset>
-  <div>
-    <label for="dose_date" class="mb-1 block text-sm text-blue-100/80">
-      {" "}
-      Data dawki{" "}
-    </label>
-    <input
-      id="dose_date"
-      name="dose_date"
-      type="date"
-      required
-      max={todayIso}
-      value={todayIso}
-      class="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white outline-none focus:border-purple-300"
-    />
-  </div>
-  <button
-    type="submit"
-    class="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm transition-colors hover:bg-white/20"
-  >
-    {submitLabel}
-  </button>
-</form>
+      <Input
+        id="dose_date"
+        name="dose_date"
+        type="date"
+        required
+        max={todayIso}
+        value={todayIso}
+        className="bg-card hover:border-foreground user-invalid:border-destructive aria-invalid:border-destructive disabled:bg-muted disabled:text-muted-foreground focus-visible:outline-ring h-12 min-h-12 rounded-md px-3 text-[17px] tabular-nums shadow-none focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid user-invalid:border-2 aria-invalid:border-2 disabled:border-dashed md:text-[17px] dark:bg-card"
+      />
+    </div>
+    <Button type="submit" size="touch" className="w-full">
+      {submitLabel}
+    </Button>
+  </form>
+</Card>

@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
-import { ServerError } from "@/components/auth/ServerError";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { FieldError } from "@/components/profile/FieldError";
+import { TOUCH_INPUT } from "@/components/profile/ProfileField";
 
 const CONFIRM_TEXT = "DELETE";
 
@@ -10,17 +13,35 @@ interface Props {
 
 export default function DeleteAccountForm({ error }: Props) {
   const [value, setValue] = useState("");
+  const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    function reset(event: PageTransitionEvent) {
+      if (event.persisted) setPending(false);
+    }
+    window.addEventListener("pageshow", reset);
+    return () => {
+      window.removeEventListener("pageshow", reset);
+    };
+  }, []);
 
   return (
-    <form method="POST" action="/api/account/delete" className="space-y-3">
-      <p className="text-sm text-blue-100/80">
+    <form
+      method="POST"
+      action="/api/account/delete"
+      className="grid gap-3"
+      onSubmit={() => {
+        setPending(true);
+      }}
+    >
+      <p className="text-muted-foreground text-[15px]">
         Trwale usuwa Twoje konto i wszystkie Twoje dane (profil, dziennik dawek). Tej operacji nie można cofnąć.
       </p>
 
-      <label className="block text-sm text-blue-100/80" htmlFor="confirm">
-        Wpisz <span className="font-mono font-semibold text-red-300">{CONFIRM_TEXT}</span>, aby potwierdzić
+      <label className="text-card-foreground text-[17px]" htmlFor="confirm">
+        Wpisz <span className="text-destructive font-mono font-semibold">{CONFIRM_TEXT}</span>, aby potwierdzić
       </label>
-      <input
+      <Input
         id="confirm"
         name="confirm"
         type="text"
@@ -29,19 +50,23 @@ export default function DeleteAccountForm({ error }: Props) {
         onChange={(e) => {
           setValue(e.target.value);
         }}
-        className="w-full rounded-lg border border-red-500/30 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-red-400"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? "confirm-error" : undefined}
+        className={TOUCH_INPUT}
       />
 
-      <ServerError message={error} />
+      <FieldError id="confirm-error" message={error} />
 
-      <button
+      <Button
         type="submit"
-        disabled={value !== CONFIRM_TEXT}
-        className="flex w-full items-center justify-center gap-2 rounded-lg border border-red-500/30 bg-red-900/20 px-4 py-2 text-sm text-red-300 transition-colors hover:bg-red-900/40 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-red-900/20"
+        variant="destructive"
+        size="touch"
+        className="dark:bg-destructive w-full"
+        disabled={value !== CONFIRM_TEXT || pending}
       >
-        <Trash2 className="size-4" />
+        <Trash2 aria-hidden="true" />
         Usuń moje konto
-      </button>
+      </Button>
     </form>
   );
 }

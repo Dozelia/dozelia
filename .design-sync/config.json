@@ -1,0 +1,11 @@
+{
+  "projectId": "c096beee-4064-4948-919b-3e89a455d8d4",
+  "shape": "package",
+  "pkg": "dozelia",
+  "globalName": "Dozelia",
+  "srcDir": "src/components/ui",
+  "tsconfig": "tsconfig.json",
+  "cssEntry": "dist/client/_astro/button.DnRahbQF.css",
+  "readmeHeader": ".design-sync/conventions.md",
+  "extraFonts": ["node_modules/@fontsource-variable/source-sans-3/index.css"]
+}
