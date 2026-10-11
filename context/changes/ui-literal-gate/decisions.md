@@ -114,3 +114,9 @@ Allow-list: empty (`COLOR_ALLOW_LIST` in `src/lib/color-scan.repo.test.ts`). War
 ## NEEDS HUMAN CHECK
 
 - None. LibBadge is rendered by no page; no browser-only items.
+
+## Implementation review (10x-impl-review)
+
+- impl-review — Triage of F1 (symlinked dirs skipped) and F2 (case-sensitive extension), both OBSERVATION → SKIPPED — neither class appears in lessons.md or another slice's review; no CRITICAL or WARNING findings, no code change.
+- impl-review — Proceed option → "Done" (report saved) — autonomous run, nothing to triage interactively.
+- Review independently re-ran negative controls (new .astro and .tsx files), all failed with file:line and were reverted; lint, astro check, test (198), build green.
