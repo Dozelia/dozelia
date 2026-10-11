@@ -269,11 +269,11 @@ None. There is no data or API change. Rollback is a revert of the change's commi
 
 #### Automated
 
-- [x] 1.1 Lint passes: `npm run lint`
-- [x] 1.2 Unit tests pass: `npm test`
-- [x] 1.3 Type check passes: `npx astro check`
-- [x] 1.4 Build passes: `npm run build`
-- [x] 1.5 `global.css` defines all seven new variables in both `:root` and `.dark` and registers them in `@theme inline`
+- [x] 1.1 Lint passes: `npm run lint` — 13eb998
+- [x] 1.2 Unit tests pass: `npm test` — 13eb998
+- [x] 1.3 Type check passes: `npx astro check` — 13eb998
+- [x] 1.4 Build passes: `npm run build` — 13eb998
+- [x] 1.5 `global.css` defines all seven new variables in both `:root` and `.dark` and registers them in `@theme inline` — 13eb998
 
 #### Manual
 
