@@ -9,6 +9,7 @@
 
 ## Re-sync risks
 
-- `cssEntry` hash goes stale on every build.
+- `cssEntry` hash AND file name change on every build (it was `Layout.<hash>.css`, then `button.<hash>.css`): after each `npm run build`, run `ls dist/client/_astro/*.css` and update `cssEntry`.
+- `extraFonts` points at the self-hosted `@fontsource-variable/source-sans-3/index.css`; the compiled CSS references the fonts at `/_astro/...` (dangling in Claude Design), so the converter appends resolving rules after them (later rules win). If `[FONT_DANGLING]` returns, check that this entry still exists after a dependency change.
 - Colour tokens are placeholders until S-22 is approved; after S-23 maps the approved values, re-sync so Claude Design sees the real tokens.
 - Uploaded 2026-10-11 to Claude Design project "Dozelia" (c096beee-4064-4948-919b-3e89a455d8d4): 13 components as floor cards, render check skipped.
