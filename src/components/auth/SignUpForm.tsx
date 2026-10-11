@@ -4,7 +4,7 @@ import { FormField } from "@/components/auth/FormField";
 import { PasswordToggle } from "@/components/auth/PasswordToggle";
 import { SubmitButton } from "@/components/auth/SubmitButton";
 import { ServerError } from "@/components/auth/ServerError";
-import { plPlural } from "@/lib/utils";
+import { ERROR_MESSAGES, passwordCharsMissing } from "@/lib/errors";
 
 const MIN_PASSWORD_LENGTH = 6;
 
@@ -24,21 +24,21 @@ export default function SignUpForm({ serverError }: Props) {
     const next: typeof errors = {};
 
     if (!email.trim()) {
-      next.email = "Podaj adres e-mail";
+      next.email = ERROR_MESSAGES.email_required;
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      next.email = "Podaj poprawny adres e-mail";
+      next.email = ERROR_MESSAGES.invalid_email;
     }
 
     if (!password) {
-      next.password = "Podaj hasło";
+      next.password = ERROR_MESSAGES.password_required;
     } else if (password.length < MIN_PASSWORD_LENGTH) {
-      next.password = `Hasło musi mieć co najmniej ${MIN_PASSWORD_LENGTH} znaków`;
+      next.password = ERROR_MESSAGES.weak_password;
     }
 
     if (!confirmPassword) {
-      next.confirmPassword = "Potwierdź hasło";
+      next.confirmPassword = ERROR_MESSAGES.password_confirm_required;
     } else if (password !== confirmPassword) {
-      next.confirmPassword = "Hasła nie są takie same";
+      next.confirmPassword = ERROR_MESSAGES.passwords_mismatch;
     }
 
     setErrors(next);
@@ -57,10 +57,7 @@ export default function SignUpForm({ serverError }: Props) {
 
   const passwordHint =
     !errors.password && password.length > 0 && password.length < MIN_PASSWORD_LENGTH ? (
-      <p className="mt-1 text-xs text-blue-100/50">
-        Wpisz jeszcze {MIN_PASSWORD_LENGTH - password.length}{" "}
-        {plPlural(MIN_PASSWORD_LENGTH - password.length, { one: "znak", few: "znaki", many: "znaków" })}
-      </p>
+      <p className="mt-1 text-xs text-blue-100/50">{passwordCharsMissing(MIN_PASSWORD_LENGTH - password.length)}</p>
     ) : undefined;
 
   return (

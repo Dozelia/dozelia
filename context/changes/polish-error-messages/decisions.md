@@ -33,7 +33,26 @@ Not triggered (would need hammering the rate limit or production config), taken 
 
 ## NEEDS HUMAN CHECK
 
-(Filled in during implementation.)
+- 1.3 — native speaker: read every value of `ERROR_MESSAGES` in `src/lib/errors.ts` (wording, genitive "Brakuje jeszcze 1 znaku / N znaków", no clinical or legal claim). Who: native Polish speaker.
+- 2.9 — browser user: on `/auth/signin` submit a wrong password; the red server-error box must show "Nieprawidłowy adres e-mail lub hasło." (server redirect + page render verified by smoke/curl; the visual box is not).
+- 3.6 — browser user: submit empty `/auth/signin` and `/auth/signup`; field errors must be Polish ("Podaj adres e-mail.", "Podaj hasło.", "Powtórz hasło.").
+- 3.7 — browser user: type a 3-character password on `/auth/signup`; hint must read "Brakuje jeszcze 3 znaków".
+- 3.8 — browser user: mismatched confirm password on `/auth/signup` must show "Hasła nie są takie same."
+- 3.9 — browser user: weight 500 on `/profile` must show "Podaj wartość od 30 do 300 kg." before submit.
+
+## Implementation run (2026-10-07)
+
+- implement — Exec mode (delegate vs in-context) → in context — smallest slice, edits are small and the autonomy contract says no pauses.
+- implement — Manual pause at phase end → skipped, manual rows left unticked and listed above — contract overrides the pause notes.
+- implement — Roadmap `in-progress` flip → not done — the contract forbids staging `roadmap.md`, and the flip would leave it dirty.
+- implement — merge `milestone/polish-and-performance` → clean, no conflicts.
+- implement — S-17 had already translated the form validation strings; phase 3 still switched them to the catalogue so wording has one source. This changes sign-up "Potwierdź hasło" to "Powtórz hasło." and "Wpisz jeszcze N znaki" to "Brakuje jeszcze N znaków", as the plan specifies.
+- implement — `no-console` warnings on the planned `console.error` calls → per-line `eslint-disable-next-line` with a reason, rule left as is.
+- verified (2.5) `npm run smoke` against `npm run preview` on port 4399 with local Supabase: 14/14 pass.
+- verified (2.6) future `dose_date` → `/dashboard?error=date_in_future`; dashboard HTML with that code contains "Data dawki nie może być w przyszłości." (my first attempt used an invalid drug value `semaglutide`, which correctly gave `drug_required`; rerun with `ozempic`).
+- verified (2.7, 2.8) `weight=500` and `weight=80&goal_weight=500` → `/profile?error=weight_range`; profile HTML contains "Podaj wartość od 30 do 300 kg.".
+- verified deliberate-break checks: weakening `Object.hasOwn` and adding `error.message` to a redirect each turned a test red; both restored before commit.
+- FOLLOW-UP: `.dev.vars` was created in this worktree with local Supabase keys (gitignored) to run the preview.
 
 ## Plan review (2026-10-06)
 

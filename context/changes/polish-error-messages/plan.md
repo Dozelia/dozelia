@@ -341,14 +341,14 @@ Old bookmarked URLs carrying English `?error=` text now show the Polish fallback
 
 #### Automated
 
-- [x] 2.1 Unit tests including the source scan pass: `npm test`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Astro type check passes: `npx astro check`
-- [x] 2.4 Build passes: `npm run build`
-- [x] 2.5 Smoke passes against a local preview with local Supabase: `npm run smoke`
-- [x] 2.6 curl future `dose_date` → `/dashboard?error=date_in_future` and Polish text in dashboard HTML
-- [x] 2.7 curl `weight=500` → `/profile?error=weight_range` and Polish text in profile HTML
-- [x] 2.8 curl valid `weight` with `goal_weight=500` → `/profile?error=weight_range` (union path)
+- [x] 2.1 Unit tests including the source scan pass: `npm test` — 7dbe606
+- [x] 2.2 Lint passes: `npm run lint` — 7dbe606
+- [x] 2.3 Astro type check passes: `npx astro check` — 7dbe606
+- [x] 2.4 Build passes: `npm run build` — 7dbe606
+- [x] 2.5 Smoke passes against a local preview with local Supabase: `npm run smoke` — 7dbe606
+- [x] 2.6 curl future `dose_date` → `/dashboard?error=date_in_future` and Polish text in dashboard HTML — 7dbe606
+- [x] 2.7 curl `weight=500` → `/profile?error=weight_range` and Polish text in profile HTML — 7dbe606
+- [x] 2.8 curl valid `weight` with `goal_weight=500` → `/profile?error=weight_range` (union path) — 7dbe606
 
 #### Manual
 
@@ -358,11 +358,11 @@ Old bookmarked URLs carrying English `?error=` text now show the Polish fallback
 
 #### Automated
 
-- [ ] 3.1 No English validation literal remains in the three forms (grep returns nothing)
-- [ ] 3.2 Unit tests pass: `npm test`
-- [ ] 3.3 Lint passes: `npm run lint`
-- [ ] 3.4 Astro type check passes: `npx astro check`
-- [ ] 3.5 Build passes: `npm run build`
+- [x] 3.1 No English validation literal remains in the three forms (grep returns nothing)
+- [x] 3.2 Unit tests pass: `npm test`
+- [x] 3.3 Lint passes: `npm run lint`
+- [x] 3.4 Astro type check passes: `npx astro check`
+- [x] 3.5 Build passes: `npm run build`
 
 #### Manual
 

@@ -4,6 +4,7 @@ import { FormField } from "@/components/auth/FormField";
 import { SubmitButton } from "@/components/auth/SubmitButton";
 import { ServerError } from "@/components/auth/ServerError";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ERROR_MESSAGES } from "@/lib/errors";
 import { PROTEIN_OPT_OUT } from "@/lib/services/protein";
 import type { DietaryExclusion } from "@/types";
 
@@ -29,14 +30,14 @@ interface Props {
 
 function validateWeight(value: string, required: boolean) {
   if (!value.trim()) {
-    return required ? "Waga jest wymagana" : undefined;
+    return required ? ERROR_MESSAGES.weight_required : undefined;
   }
   if (!WEIGHT_PATTERN.test(value)) {
-    return "Wpisz liczbę z co najwyżej jednym miejscem po przecinku";
+    return ERROR_MESSAGES.weight_format;
   }
   const numeric = Number(value);
   if (numeric < MIN_WEIGHT || numeric > MAX_WEIGHT) {
-    return `Wpisz wartość od ${MIN_WEIGHT} do ${MAX_WEIGHT}`;
+    return ERROR_MESSAGES.weight_range;
   }
   return undefined;
 }
