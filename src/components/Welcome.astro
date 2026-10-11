@@ -3,6 +3,7 @@ import { CalendarDays, NotebookPen, TrendingDown } from "lucide-react";
 import Topbar from "@/components/Topbar.astro";
 import { Card } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const cta = "focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring";
 ---
@@ -20,15 +21,15 @@ const cta = "focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-
       <div class="grid max-w-[420px] gap-2 min-[520px]:grid-cols-2">
         <a
           href="/auth/signin"
-          class:list={[
+          class:list={cn(
             buttonVariants({ variant: "outline", size: "touch" }),
             cta,
-            "hover:bg-secondary hover:text-secondary-foreground",
-          ]}
+            "hover:bg-secondary hover:text-secondary-foreground dark:hover:bg-secondary",
+          )}
         >
           Zaloguj się
         </a>
-        <a href="/auth/signup" class:list={[buttonVariants({ variant: "default", size: "touch" }), cta]}>
+        <a href="/auth/signup" class:list={cn(buttonVariants({ variant: "default", size: "touch" }), cta)}>
           Załóż konto
         </a>
       </div>

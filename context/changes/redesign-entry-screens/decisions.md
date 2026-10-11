@@ -66,3 +66,16 @@ Browser user, light + dark, 360 px and ~1120 px. Prototype: `context/design/ui-r
 - FOLLOW-UP: add `context/archive/**` to the ESLint ignores — the immutable archived `capture.mjs` makes `npm run lint` fail on master.
 - FOLLOW-UP: `astro dev` is flaky when `node_modules/.vite` is wiped (dep optimizer: "route-cache … does not exist"), and writing files inside the project while it runs triggers reloads; start it a second time if it exits before ready.
 - FOLLOW-UP: S-26 — the `Banner` now carries its own width/margin; the dashboard does not render it today, but any future caller inherits `max-w-[1000px]`.
+
+## Implementation review (2026-10-11, unattended)
+
+Triage rule from the orchestrator: fix every CRITICAL; fix a WARNING when its impact is LOW or MEDIUM, or take ⭐ Recommended when it is HIGH; skip an OBSERVATION unless its class is already in lessons.md or another review; accept as risk only what depends on an external decision.
+
+- impl-review — Proceed option? → Triage findings now — the unattended contract requires triage in this run.
+- impl-review — F1 buttonVariants merged without cn() (WARNING, LOW) → Fix now + record as lesson — LOW impact, so fix; same class as dashboard-redesign F2 (utility lost on CSS emit order), so it is recorded in lessons.md.
+- impl-review — Lesson entry approve? → Append — unattended; fields written from the two review findings.
+- impl-review — Also apply the fix to the current code? → Yes — fix now — the triage rule requires fixing LOW-impact WARNINGs.
+- impl-review — F2 /profile labels on bg-cosmic until S-25 merges (WARNING, HIGH) → Fix A ⭐ accept as merge-order risk — depends on an external decision: the orchestrator must merge S-25 (which already drops bg-cosmic in `profile.astro`) into `milestone/ui-redesign` before the milestone PR to master.
+- impl-review — F3–F6 OBSERVATIONs → Skip — no matching class in lessons.md or another slice's review.
+- impl-review — Evidence: the reviewer re-ran the 14-state dev capture (local Supabase 127.0.0.1:54321): text and attributes are identical to before/. A form-contract script (action/method/name/type/value/href/id/for/required/autocomplete/role) shows identical results in all 14 states. `html-checks.mjs` passed. The head theme script executed in a VM toggles `.dark` correctly for OS dark and light. Contrast computed from the tokens is ≥ 5.8:1 for every text pair. `npm run lint` is clean, `npx astro check` has 0 errors, `npm test` passes 193, `npm run build` is ok and `npm run smoke` is all PASS. 0 capture accounts are left and the dev server is stopped. State 15 (preview confirm-email) was not re-captured: the review fix changes only the link class there, not text.
+- ACCEPTED RISK: /profile field labels are hard to read on `bg-cosmic` while only S-24 is merged — resolved by S-25, which must land in the milestone before the master PR.

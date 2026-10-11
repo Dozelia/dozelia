@@ -1,12 +1,17 @@
 ---
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const { user } = Astro.locals;
 
 const control =
   "min-h-11 px-3.5 text-base font-medium focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring";
-const outline = [buttonVariants({ variant: "outline" }), control, "hover:bg-secondary hover:text-secondary-foreground"];
-const filled = [buttonVariants({ variant: "default" }), control];
+const outline = cn(
+  buttonVariants({ variant: "outline" }),
+  control,
+  "hover:bg-secondary hover:text-secondary-foreground dark:hover:bg-secondary",
+);
+const filled = cn(buttonVariants({ variant: "default" }), control);
 ---
 
 <div class="bg-card border-border w-full border-b">
@@ -17,7 +22,7 @@ const filled = [buttonVariants({ variant: "default" }), control];
         <div class="flex items-center gap-3">
           <a
             href="/dashboard"
-            class:list={[control, "text-primary hover:bg-secondary inline-flex items-center rounded-md"]}
+            class:list={cn(control, "text-primary hover:bg-secondary inline-flex items-center rounded-md")}
           >
             Panel
           </a>
