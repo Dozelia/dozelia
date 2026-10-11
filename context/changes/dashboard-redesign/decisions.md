@@ -24,6 +24,10 @@ Unattended run. Each question below was auto-answered with the option the planne
 - plan-review — "protein figure from about 420 px" could hide text below it → apply: wraps under the name below 420 px, never hidden.
 - plan-review — Manual row 1.9 claimed other pages are "dark cosmic" (only the dashboard forced `dark`) → apply: reworded to "look as before apart from tokens and font".
 - plan-review — Phase pause notes conflict with the unattended contract → apply: manual rows stay unticked and go under NEEDS HUMAN CHECK.
+- implement — Phase 2 gates: `diff -r baseline/before baseline/after` is empty for all 12 states (first run, same day). Safety notices (script over saved HTML, both disclaimers, long-gap, both withheld messages) are present and none sits under `hidden`/`sr-only`/`aria-hidden`/`data-skeleton`. Interactive elements (`a.inline-flex`, buttons, radio/checkbox via wrapping label, date input) all carry `min-h-11` or larger; inline source and "profilu" links in sentences are the exempt case. Long meal name: a 201-character meal inserted through the local PostgREST API with the local service-role key (no `psql` on the host), `/dashboard` rendered it inside a `<p class="… break-words hyphens-auto">`, row deleted (HTTP 200).
+- implement — The protein figure keeps `99g` as one text node, so the unit is the same size as the number (a smaller unit would need a tag between them and change the stripped text).
+- implement — The dev server broke after `npm run build` ran against the same `node_modules/.vite` cache; stopped it with `astro dev stop` and restarted. Builds are now run only with the dev server stopped.
+- implement — Meal rows put the protein figure on the right only through `flex-wrap`/`justify-between`: below the width where both fit it wraps under the name, so no breakpoint class is needed and no text is hidden.
 
 ## NEEDS HUMAN CHECK
 

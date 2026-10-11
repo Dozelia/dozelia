@@ -296,13 +296,13 @@ No data or API change. Rollback is a revert of the change's commits and removal 
 #### Automated
 
 - [x] 1.1 "Before" text captured for all 12 states, and states 1–5 match the archived S-21 baseline
-- [x] 1.2 Every colour variable in `global.css` equals `prototype/dozelia-theme.css`, no new `--color-*` registration
-- [x] 1.3 Lint passes: `npm run lint`
-- [x] 1.4 Unit tests pass, including the dashboard colour gate: `npm test`
-- [x] 1.5 Type check passes: `npx astro check`
-- [x] 1.6 Build passes and the build contains the Source Sans 3 woff2 files: `npm run build`
-- [x] 1.7 No third-party font host in source or build output
-- [x] 1.8 Token contrast holds in both themes (one-off script, evidence in `decisions.md`)
+- [x] 1.2 Every colour variable in `global.css` equals `prototype/dozelia-theme.css`, no new `--color-*` registration — a0a4a71
+- [x] 1.3 Lint passes: `npm run lint` — a0a4a71
+- [x] 1.4 Unit tests pass, including the dashboard colour gate: `npm test` — a0a4a71
+- [x] 1.5 Type check passes: `npx astro check` — a0a4a71
+- [x] 1.6 Build passes and the build contains the Source Sans 3 woff2 files: `npm run build` — a0a4a71
+- [x] 1.7 No third-party font host in source or build output — a0a4a71
+- [x] 1.8 Token contrast holds in both themes (one-off script, evidence in `decisions.md`) — a0a4a71
 
 #### Manual
 
@@ -312,16 +312,16 @@ No data or API change. Rollback is a revert of the change's commits and removal 
 
 #### Automated
 
-- [ ] 2.1 Text diff is empty for all 12 states
-- [ ] 2.2 Dashboard colour gate passes: `npx vitest run src/lib/color-scan.repo.test.ts`
-- [ ] 2.3 Full unit suite passes, including the pinned disclaimer tests: `npm test`
-- [ ] 2.4 Lint passes: `npm run lint`
-- [ ] 2.5 Type check passes: `npx astro check`
-- [ ] 2.6 Build passes: `npm run build`
-- [ ] 2.7 Every safety notice is present and not hidden in each state that shows it
-- [ ] 2.8 No `text-warning` and no warning tint in the dashboard files
-- [ ] 2.9 Interactive elements carry a minimum-size class of at least 44 px
-- [ ] 2.10 A very long meal name renders with the wrapping classes
+- [x] 2.1 Text diff is empty for all 12 states
+- [x] 2.2 Dashboard colour gate passes: `npx vitest run src/lib/color-scan.repo.test.ts`
+- [x] 2.3 Full unit suite passes, including the pinned disclaimer tests: `npm test`
+- [x] 2.4 Lint passes: `npm run lint`
+- [x] 2.5 Type check passes: `npx astro check`
+- [x] 2.6 Build passes: `npm run build`
+- [x] 2.7 Every safety notice is present and not hidden in each state that shows it
+- [x] 2.8 No `text-warning` and no warning tint in the dashboard files
+- [x] 2.9 Interactive elements carry a minimum-size class of at least 44 px
+- [x] 2.10 A very long meal name renders with the wrapping classes
 
 #### Manual
 
