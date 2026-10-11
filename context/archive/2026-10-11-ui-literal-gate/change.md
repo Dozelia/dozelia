@@ -1,10 +1,10 @@
 ---
 change_id: ui-literal-gate
 title: Build-failing hard-coded colour scan over every screen and component (S-26)
-status: impl_reviewed
+status: archived
 created: 2026-10-11
 updated: 2026-10-11
-archived_at: null
+archived_at: 2026-10-11T20:23:40Z
 ---
 
 ## Notes
