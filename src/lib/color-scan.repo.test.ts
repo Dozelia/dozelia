@@ -39,4 +39,21 @@ describe("dashboard hard-coded colour gate", () => {
     }
     for (const file of imported) expect(DASHBOARD_FILES, file).toContain(file);
   });
+
+  it("uses warning only as a solid fill, never as a text colour or tint", () => {
+    const banned = [
+      /text-warning(?![\w-])/g,
+      /\b[\w:-]*warning\/\d+/g,
+      /(?<![-\w])color:\s*var\(--warning\)/g,
+      /(?<![-\w])color:\s*color-mix\([^;]*--warning/g,
+    ];
+    const findings = DASHBOARD_FILES.flatMap((file) =>
+      readFileSync(join(ROOT, file), "utf8")
+        .split("\n")
+        .flatMap((line, index) =>
+          banned.flatMap((pattern) => [...line.matchAll(pattern)].map((m) => `${file}:${index + 1} ${m[0]}`)),
+        ),
+    );
+    expect(findings).toEqual([]);
+  });
 });

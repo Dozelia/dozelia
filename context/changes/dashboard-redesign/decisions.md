@@ -28,6 +28,7 @@ Unattended run. Each question below was auto-answered with the option the planne
 - implement — The protein figure keeps `99g` as one text node, so the unit is the same size as the number (a smaller unit would need a tag between them and change the stripped text).
 - implement — The dev server broke after `npm run build` ran against the same `node_modules/.vite` cache; stopped it with `astro dev stop` and restarted. Builds are now run only with the dev server stopped.
 - implement — Meal rows put the protein figure on the right only through `flex-wrap`/`justify-between`: below the width where both fit it wraps under the name, so no breakpoint class is needed and no text is hidden.
+- implement — Phase 3 gates: warning guard added to `color-scan.repo.test.ts` (bare `text-warning`, `warning/<n>` tints, `color: var(--warning)` / `color-mix` with `--warning` as colour); passes on the redesigned files; with a temporary `text-warning` in `dashboard.astro` it failed (`dashboard.astro:104 text-warning`), then the file was restored with `git checkout` (clean). `.design-sync/conventions.md` grep finds nothing; the UI rule is at `CLAUDE.md:51`, above the `10x-cli` BEGIN marker at `:65`; `AGENTS.md` is the symlink to it.
 
 ## NEEDS HUMAN CHECK
 

@@ -295,7 +295,7 @@ No data or API change. Rollback is a revert of the change's commits and removal 
 
 #### Automated
 
-- [x] 1.1 "Before" text captured for all 12 states, and states 1–5 match the archived S-21 baseline
+- [x] 1.1 "Before" text captured for all 12 states, and states 1–5 match the archived S-21 baseline — a0a4a71
 - [x] 1.2 Every colour variable in `global.css` equals `prototype/dozelia-theme.css`, no new `--color-*` registration — a0a4a71
 - [x] 1.3 Lint passes: `npm run lint` — a0a4a71
 - [x] 1.4 Unit tests pass, including the dashboard colour gate: `npm test` — a0a4a71
@@ -312,16 +312,16 @@ No data or API change. Rollback is a revert of the change's commits and removal 
 
 #### Automated
 
-- [x] 2.1 Text diff is empty for all 12 states
-- [x] 2.2 Dashboard colour gate passes: `npx vitest run src/lib/color-scan.repo.test.ts`
-- [x] 2.3 Full unit suite passes, including the pinned disclaimer tests: `npm test`
-- [x] 2.4 Lint passes: `npm run lint`
-- [x] 2.5 Type check passes: `npx astro check`
-- [x] 2.6 Build passes: `npm run build`
-- [x] 2.7 Every safety notice is present and not hidden in each state that shows it
-- [x] 2.8 No `text-warning` and no warning tint in the dashboard files
-- [x] 2.9 Interactive elements carry a minimum-size class of at least 44 px
-- [x] 2.10 A very long meal name renders with the wrapping classes
+- [x] 2.1 Text diff is empty for all 12 states — c3301d2
+- [x] 2.2 Dashboard colour gate passes: `npx vitest run src/lib/color-scan.repo.test.ts` — c3301d2
+- [x] 2.3 Full unit suite passes, including the pinned disclaimer tests: `npm test` — c3301d2
+- [x] 2.4 Lint passes: `npm run lint` — c3301d2
+- [x] 2.5 Type check passes: `npx astro check` — c3301d2
+- [x] 2.6 Build passes: `npm run build` — c3301d2
+- [x] 2.7 Every safety notice is present and not hidden in each state that shows it — c3301d2
+- [x] 2.8 No `text-warning` and no warning tint in the dashboard files — c3301d2
+- [x] 2.9 Interactive elements carry a minimum-size class of at least 44 px — c3301d2
+- [x] 2.10 A very long meal name renders with the wrapping classes — c3301d2
 
 #### Manual
 
@@ -335,9 +335,9 @@ No data or API change. Rollback is a revert of the change's commits and removal 
 
 #### Automated
 
-- [ ] 3.1 The warning guard passes: `npx vitest run src/lib/color-scan.repo.test.ts`
-- [ ] 3.2 The guard is real: a temporary `text-warning` makes it fail
-- [ ] 3.3 Full unit suite passes: `npm test`
-- [ ] 3.4 Lint passes: `npm run lint`
-- [ ] 3.5 `.design-sync/conventions.md` no longer teaches `text-warning` or warning tints
-- [ ] 3.6 The UI rule sits above the `10x-cli` BEGIN marker in `CLAUDE.md`
+- [x] 3.1 The warning guard passes: `npx vitest run src/lib/color-scan.repo.test.ts`
+- [x] 3.2 The guard is real: a temporary `text-warning` makes it fail
+- [x] 3.3 Full unit suite passes: `npm test`
+- [x] 3.4 Lint passes: `npm run lint`
+- [x] 3.5 `.design-sync/conventions.md` no longer teaches `text-warning` or warning tints
+- [x] 3.6 The UI rule sits above the `10x-cli` BEGIN marker in `CLAUDE.md`
