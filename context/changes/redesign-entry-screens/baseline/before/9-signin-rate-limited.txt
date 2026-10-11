@@ -1,0 +1,5 @@
+Logowanie Logowanie E-mail Hasło Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie. Zaloguj się Nie masz konta? Załóż konto
+--- attributes ---
+input[placeholder]=ty@example.com
+input[placeholder]=Twoje hasło
+button[aria-label]=Pokaż hasło

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Mail, Lock, UserPlus } from "lucide-react";
 import { FormField } from "@/components/auth/FormField";
 import { PasswordToggle } from "@/components/auth/PasswordToggle";
@@ -18,6 +18,7 @@ export default function SignUpForm({ serverError }: Props) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string; confirmPassword?: string }>({});
 
   function validate() {
@@ -49,19 +50,34 @@ export default function SignUpForm({ serverError }: Props) {
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   }
 
+  // Restoring the page from the back/forward cache must not leave the form stuck in its pending state.
+  useEffect(() => {
+    const reset = (event: PageTransitionEvent) => {
+      if (event.persisted) setSubmitting(false);
+    };
+    window.addEventListener("pageshow", reset);
+    return () => {
+      window.removeEventListener("pageshow", reset);
+    };
+  }, []);
+
   function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     if (!validate()) {
       e.preventDefault();
+      return;
     }
+    setSubmitting(true);
   }
 
   const passwordHint =
     !errors.password && password.length > 0 && password.length < MIN_PASSWORD_LENGTH ? (
-      <p className="mt-1 text-xs text-blue-100/50">{passwordCharsMissing(MIN_PASSWORD_LENGTH - password.length)}</p>
+      <p id="password-hint" className="text-muted-foreground text-[15px]">
+        {passwordCharsMissing(MIN_PASSWORD_LENGTH - password.length)}
+      </p>
     ) : undefined;
 
   return (
-    <form method="POST" action="/api/auth/signup" className="space-y-4" onSubmit={handleSubmit} noValidate>
+    <form method="POST" action="/api/auth/signup" className="grid gap-4" onSubmit={handleSubmit} noValidate>
       <FormField
         id="email"
         type="email"
@@ -74,6 +90,7 @@ export default function SignUpForm({ serverError }: Props) {
         placeholder="ty@example.com"
         error={errors.email}
         icon={<Mail className="size-4" />}
+        disabled={submitting}
       />
 
       <FormField
@@ -88,10 +105,14 @@ export default function SignUpForm({ serverError }: Props) {
         placeholder="Min. 6 znaków"
         error={errors.password}
         hint={passwordHint}
+        hintId="password-hint"
         icon={<Lock className="size-4" />}
+        disabled={submitting}
         endContent={
           <PasswordToggle
             visible={showPassword}
+            disabled={submitting}
+            controls="password"
             onToggle={() => {
               setShowPassword(!showPassword);
             }}
@@ -112,9 +133,12 @@ export default function SignUpForm({ serverError }: Props) {
         placeholder="Wpisz hasło ponownie"
         error={errors.confirmPassword}
         icon={<Lock className="size-4" />}
+        disabled={submitting}
         endContent={
           <PasswordToggle
             visible={showConfirmPassword}
+            disabled={submitting}
+            controls="confirmPassword"
             onToggle={() => {
               setShowConfirmPassword(!showConfirmPassword);
             }}
@@ -124,7 +148,7 @@ export default function SignUpForm({ serverError }: Props) {
 
       <ServerError message={serverError} />
 
-      <SubmitButton pendingText="Tworzenie konta..." icon={<UserPlus className="size-4" />}>
+      <SubmitButton pending={submitting} pendingText="Tworzenie konta..." icon={<UserPlus className="size-4" />}>
         Załóż konto
       </SubmitButton>
     </form>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Mail, Lock, LogIn } from "lucide-react";
 import { FormField } from "@/components/auth/FormField";
 import { PasswordToggle } from "@/components/auth/PasswordToggle";
@@ -14,6 +14,7 @@ export default function SignInForm({ serverError }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
 
   function validate() {
@@ -34,14 +35,27 @@ export default function SignInForm({ serverError }: Props) {
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   }
 
+  // Restoring the page from the back/forward cache must not leave the form stuck in its pending state.
+  useEffect(() => {
+    const reset = (event: PageTransitionEvent) => {
+      if (event.persisted) setSubmitting(false);
+    };
+    window.addEventListener("pageshow", reset);
+    return () => {
+      window.removeEventListener("pageshow", reset);
+    };
+  }, []);
+
   function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     if (!validate()) {
       e.preventDefault();
+      return;
     }
+    setSubmitting(true);
   }
 
   return (
-    <form method="POST" action="/api/auth/signin" className="space-y-4" onSubmit={handleSubmit} noValidate>
+    <form method="POST" action="/api/auth/signin" className="grid gap-4" onSubmit={handleSubmit} noValidate>
       <FormField
         id="email"
         type="email"
@@ -54,6 +68,7 @@ export default function SignInForm({ serverError }: Props) {
         placeholder="ty@example.com"
         error={errors.email}
         icon={<Mail className="size-4" />}
+        disabled={submitting}
       />
 
       <FormField
@@ -68,9 +83,12 @@ export default function SignInForm({ serverError }: Props) {
         placeholder="Twoje hasło"
         error={errors.password}
         icon={<Lock className="size-4" />}
+        disabled={submitting}
         endContent={
           <PasswordToggle
             visible={showPassword}
+            disabled={submitting}
+            controls="password"
             onToggle={() => {
               setShowPassword(!showPassword);
             }}
@@ -80,7 +98,7 @@ export default function SignInForm({ serverError }: Props) {
 
       <ServerError message={serverError} />
 
-      <SubmitButton pendingText="Logowanie..." icon={<LogIn className="size-4" />}>
+      <SubmitButton pending={submitting} pendingText="Logowanie..." icon={<LogIn className="size-4" />}>
         Zaloguj się
       </SubmitButton>
     </form>

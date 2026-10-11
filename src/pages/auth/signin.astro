@@ -2,23 +2,27 @@
 import Layout from "@/layouts/Layout.astro";
 import { errorMessage } from "@/lib/errors";
 import SignInForm from "@/components/auth/SignInForm";
+import { Card } from "@/components/ui/card";
 
 const error = errorMessage(Astro.url.searchParams.get("error"));
 ---
 
-<Layout title="Logowanie">
-  <div class="bg-cosmic flex min-h-screen items-center justify-center p-4">
-    <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-white/10 p-8 text-white backdrop-blur-xl">
-      <h1 class="mb-6 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-center text-2xl font-bold text-transparent">
-        Logowanie
-      </h1>
-      <SignInForm serverError={error} client:load />
-      <p class="mt-4 text-center text-sm text-blue-100/60">
+<Layout title="Logowanie" colorScheme="system">
+  <div class="bg-background text-foreground min-h-screen font-sans">
+    <main class="mx-auto grid max-w-[440px] gap-5 px-4 pt-6 pb-12 md:pt-14">
+      <h1 class="text-foreground text-2xl font-bold">Logowanie</h1>
+      <Card className="border-border gap-4 rounded-xl p-5 shadow-none">
+        <SignInForm serverError={error} client:load />
+      </Card>
+      <p class="text-foreground text-center">
         Nie masz konta?{" "}
-        <a href="/auth/signup" class="text-purple-300 hover:underline">
+        <a
+          href="/auth/signup"
+          class="text-primary hover:text-foreground focus-visible:outline-ring inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid"
+        >
           Załóż konto
         </a>
       </p>
-    </div>
+    </main>
   </div>
 </Layout>
