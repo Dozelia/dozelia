@@ -45,11 +45,11 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 | ID   | Change ID               | Outcome (user can …)                                                                                                               | Prerequisites | PRD refs | Status  |
 | ---- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------- | ------- |
-| S-16 | meal-plan-latency-proof | rely on the meal plan appearing quickly after saving a dose or marking nausea, because the time is measured on the deployed Worker | —             | MS-01    | blocked |
+| S-16 | meal-plan-latency-proof | rely on the meal plan appearing quickly after saving a dose or marking nausea, because the time is measured on the deployed Worker | —             | MS-01    | dropped |
 | S-17 | polish-screen-copy      | read every screen of the app in Polish, with the page language and titles set to match                                             | —             | MS-03    | done    |
 | S-18 | polish-error-messages   | get every error and validation message in Polish, including the ones that come from sign-in and sign-up                            | —             | MS-03    | done    |
 | S-19 | polish-auth-emails      | receive every email the product sends in Polish                                                                                    | —             | MS-03    | done    |
-| S-20 | meal-plan-within-budget | see the meal plan within 1–2 s of saving a dose, with the measurement showing it                                                   | S-16          | MS-02    | blocked |
+| S-20 | meal-plan-within-budget | see the meal plan within 1–2 s of saving a dose, with the measurement showing it                                                   | S-16          | MS-02    | dropped |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
@@ -99,7 +99,7 @@ Nothing below needs re-scaffolding.
   - Does "visible" mean the response arrives or the page paints? Recorded as the time until the meal plan is present in the rendered page after the redirect; the script says so in its own output. — Owner: user (to confirm). Block: no.
   - Is the nausea toggle a server round trip? If so it is measured the same way; if it is client-only the script records it as such. — Owner: TBD. Block: no.
 - **Risk:** One run on one connection proves little: the measurement needs several repetitions, a cold-start case and a median plus worst-case figure, and it must say plainly what it timed so nobody reads a server time as what the user feels.
-- **Status:** blocked
+- **Status:** dropped — 2026-10-11, by the user's decision (not needed now)
 
 ### S-17: Every screen of the app is in Polish
 
@@ -151,7 +151,7 @@ Nothing below needs re-scaffolding.
 - **Unknowns:**
   - Is S-16's measured time already under 2 s? If so this slice closes with the measurement as its evidence and no code change; if not, the fix is chosen from where the time goes. — Owner: user (after S-16). Block: yes.
 - **Risk:** Optimising before measuring would tune the wrong step; the slice is held until S-16's figures exist, and it must re-run the same measurement afterwards so the improvement is a number, not a belief.
-- **Status:** blocked
+- **Status:** dropped — 2026-10-11, by the user's decision (not needed now) ; depended on S-16
 
 ## Backlog Handoff
 
@@ -185,6 +185,8 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **Testing RLS or deletion against the production database** — Why parked: not in the M-5 anchors; the proof runs against a local database in CI.
 - **A performance check in CI against the deployed Worker** — Why parked: not in the M-5 anchors, which ask for a measurement, not a gate; S-16's script can be wired into CI later.
 - **Multi-language support / language switcher** — Why parked: the user said the app is Polish-language; M-5 only confirms Polish, it does not add other languages.
+
+- **Meal-plan latency measurement and tuning (S-16, S-20)** — Why parked: dropped by the user on 2026-10-11; not needed now. S-20 depended on S-16's numbers. The PRD's 1–2 s ceiling stays unmeasured on the deployed Worker; an unfinished plan was discarded, not archived.
 
 ## Milestone History
 
