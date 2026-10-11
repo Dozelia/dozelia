@@ -20,16 +20,15 @@ const { title = "Dozelia", colorScheme } = Astro.props;
     <link rel="icon" type="image/png" href="/favicon.png" />
     {colorScheme === "system" && <meta name="color-scheme" content="light dark" />}
     {colorScheme === "system" && <script is:inline>
-      {
-        `(function () {
-            var query = window.matchMedia("(prefers-color-scheme: dark)");
-            function apply() {
-              document.documentElement.classList.toggle("dark", query.matches);
-            }
-            apply();
-            query.addEventListener("change", apply);
-          })();`;
-      }
+      // Runs before first paint: sets the dark class on the root element from the OS preference and follows its changes.
+      (function () {
+        var query = window.matchMedia("(prefers-color-scheme: dark)");
+        function apply() {
+          document.documentElement.classList.toggle("dark", query.matches);
+        }
+        apply();
+        query.addEventListener("change", apply);
+      })();
     </script>}
     <title>{title}</title>
   </head>

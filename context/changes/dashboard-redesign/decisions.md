@@ -30,6 +30,14 @@ Unattended run. Each question below was auto-answered with the option the planne
 - implement — Meal rows put the protein figure on the right only through `flex-wrap`/`justify-between`: below the width where both fit it wraps under the name, so no breakpoint class is needed and no text is hidden.
 - implement — Phase 3 gates: warning guard added to `color-scan.repo.test.ts` (bare `text-warning`, `warning/<n>` tints, `color: var(--warning)` / `color-mix` with `--warning` as colour); passes on the redesigned files; with a temporary `text-warning` in `dashboard.astro` it failed (`dashboard.astro:104 text-warning`), then the file was restored with `git checkout` (clean). `.design-sync/conventions.md` grep finds nothing; the UI rule is at `CLAUDE.md:51`, above the `10x-cli` BEGIN marker at `:65`; `AGENTS.md` is the symlink to it.
 
+## Impl review (auto-triaged, unattended)
+
+- impl-review — "Review saved. How would you like to proceed?" → Triage findings now — the orchestrator's triage rule requires deciding every finding in this run.
+- impl-review — F1 CRITICAL: theme script in `Layout.astro` was a no-op (body wrapped in `{ `...`; }`, emitted verbatim) → fixed: plain JS inside `<script is:inline>` (`set:html` is banned by `astro/no-set-html-directive`); rendered `/dashboard` head now carries the bare IIFE, and evaluating it with OS dark/light sets/clears `dark` on the root.
+- impl-review — F2 WARNING (LOW impact): disabled touch buttons kept `dark:bg-destructive` / `dark:bg-input/30` with muted text (1.31:1) → fixed: `dark:disabled:bg-muted` on the touch size; built CSS emits it after both dark fills.
+- impl-review — F3–F6 OBSERVATIONS (Banner warning without icon, capture.mjs without localhost guard, Alert/button nits, documented layout drifts) → skipped — no matching class in `lessons.md` or another slice's review.
+- impl-review — Re-verified after the fixes: 12-state text diff empty against `baseline/before/` (same Warsaw day, local Supabase, port 4341), lint, `astro check`, `npm test` (187) and `npm run build` pass; token contrast re-computed from `global.css`, no pair below 4.5:1 text / 3:1 UI in either theme. Manual rows 1.9 and 2.15 could never have passed before F1; they still need the browser check below.
+
 ## NEEDS HUMAN CHECK
 
 - 1.9 — browser user: OS dark → `/dashboard` loads dark with no light flash; OS light → light; `/` and `/profile` unchanged apart from tokens and font.
