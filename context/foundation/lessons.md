@@ -43,3 +43,10 @@
 - **Problem**: The rows stay unticked with no record of who must check what, and they resurface as review findings in every slice: taper-multi-drug impl-review F2, meal-plan-dietitian-notice impl-review F1, polish-screen-copy impl-review F6.
 - **Rule**: Never tick a manual row you did not verify. For each one, add an entry under `NEEDS HUMAN CHECK` in the change's `decisions.md` with the row ID, the exact steps or text to check, and who must do it (browser user, native speaker, clinician).
 - **Applies to**: implement, impl-review
+
+## Fix pre-existing wording-rule violations in a wording change, not in a wording-frozen slice
+
+- **Context**: Redesign or restyle slices whose plan freezes visible wording and proves it with a before/after text capture (e.g. S-25 redesign-profile-and-taper `taper.astro` doses `{dose} mg`), when the touched page already breaks a wording rule from this file such as "Format decimals with pl-PL for display".
+- **Problem**: The violation resurfaces in every review of the page (polish-screen-copy impl-review F7, redesign-profile-and-taper impl-review F2), and fixing it inside the redesign would break the empty text diff that proves nothing else changed.
+- **Rule**: In a wording-frozen slice, leave pre-existing wording-rule violations untouched, report them in the review, and record a FOLLOW-UP in `decisions.md` that names the file and line for a separate, user-approved wording change.
+- **Applies to**: plan, implement, impl-review

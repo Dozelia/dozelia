@@ -4,10 +4,17 @@
 // Each state uses a fresh synthetic account that is deleted again via /api/account/delete.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { URL } from "node:url";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:4361";
-const host = /^https?:\/\/([^/:]+)/.exec(BASE_URL)?.[1];
-if (host !== "localhost" && host !== "127.0.0.1") {
+let parsed;
+try {
+  parsed = new URL(BASE_URL);
+} catch {
+  parsed = null;
+}
+const host = parsed?.hostname;
+if ((host !== "localhost" && host !== "127.0.0.1") || parsed.username || parsed.password) {
   console.error(`refusing non-local BASE_URL: ${BASE_URL}`);
   process.exit(2);
 }
