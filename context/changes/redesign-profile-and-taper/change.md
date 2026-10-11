@@ -1,7 +1,7 @@
 ---
 change_id: redesign-profile-and-taper
 title: Redesign profile, account deletion and tapering plan pages (S-25)
-status: implementing
+status: implemented
 created: 2026-10-11
 updated: 2026-10-11
 archived_at: null

@@ -319,20 +319,20 @@ No data or API change. Rollback is a revert of the change's commits.
 
 #### Automated
 
-- [x] 3.1 Text and controls diff empty for all 15 states
-- [x] 3.2 Delete error tied to the `confirm` input in both delete-error states
-- [x] 3.3 Doctor-advised setting and consent, and the danger zone with a disabled button, present in every profile state
-- [x] 3.4 No profile file imports from `@/components/auth/`
-- [x] 3.5 No literal colours and no warning text/tint in profile files (one-off scan)
-- [x] 3.6 No `bg-cosmic` in owned pages; `bg-cosmic` still defined in `global.css`
-- [x] 3.7 Every interactive element in the profile HTML has a minimum-height class of at least 44 px
-- [x] 3.8 Only owned files changed
-- [x] 3.9 Pinned constant and bounds tests pass unchanged
-- [x] 3.10 Lint passes: `npm run lint`
-- [x] 3.11 Unit tests pass: `npm test`
-- [x] 3.12 Type check passes: `npx astro check`
-- [x] 3.13 Build passes: `npm run build`
-- [x] 3.14 Account deletion still works end to end against the local Supabase
+- [x] 3.1 Text and controls diff empty for all 15 states — 08ccc30
+- [x] 3.2 Delete error tied to the `confirm` input in both delete-error states — 08ccc30
+- [x] 3.3 Doctor-advised setting and consent, and the danger zone with a disabled button, present in every profile state — 08ccc30
+- [x] 3.4 No profile file imports from `@/components/auth/` — 08ccc30
+- [x] 3.5 No literal colours and no warning text/tint in profile files (one-off scan) — 08ccc30
+- [x] 3.6 No `bg-cosmic` in owned pages; `bg-cosmic` still defined in `global.css` — 08ccc30
+- [x] 3.7 Every interactive element in the profile HTML has a minimum-height class of at least 44 px — 08ccc30
+- [x] 3.8 Only owned files changed — 08ccc30
+- [x] 3.9 Pinned constant and bounds tests pass unchanged — 08ccc30
+- [x] 3.10 Lint passes: `npm run lint` — 08ccc30
+- [x] 3.11 Unit tests pass: `npm test` — 08ccc30
+- [x] 3.12 Type check passes: `npx astro check` — 08ccc30
+- [x] 3.13 Build passes: `npm run build` — 08ccc30
+- [x] 3.14 Account deletion still works end to end against the local Supabase — 08ccc30
 
 #### Manual
 
