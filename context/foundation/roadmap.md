@@ -3,7 +3,7 @@ project: "Dozelia"
 version: 1
 status: draft
 created: 2026-09-23
-updated: 2026-10-07
+updated: 2026-10-11
 prd_version: 1
 main_goal: quality
 top_blocker: external
@@ -47,7 +47,7 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 | ---- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------- | ------- |
 | S-16 | meal-plan-latency-proof | rely on the meal plan appearing quickly after saving a dose or marking nausea, because the time is measured on the deployed Worker | —             | MS-01    | blocked |
 | S-17 | polish-screen-copy      | read every screen of the app in Polish, with the page language and titles set to match                                             | —             | MS-03    | done    |
-| S-18 | polish-error-messages   | get every error and validation message in Polish, including the ones that come from sign-in and sign-up                            | —             | MS-03    | ready   |
+| S-18 | polish-error-messages   | get every error and validation message in Polish, including the ones that come from sign-in and sign-up                            | —             | MS-03    | done    |
 | S-19 | polish-auth-emails      | receive every email the product sends in Polish                                                                                    | —             | MS-03    | done    |
 | S-20 | meal-plan-within-budget | see the meal plan within 1–2 s of saving a dose, with the measurement showing it                                                   | S-16          | MS-02    | blocked |
 
@@ -125,7 +125,7 @@ Nothing below needs re-scaffolding.
 - **Unknowns:**
   - The set of Supabase auth errors a user can realistically hit (wrong credentials, existing email, weak password, rate limit) has to come from the running service, not guesswork. — Owner: TBD. Block: no.
 - **Risk:** Passing `error.message` through is how English leaks in; any error that is neither mapped nor caught by the fallback would still show English, so the fallback must be the default path and a test must prove it.
-- **Status:** ready
+- **Status:** done
 
 ### S-19: Every email the product sends is in Polish
 
@@ -213,3 +213,4 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **S-15: user can rely on account deletion removing their data from every table that holds user data, because an automated test deletes an account and checks the database, and fails when a new table with a user column has no cascade** — Archived 2026-10-06 → `context/archive/2026-10-06-account-deletion-cascade-proof/`. Lesson: make CI steps install or pin every tool they call (`context/foundation/lessons.md`). Note: manual row 2.5 (CI `smoke` job green on the PR, incl. `test:db`, the smoke deletion steps and the empty-database step) still needs a human; rows 2.2 and 2.3 (local smoke run, database 0|0|0) were run by the user, not an agent.
 - **S-19: user can receive every email the product sends in Polish, because the email templates are Polish and are applied to the production Supabase project, not only the local one** — Archived 2026-10-07 → `context/archive/2026-10-06-polish-auth-emails/`. Lesson: —. Note: manual rows 1.7 (template renders legibly in a real email client), 2.4 (`npm run emails:apply` against production), 2.5 (`npm run emails:check` against production, record `mailer_autoconfirm`) and 2.6 (a real Polish email from the live project) still need a human with a Supabase access token; until then production still sends English emails.
 - **S-17: user can read every screen of the app in Polish, because the page language and titles are Polish and no English copy remains in the pages and components, checked by an automated scan that fails on new English strings** — Archived 2026-10-07 → `context/archive/2026-10-06-polish-screen-copy/`. Lesson: —. Note: manual rows 2.5 and 3.6 (browser checks of the Polish form validation and delete-account flow) and 3.7 (native-speaker review that the translated clinical disclaimers match their previous meaning) still need a human; error text passed through the URL stays English until S-18 lands.
+- **S-18: user can get every error and validation message in Polish, including those from sign-in and sign-up, because the API routes send codes, the pages show Polish text from one catalogue, and Supabase's English errors are mapped to Polish with a fallback** — Archived 2026-10-11 → `context/archive/2026-10-06-polish-error-messages/`. Lesson: —. Note: manual rows 1.3, 2.9 and 3.6–3.9 (native-speaker wording read and browser checks) still need a human.
