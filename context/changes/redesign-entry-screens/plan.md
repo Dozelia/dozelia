@@ -347,20 +347,20 @@ No data or API change. Rollback is a revert of the slice's commits.
 
 #### Automated
 
-- [x] 3.1 Text and attribute diff is empty for all 15 states
-- [x] 3.2 Literal snapshot is identical
-- [x] 3.3 Deleted notice and server errors present and not hidden in saved HTML
+- [x] 3.1 Text and attribute diff is empty for all 15 states — 3dbbb18
+- [x] 3.2 Literal snapshot is identical — 3dbbb18
+- [x] 3.3 Deleted notice and server errors present and not hidden in saved HTML — 3dbbb18
 - [x] 3.4 No `bg-cosmic` use in owned files; utility still defined
-- [x] 3.5 One-off colour scan over every owned file finds nothing
-- [x] 3.6 No `text-warning` and no warning tint in owned files
+- [x] 3.5 One-off colour scan over every owned file finds nothing — 3dbbb18
+- [x] 3.6 No `text-warning` and no warning tint in owned files — 3dbbb18
 - [x] 3.7 Dashboard colour gate passes and is not widened
 - [x] 3.8 Only owned files changed in `src/`; `global.css` unchanged
-- [x] 3.9 Interactive elements carry a minimum-size class of at least 44 px
-- [x] 3.10 Full unit suite passes: `npm test`
-- [x] 3.11 Lint passes: `npm run lint`
-- [x] 3.12 Type check passes: `npx astro check`
-- [x] 3.13 Build passes: `npm run build`
-- [x] 3.14 Smoke test passes against dev: `npm run smoke`
+- [x] 3.9 Interactive elements carry a minimum-size class of at least 44 px — 3dbbb18
+- [x] 3.10 Full unit suite passes: `npm test` — 3dbbb18
+- [x] 3.11 Lint passes: `npm run lint` — 3dbbb18
+- [x] 3.12 Type check passes: `npx astro check` — 3dbbb18
+- [x] 3.13 Build passes: `npm run build` — 3dbbb18
+- [x] 3.14 Smoke test passes against dev: `npm run smoke` — 3dbbb18
 - [x] 3.15 Dev and preview servers on 4351 are stopped
 
 #### Manual

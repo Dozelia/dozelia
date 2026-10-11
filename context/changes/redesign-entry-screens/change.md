@@ -1,7 +1,7 @@
 ---
 change_id: redesign-entry-screens
 title: Redesign entry screens (sign-in, sign-up, confirm-email, home) in the approved design
-status: implementing
+status: implemented
 created: 2026-10-11
 updated: 2026-10-11
 archived_at: null
