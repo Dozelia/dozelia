@@ -1,10 +1,10 @@
 ---
 change_id: remove-lib-badge
 title: Remove the unused LibBadge component
-status: impl_reviewed
+status: archived
 created: 2026-10-12
 updated: 2026-10-12
-archived_at: null
+archived_at: 2026-10-12T09:55:09Z
 ---
 
 ## Notes
