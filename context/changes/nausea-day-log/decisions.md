@@ -40,3 +40,10 @@ Unattended run: no human answered; the Recommended / least-risk option was picke
 - implement — Phase 3 manual 3.5 → ticked — curl script, signed-in user with a dose and profile weight: before saving the dashboard lists 10 meals, checkbox unchecked; after POST nausea=1 it lists 5, all `nausea_friendly`, checkbox `checked`; after clearing 10 meals again, unchecked.
 - implement — 3.6 left unticked → browser-only; listed under NEEDS HUMAN CHECK.
 - implement — Note: `npm run build` while `astro dev` runs made the dev server return 500 until restarted (tooling only, not an app bug). `.dev.vars` (gitignored) created with local Supabase keys for the run.
+
+## Implementation review (autonomous)
+
+- impl-review — Triage how: per rule in run brief, no questions → F1 (WARNING, LOW) fixed: roadmap S-38 set to done; F2, F3 (OBSERVATIONs) skipped — no matching class in lessons.md or other slice reviews.
+- impl-review — Gates re-run → lint, astro check, test (259), build, test:db all green.
+- impl-review — Accepted risks → none (nothing depends on an external decision beyond the FOLLOW-UP production `supabase db push` above).
+- impl-review — Manual 3.6 remains unticked → see NEEDS HUMAN CHECK above (browser user: exact steps listed there).
