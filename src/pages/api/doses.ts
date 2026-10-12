@@ -1,26 +1,16 @@
 import type { APIRoute } from "astro";
-import { z } from "zod";
 import { createClient } from "@/lib/supabase";
-import { validationErrorCode } from "@/lib/errors";
-import { DRUGS } from "@/lib/drugs";
-import { todayInWarsaw } from "@/lib/services/cycle";
+import { doseSaveErrorCode, validationErrorCode } from "@/lib/errors";
+import { DoseFieldsSchema } from "@/lib/services/doses";
 
 export const prerender = false;
-
-const DoseCreateSchema = z.object({
-  drug: z.enum(DRUGS, { error: "drug_required" }),
-  dose_date: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "date_invalid")
-    .refine((value) => value <= todayInWarsaw(new Date()), "date_in_future"),
-});
 
 export const POST: APIRoute = async (context) => {
   const form = await context.request.formData();
   const drug = form.get("drug");
   const dose_date = form.get("dose_date") as string;
 
-  const parsed = DoseCreateSchema.safeParse({ drug, dose_date });
+  const parsed = DoseFieldsSchema.safeParse({ drug, dose_date });
   if (!parsed.success) {
     return context.redirect(`/dashboard?error=${validationErrorCode(parsed.error)}`);
   }
@@ -46,7 +36,7 @@ export const POST: APIRoute = async (context) => {
   if (error) {
     // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the URL
     console.error("dose insert failed", { code: error.code, message: error.message });
-    return context.redirect("/dashboard?error=save_failed");
+    return context.redirect(`/dashboard?error=${doseSaveErrorCode(error)}`);
   }
 
   return context.redirect("/dashboard?success=1");

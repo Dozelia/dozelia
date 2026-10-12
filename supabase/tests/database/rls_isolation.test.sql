@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(22);
+select plan(28);
 
 -- Helper (rolled back with the transaction): rows affected by a DML statement.
 create function public.rls_test_affected(stmt text)
@@ -56,6 +56,8 @@ select throws_ok(
   'B cannot insert a dose as A');
 select is(public.rls_test_affected($$update public.doses set dose_date = '2026-03-03' where id = 'aaaaaaaa-1111-0000-0000-00000000000a'$$), 0,
   'B update of A dose affects 0 rows');
+select is(public.rls_test_affected($$update public.doses set user_id = 'bbbbbbbb-0000-0000-0000-00000000000b' where id = 'aaaaaaaa-1111-0000-0000-00000000000a'$$), 0,
+  'B update of A dose setting user_id to B affects 0 rows');
 select is(public.rls_test_affected($$delete from public.doses where id = 'aaaaaaaa-1111-0000-0000-00000000000a'$$), 0,
   'B delete of A dose affects 0 rows');
 
@@ -85,6 +87,17 @@ select is((select array_agg(id) from public.profiles), array['aaaaaaaa-0000-0000
 select is((select array_agg(user_id) from public.doses), array['aaaaaaaa-0000-0000-0000-00000000000a']::uuid[],
   'A sees exactly own dose');
 
+-- Positive control: the 0-row results above are due to ownership, not a missing update policy.
+select is(public.rls_test_affected($$update public.doses set dose_date = '2026-01-05' where id = 'aaaaaaaa-1111-0000-0000-00000000000a'$$), 1,
+  'A update of own dose affects 1 row');
+select throws_ok(
+  $$update public.doses set user_id = 'bbbbbbbb-0000-0000-0000-00000000000b' where id = 'aaaaaaaa-1111-0000-0000-00000000000a'$$, '42501', null,
+  'A cannot hand own dose to B (WITH CHECK)');
+
+reset role;
+select is((select user_id from public.doses where id = 'aaaaaaaa-1111-0000-0000-00000000000a'), 'aaaaaaaa-0000-0000-0000-00000000000a'::uuid,
+  'A dose still belongs to A after the re-assignment attempt');
+
 -- ===== anon sees nothing =====
 reset role;
 select set_config('request.jwt.claims', '', true);
@@ -93,8 +106,30 @@ set local role anon;
 select is((select count(*)::int from public.profiles), 0, 'anon sees no profiles');
 select is((select count(*)::int from public.doses), 0, 'anon sees no doses');
 
--- ===== Canaries: deliberately open policies must turn the detectors red =====
+-- ===== Canary: a permissive WITH CHECK lets an owner hand a dose to another account =====
+-- Created before rls_isolation_canary_doses_update exists (that one also has WITH CHECK (true)
+-- and would make this assertion pass vacuously). Postgres also applies the SELECT policies to the
+-- new row of an UPDATE, so a temporary open select policy is needed to isolate the WITH CHECK.
 reset role;
+create policy rls_isolation_canary_doses_update_check_select on public.doses
+  for select to authenticated using (true);
+create policy rls_isolation_canary_doses_update_check on public.doses
+  for update to authenticated using (auth.uid() = user_id) with check (true);
+
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-00000000000a","role":"authenticated"}', true);
+set local role authenticated;
+
+select is(public.rls_test_affected($$update public.doses set user_id = 'bbbbbbbb-0000-0000-0000-00000000000b' where id = 'aaaaaaaa-1111-0000-0000-00000000000a'$$), 1,
+  'canary: permissive WITH CHECK lets A hand own dose to B');
+
+reset role;
+update public.doses set user_id = 'aaaaaaaa-0000-0000-0000-00000000000a' where id = 'aaaaaaaa-1111-0000-0000-00000000000a';
+drop policy rls_isolation_canary_doses_update_check on public.doses;
+drop policy rls_isolation_canary_doses_update_check_select on public.doses;
+select is((select user_id from public.doses where id = 'aaaaaaaa-1111-0000-0000-00000000000a'), 'aaaaaaaa-0000-0000-0000-00000000000a'::uuid,
+  'canary cleanup: A dose ownership restored');
+
+-- ===== Canaries: deliberately open policies must turn the detectors red =====
 create policy rls_isolation_canary_doses_select on public.doses
   for select to authenticated using (true);
 create policy rls_isolation_canary_profiles_select on public.profiles

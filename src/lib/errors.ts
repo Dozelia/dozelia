@@ -10,6 +10,7 @@ export const ERROR_MESSAGES = {
   service_unavailable: "Usługa jest chwilowo niedostępna. Spróbuj ponownie później.",
   not_signed_in: "Zaloguj się, aby kontynuować.",
   save_failed: "Nie udało się zapisać zmian. Spróbuj ponownie.",
+  dose_duplicate: "Dawka tego leku z tą datą jest już zapisana.",
   dose_delete_failed: "Nie udało się usunąć wpisu. Spróbuj ponownie.",
   account_delete_failed: "Nie udało się usunąć konta. Spróbuj ponownie.",
   confirm_delete: "Wpisz DELETE, aby potwierdzić.",
@@ -27,6 +28,22 @@ export const ERROR_MESSAGES = {
   invalid_input: "Nieprawidłowe dane. Sprawdź formularz i spróbuj ponownie.",
   unexpected: "Coś poszło nie tak. Spróbuj ponownie.",
 } as const;
+
+export const SUCCESS_MESSAGES = {
+  "1": "Zapisano.",
+  dose_updated: "Zapisano zmiany w dawce.",
+} as const;
+
+export const DOSE_EDIT_COPY = {
+  toggle: "Popraw tę dawkę",
+  submit: "Zapisz zmiany",
+} as const;
+
+/** Polish text for a success code from the query string; null for missing or unknown codes, never the input. */
+export function successMessage(code: string | null | undefined): string | null {
+  if (!code) return null;
+  return Object.hasOwn(SUCCESS_MESSAGES, code) ? SUCCESS_MESSAGES[code as keyof typeof SUCCESS_MESSAGES] : null;
+}
 
 export type ErrorCode = keyof typeof ERROR_MESSAGES;
 
@@ -83,4 +100,8 @@ export function validationErrorCode(error: { issues: IssueLike[] }): ErrorCode {
 
 export function passwordCharsMissing(n: number): string {
   return n === 1 ? "Brakuje jeszcze 1 znaku" : `Brakuje jeszcze ${n} znaków`;
+}
+
+export function doseSaveErrorCode(error: { code?: string } | null | undefined): ErrorCode {
+  return error?.code === "23505" ? "dose_duplicate" : "save_failed";
 }
