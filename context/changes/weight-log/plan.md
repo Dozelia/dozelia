@@ -251,25 +251,25 @@ New table only, no data backfill and no change to existing rows. It reaches prod
 
 #### Automated
 
-- [x] 2.1 Unit tests pass: `npm test`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Type check passes: `npx astro check`
-- [x] 2.4 Weight tests cover rule boundaries, future date, change calculation, formatting and error mapping
+- [x] 2.1 Unit tests pass: `npm test` — d6acf5d
+- [x] 2.2 Lint passes: `npm run lint` — d6acf5d
+- [x] 2.3 Type check passes: `npx astro check` — d6acf5d
+- [x] 2.4 Weight tests cover rule boundaries, future date, change calculation, formatting and error mapping — d6acf5d
 
 #### Manual
 
-- [x] 2.5 With the dev server, POST to `/api/weights` redirects to `/weight?success=weight_saved`, and a second POST for the same date redirects with `error=weight_duplicate` (verified by curl)
+- [x] 2.5 With the dev server, POST to `/api/weights` redirects to `/weight?success=weight_saved`, and a second POST for the same date redirects with `error=weight_duplicate` (verified by curl) — d6acf5d
 
 ### Phase 3: The /weight page and navigation
 
 #### Automated
 
-- [ ] 3.1 Lint, type check and unit tests pass: `npm run lint && npx astro check && npm test`
-- [ ] 3.2 Build passes: `npm run build`
-- [ ] 3.3 Smoke passes against a running server with local Supabase: `npm run smoke`
-- [ ] 3.4 Unauthenticated `curl -i /weight` redirects to `/auth/signin`
+- [x] 3.1 Lint, type check and unit tests pass: `npm run lint && npx astro check && npm test`
+- [x] 3.2 Build passes: `npm run build`
+- [x] 3.3 Smoke passes against a running server with local Supabase: `npm run smoke`
+- [x] 3.4 Unauthenticated `curl -i /weight` redirects to `/auth/signin`
 
 #### Manual
 
-- [ ] 3.5 Signed-in `curl` of `/weight` after two entries shows the newer entry first with the signed change, and the older one as "pierwszy wpis"
+- [x] 3.5 Signed-in `curl` of `/weight` after two entries shows the newer entry first with the signed change, and the older one as "pierwszy wpis"
 - [ ] 3.6 Layout, focus outlines and dark mode of the new page look right in a browser

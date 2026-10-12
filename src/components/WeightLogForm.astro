@@ -1,0 +1,68 @@
+---
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+
+interface Props {
+  todayIso: string;
+  submitLabel: string;
+  action?: string;
+  weightId?: string;
+  defaultDate?: string;
+  defaultWeight?: number;
+  idPrefix?: string;
+}
+
+const {
+  todayIso,
+  submitLabel,
+  action = "/api/weights",
+  weightId,
+  defaultDate,
+  defaultWeight,
+  idPrefix = "",
+} = Astro.props;
+
+const INPUT =
+  "bg-card hover:border-foreground user-invalid:border-destructive aria-invalid:border-destructive disabled:bg-muted disabled:text-muted-foreground focus-visible:outline-ring h-12 min-h-12 rounded-md px-3 text-[17px] tabular-nums shadow-none focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid user-invalid:border-2 aria-invalid:border-2 disabled:border-dashed md:text-[17px] dark:bg-card";
+---
+
+<Card className="rounded-xl p-5 shadow-none">
+  <form method="POST" action={action} class="flex flex-col gap-4">
+    {weightId ? <input type="hidden" name="weight_id" value={weightId} /> : null}
+    <div class="flex flex-col gap-1.5">
+      <label for={`${idPrefix}entry_date`} class="text-foreground block text-[15px] font-semibold">
+        Data pomiaru
+      </label>
+      <Input
+        id={`${idPrefix}entry_date`}
+        name="entry_date"
+        type="date"
+        required
+        max={todayIso}
+        value={defaultDate ?? todayIso}
+        className={INPUT}
+      />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label for={`${idPrefix}weight`} class="text-foreground block text-[15px] font-semibold">
+        Waga (kg)
+      </label>
+      <Input
+        id={`${idPrefix}weight`}
+        name="weight"
+        type="number"
+        inputMode="decimal"
+        step="0.1"
+        min="30"
+        max="300"
+        required
+        value={defaultWeight === undefined ? undefined : String(defaultWeight)}
+        className={INPUT}
+      />
+    </div>
+    <Button type="submit" size="touch" className="w-full">
+      {submitLabel}
+    </Button>
+  </form>
+</Card>

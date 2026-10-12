@@ -42,3 +42,16 @@ Unattended run: the interview was replaced by the Recommended / least-risk optio
 - P2 evidence: `npm test` 247 passed; `npm run lint` clean (needs `npx astro sync` first for astro:env types — 22 errors before sync were missing generated types, not code); `npx astro check` 0 errors. Break-check: change calc made float-based and limit +1 → 2 weight tests red; file restored.
 - P2 evidence 2.5: dev server (own port 4400; 4321/4399 belong to other worktrees) + scratch script as a signed-up user: POST /api/weights → `/weight?success=weight_saved`; same date again → `error=weight_duplicate`; future date → `weight_date_in_future`; 2026-02-30 → `date_invalid`; 29.9 → `weight_range`; bad delete id → `weight_invalid`. Test account deleted afterwards.
 - FOLLOW-UP: `formatWeightChange` renders whole-kg changes as "+1 kg" (formatPlDecimal drops ",0"); acceptable, neutral.
+- implement P3 — Exec mode → Delegate (Recommended); commit message → Approve as proposed (Recommended).
+- P3 evidence: `npm run lint` clean, `npx astro check` 0 errors (fixed `inputmode` → `inputMode` in WeightLogForm.astro), `npm test` 247 passed, `npm run build` OK.
+- P3 evidence 3.3: `BASE_URL=http://localhost:4410 npm run smoke` against `astro dev` with local Supabase → "All smoke steps passed" (6 new weight steps included; account deleted at the end). Run against dev, not the production preview.
+- P3 evidence 3.4: unauthenticated `curl -i /weight` → 302 `location: /auth/signin`.
+- P3 evidence 3.5: signed-in scratch run with entries 2026-10-01 (83.0) and 2026-10-05 (81.8): page lists 81,8 kg "Zmiana: −1,2 kg" first, then "83 kg … pierwszy wpis". Test account deleted afterwards.
+- FOLLOW-UP: whole-kg values render as "83 kg" (formatPlDecimal drops ",0"); acceptable, neutral.
+- implement — Roadmap status: roadmap.md was already dirty on entry, so S-36 was flipped to `in-progress` in the working tree only and left unstaged; commit or fold it into the milestone bookkeeping yourself.
+
+## NEEDS HUMAN CHECK
+
+- 3.6 (browser user): open `/weight` signed in, light and dark mode. Check the form + list layout, visible focus outlines on date/kg inputs and the Popraw/Usuń controls, that the edit toggle reveals a prefilled form and saving an earlier date reorders the list, and that no up/down colour meaning appears on the change number.
+- Production: apply migration `20261012140000_create_weight_entries.sql` with `supabase db push` before releasing (otherwise `/weight` fails to load entries).
+- Smoke ran against `astro dev`, not the production preview; CI runs it against the preview.
