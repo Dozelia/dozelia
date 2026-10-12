@@ -21,3 +21,7 @@ Implement (2026-10-12):
 - implement — Dirty roadmap.md was pre-existing → flipped S-33 to in-progress but left it unstaged (Continue — stage only planned set).
 - Gates: grep LibBadge no hit; `npm test` 215 passed; `npx astro check` 0 errors; `npm run build` OK; `npm run lint` clean (first run showed astro/client type errors before `astro check` generated types, re-run clean).
 - Manual verification: none required (plan). NEEDS HUMAN CHECK: none.
+
+Impl-review (2026-10-12):
+
+- impl-review — Triage findings? → none; verdict APPROVED, 0 findings (report in reviews/impl-review.md) — diff matches plan, gates re-run green (lint, tests, astro check, build). NEEDS HUMAN CHECK: none.
