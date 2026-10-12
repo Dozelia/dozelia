@@ -7,131 +7,157 @@ updated: 2026-10-12
 prd_version: 1
 main_goal: quality
 top_blocker: decisions
-milestone_id: small-cleanups
-milestone_seq: 9
+milestone_id: weight-and-symptom-log
+milestone_seq: 10
 milestone_status: open
 ---
 
 # Roadmap: Dozelia
 
-> Derived from the user's M-9 description (anchors below) + the M-8 baseline, re-checked against the tapering page, the unused component and the dose history list.
+> Derived from the user's M-10 description (anchors below) + a codebase baseline re-checked against the profile weight field, the nausea toggle and the dose history list.
 > Edit-in-place; archive when superseded.
 > Slices below are listed in dependency order. The "At a glance" table is the index.
 
 ## Milestone
 
-**M-9: Small cleanups** — Status: open
+**M-10: Weight and symptom log** — Status: open
 
-- **Intent:** Close the known wording, dead-code and layout leftovers from M-5 to M-8 in one short, low-risk milestone, without adding product capability. Two items wait on a human decision or on browser checks and stay blocked until that input arrives.
-- **Source materials:** user description (anchors below). No PRD requirement changes.
+- **Intent:** Connect the dose journal to outcomes: the user keeps a weight history with a trend, the protein target follows the current weight, nausea days are saved and shown next to the doses they followed, and all of it can be taken to a doctor as a printable summary.
+- **Source materials:** user description (anchors below). The PRD has no requirement for a weight history, a saved symptom log or an export (see Open Roadmap Questions 13 and 15); FR-007 and FR-009 are the nearest existing requirements and the PRD guardrail already names a "dziennik nudności" (nausea log).
 - **Done when:** every S-NN below is `done`.
-- **Scope anchors** (user description, verbatim: "Small cleanups (one short milestone, low risk). 7. Wording and layout fixes: pl-PL decimals on the tapering page; delete the unused LibBadge.astro; decide on the shared site header (needs approved nav wording). 8. Dose-history polish. The list shows only 52 rows and nothing says so beyond one note. Possible additions: group by month, or an edit/delete success message that mentions which dose changed. Do this only if the browser checks in step 3 show a problem."):
-  - MS-01: Show doses on the tapering page with pl-PL decimals (comma), as the wording rule requires.
-  - MS-02: Delete the unused `LibBadge.astro` component.
-  - MS-03: Decide on, and if approved add, a shared site header (needs approved nav wording).
-  - MS-04: Polish the dose history only if the browser checks show a problem: say clearly that only the newest 52 doses are listed, and possibly group by month or name the changed dose in the edit/delete success message.
-- **Starting point (checked 2026-10-12):** the tapering page prints doses with a dot (`{dose} mg`, `{step.doseMg} mg, raz w tygodniu`). `LibBadge.astro` sits in `src/components/ui/` and nothing imports it (it was only token-swapped in S-26). A `Topbar.astro` exists; no approved nav wording exists. The history list shows the newest 52 doses with one note.
+- **Scope anchors** (user description, verbatim: "Weight log over time. Weight is only a profile field today. A small history with a trend would connect the dose journal to outcomes. It would also make the protein target follow the weight, and it reuses the history list pattern. 6. Side-effect and nausea log per dose. The nausea toggle already exists on the meal plan. Saving it per day, and showing it next to the dose it followed, would give users something to take to their doctor. 7. Export for the doctor. A printable or CSV view of doses, weight and symptoms. It's low effort once 5 and 6 exist."):
+  - MS-01: Keep a weight history over time with a small trend, and make the protein target follow the current weight.
+  - MS-02: Save the nausea toggle per day and show it next to the dose it followed.
+  - MS-03: Offer a printable or CSV view of doses, weight and symptoms for a doctor.
+- **Starting point (checked 2026-10-12):** weight and goal weight are two numeric columns on the profile and drive the protein target (FR-009). The nausea toggle is a plain URL parameter (`?nausea=1`) on the dashboard; nothing is stored, so a reload on another day forgets it. The dose history list (newest 52 doses, edit and delete per row) is the pattern to reuse. No table for weight entries or nausea days exists. Both new tables must be covered by the owner-only isolation test and the account-deletion cascade test, which read the table list from the database catalog.
 
 ## Vision recap
 
-People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetite suppression, muscle-mass loss risk and recurring nausea days, and have no dedicated Polish-language tool linking a dose journal to therapy-aware meal planning. This milestone adds no capability; it removes known wording and dead-code debt so the Polish-language product stays consistent.
+People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetite suppression, muscle-mass loss risk and recurring nausea days, and have no dedicated Polish-language tool linking a dose journal to therapy-aware meal planning. Today the app remembers doses but not how the user responded to them; this milestone adds the response (weight and nausea) next to the dose.
 
 ## North star
 
-**S-32: pl-PL decimals on the tapering page** — the smallest end-to-end cleanup that proves the milestone's quality goal: a user-visible wording-rule violation fixed and held by the existing copy scan. (North star here means the smallest slice that proves the milestone works, placed first.)
+**S-36: Weight log with a trend** — it is the first slice that links the journal to an outcome the user cares about, and the other four build on its data or its list pattern. (North star here means the smallest end-to-end slice whose delivery proves the milestone works, placed first because everything else only matters if it works.)
 
 ## At a glance
 
-| ID   | Change ID           | Outcome (user can …)                                                                                                                                        | Prerequisites | PRD refs | Status  |
-| ---- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------- | ------- |
-| S-32 | taper-pl-decimals   | read every dose on the tapering page with a pl-PL decimal comma (e.g. "0,25 mg")                                                                            | —             | MS-01    | done    |
-| S-33 | remove-lib-badge    | rely on the app having no unused UI component, because `LibBadge.astro` is deleted and the build still passes                                               | —             | MS-02    | done    |
-| S-34 | shared-site-header  | move between screens through one shared site header with approved Polish nav wording                                                                        | —             | MS-03    | blocked |
-| S-35 | dose-history-polish | see clearly that the history lists only the newest 52 doses, and (if the browser checks call for it) find doses by month or see which dose a change touched | —             | MS-04    | blocked |
+| ID   | Change ID               | Outcome (user can …)                                                                                            | Prerequisites | PRD refs      | Status   |
+| ---- | ----------------------- | --------------------------------------------------------------------------------------------------------------- | ------------- | ------------- | -------- |
+| S-36 | weight-log              | log their weight on a date and see their weight history, newest first, with the change since the previous entry | —             | MS-01, FR-009 | ready    |
+| S-37 | protein-target-from-log | see the daily protein target follow their latest logged weight, with the existing weight limits still applied   | S-36          | MS-01, FR-009 | proposed |
+| S-38 | nausea-day-log          | save "nausea today" for a day, so it stays on and is remembered instead of being a one-off page toggle          | —             | MS-02, FR-007 | ready    |
+| S-39 | nausea-next-to-dose     | see, next to each dose in the history, whether nausea was logged in the days after it                           | S-38          | MS-02, FR-003 | proposed |
+| S-40 | doctor-summary          | open a printable summary of their doses, weight entries and nausea days to take to a doctor                     | S-36, S-38    | MS-03         | proposed |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
-- Wave 1: S-32 and S-33 (independent files).
-- Later, once unblocked: S-34 and S-35 (independent of each other; S-35 may touch the dashboard page that S-34's header could also touch, so serialize if their plans edit the same file).
+- Wave 1: S-36 and S-38. Both add a database migration, so the orchestrator must serialize them.
+- Wave 2: S-37 and S-39 (independent of each other; both may edit the dashboard page, so serialize if their accepted plans touch the same file).
+- Wave 3: S-40.
+
+## Streams
+
+Navigation aid — groups items that share a Prerequisites chain. Canonical ordering still lives in the dependency graph below.
+
+| Stream | Theme  | Chain                    | Note                                                                           |
+| ------ | ------ | ------------------------ | ------------------------------------------------------------------------------ |
+| A      | Weight | `S-36` → `S-37` → `S-40` | Quality first: the protein limits are re-proved before export; joins B at S-38 |
+| B      | Nausea | `S-38` → `S-39`          | Independent of weight until the export                                         |
 
 ## Baseline
 
-What's already in place in the codebase as of `2026-10-12` (carried from M-8).
+What's already in place in the codebase as of `2026-10-12` (carried from M-9, re-checked for this milestone).
 Nothing below needs re-scaffolding.
 
-- **Frontend:** present — Astro SSR with React islands, Tailwind 4, shadcn/ui; dashboard dose history list; a colour scan covers every screen.
-- **Backend / API:** present — zod-validated routes; Polish error catalogue with an English-string scan.
-- **Data:** present — Supabase Postgres with RLS; no migration needed in this milestone.
+- **Frontend:** present — Astro SSR with React islands, Tailwind 4, shadcn/ui; the dashboard dose history list and its edit and delete forms are the list pattern to reuse; a colour scan and a Polish copy scan cover every screen.
+- **Backend / API:** present — zod-validated routes for doses and profile; error codes mapped to Polish text from one catalogue.
+- **Data:** partial — Postgres with owner-only RLS for doses and profiles, but weight is a single profile column and nausea is not stored; weight entries and nausea days need new tables, introduced in the first slice that uses each.
 - **Auth:** present — Supabase SSR auth, protected routes in middleware.
-- **Deploy / infra:** present — live on Cloudflare Workers; CI runs lint, unit tests, type check, build, database tests and smoke test.
+- **Deploy / infra:** present — live on Cloudflare Workers; CI runs lint, unit tests, type check, build, database tests and smoke test. Migrations reach production only by a human step (several are still not applied there).
 - **Observability:** partial — platform request logs only.
-- **Tests:** partial — unit tests, database tests, smoke test; no end-to-end browser tests.
+- **Tests:** partial — unit tests, three database test files (isolation, deletion cascade, update rule) and a smoke test; no end-to-end browser tests.
 
 ## Foundations
 
-(None. Every element is introduced inside the slice that uses it.)
+(None. Each new table is introduced inside the first slice that uses it: weight entries in S-36, nausea days in S-38.)
 
 ## Slices
 
-### S-32: pl-PL decimals on the tapering page
+### S-36: Weight log with a trend
 
-- **Outcome:** user can read every dose on the tapering page with a pl-PL decimal comma, because the dose select options and the schedule rows format the number the Polish way.
-- **Change ID:** `taper-pl-decimals`
-- **PRD refs:** MS-01
+- **Outcome:** user can log their weight on a date and see their weight history, newest first, with the change since the previous entry, because weight entries are now stored as a history and not only as one profile field.
+- **Change ID:** `weight-log`
+- **PRD refs:** MS-01, FR-009
 - **Prerequisites:** —
-- **Parallel with:** S-33
+- **Parallel with:** S-38 (serialize: both add a migration)
 - **Blockers:** —
-- **Unknowns:** —
-- **Risk:** The dose select's option `value` and the `dose` query parameter must keep using the dot form that the taper parser reads; only the visible text changes. Wording elsewhere on the page must stay byte-identical.
-- **Status:** done
+- **Unknowns:**
+  - Does a logged weight replace the profile weight field, or do both stay (profile weight as the starting value)? The slice should pick the smallest option and say so in the plan. — Owner: TBD. Block: no.
+  - The wording of the trend (heading, empty state, "change since previous entry") has no approved Polish constants; it must be added to the copy catalogue and stay a neutral statement of numbers, with no advice. — Owner: TBD. Block: no.
+- **Risk:** Weight is health data: entries must be visible only to their owner and removed with the account, proved by the isolation and cascade tests (new table must fail the build if it lacks either). A wrong or duplicate entry needs a correction path, as doses have.
+- **Status:** ready
 
-### S-33: Remove the unused LibBadge component
+### S-37: Protein target follows the logged weight
 
-- **Outcome:** user can rely on the app shipping no dead UI component, because `LibBadge.astro` is deleted and lint, type check, build and the colour scan still pass.
-- **Change ID:** `remove-lib-badge`
-- **PRD refs:** MS-02
+- **Outcome:** user can see the daily protein target follow their latest logged weight, with the existing limits still applied (no target below 50 kg, never above 2.0 g/kg, hidden when the user opted out), because the target reads the latest weight entry.
+- **Change ID:** `protein-target-from-log`
+- **PRD refs:** MS-01, FR-009
+- **Prerequisites:** S-36
+- **Parallel with:** S-39
+- **Blockers:** —
+- **Unknowns:**
+  - What if the profile weight and the latest log entry disagree? The plan should settle one source of truth. — Owner: TBD. Block: no.
+- **Risk:** The protein limits are clinical thresholds set by the orchestrator, not clinician-reviewed; this slice must not change them, only the weight they read, and the existing guard tests must stay green.
+- **Status:** proposed
+
+### S-38: Save the nausea day
+
+- **Outcome:** user can save "nausea today" for a day, so the choice is remembered for that day and the meal plan variant follows it, because nausea is stored per day and not only in the page address.
+- **Change ID:** `nausea-day-log`
+- **PRD refs:** MS-02, FR-007
 - **Prerequisites:** —
-- **Parallel with:** S-32
+- **Parallel with:** S-36 (serialize: both add a migration)
 - **Blockers:** —
-- **Unknowns:** —
-- **Risk:** Confirm nothing imports it (checked 2026-10-12: no import under `src/`) and that no allow-list entry or test refers to it by name.
-- **Status:** done
+- **Unknowns:**
+  - Should a saved nausea day pre-select the light meal plan when the user returns the same day? A UI choice, recommended yes. — Owner: TBD. Block: no.
+- **Risk:** "Today" must use the Warsaw date helper, never `new Date()`, or a day near midnight lands on the wrong day (a recorded lesson). The toggle must keep working for a user with no saved days, and for someone not signed in nothing changes.
+- **Status:** ready
 
-### S-34: Shared site header
+### S-39: Nausea next to the dose it followed
 
-- **Outcome:** user can move between screens through one shared site header with approved Polish nav wording, if the decision is yes.
-- **Change ID:** `shared-site-header`
+- **Outcome:** user can see, next to each dose in the history, whether nausea was logged in the days after it, because the history list reads the saved nausea days.
+- **Change ID:** `nausea-next-to-dose`
+- **PRD refs:** MS-02, FR-003
+- **Prerequisites:** S-38
+- **Parallel with:** S-37
+- **Blockers:** —
+- **Unknowns:**
+  - What counts as "the days after a dose"? Recommended: from the dose date until the next dose, with a short cap, shown as plain counts. — Owner: TBD. Block: no.
+- **Risk:** The list stays capped at the newest 52 doses; the nausea lookup must not slow the dashboard or change the cycle day, next-dose-due or meal plan, which keep deriving from the latest dose.
+- **Status:** proposed
+
+### S-40: Printable doctor summary
+
+- **Outcome:** user can open a printable summary of their doses, weight entries and nausea days to take to a doctor, because one page now collects all three in date order.
+- **Change ID:** `doctor-summary`
 - **PRD refs:** MS-03
-- **Prerequisites:** —
-- **Parallel with:** S-35
-- **Blockers:** Approved Polish nav wording (labels for the header links).
+- **Prerequisites:** S-36, S-38
+- **Parallel with:** —
+- **Blockers:** —
 - **Unknowns:**
-  - Is a shared header wanted at all, and what are the approved nav labels? Without constants in the copy catalogue the slice cannot be planned. — Owner: user. Block: yes.
-- **Risk:** The header touches every screen, so it must keep the approved design tokens, both themes and the colour and copy scans green; a "no" decision closes the slice as dropped, not delivered.
-- **Status:** blocked
-
-### S-35: Dose-history polish
-
-- **Outcome:** user can see clearly that the history lists only the newest 52 doses and, if the browser checks call for it, group doses by month or see which dose an edit or delete touched.
-- **Change ID:** `dose-history-polish`
-- **PRD refs:** MS-04
-- **Prerequisites:** —
-- **Parallel with:** S-34
-- **Blockers:** The human browser checks for S-29 to S-31 (card position, light/dark, phone width, both toggles side by side).
-- **Unknowns:**
-  - Do the browser checks show a real problem with the list? The user said to do this only if they do. — Owner: user. Block: yes.
-  - Which addition is wanted: month grouping, a clearer "52 newest" note, or a success message naming the dose? — Owner: user. Block: yes.
-- **Risk:** The cycle day, next-dose-due and meal plan must keep deriving from the latest dose; the history query cap and its note must stay in sync.
-- **Status:** blocked
+  - Printable page, CSV download, or both? The description says "or"; recommended: the printable page first, CSV parked. — Owner: user. Block: no.
+- **Risk:** The summary shows only the signed-in user's own data and must carry the same "does not replace a doctor" notice as the meal plan; it states facts and gives no interpretation.
+- **Status:** proposed
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID           | Suggested issue title                              | Ready for `/10x-plan` | Notes                                              |
-| ---------- | ------------------- | -------------------------------------------------- | --------------------- | -------------------------------------------------- |
-| S-32       | taper-pl-decimals   | Show tapering doses with pl-PL decimals            | yes                   | Run `/10x-plan taper-pl-decimals`                  |
-| S-33       | remove-lib-badge    | Delete the unused LibBadge component               | yes                   | Run `/10x-plan remove-lib-badge`                   |
-| S-34       | shared-site-header  | Add a shared site header with approved nav wording | no                    | Needs the user's decision and approved nav wording |
-| S-35       | dose-history-polish | Polish the dose history list                       | no                    | Only if the browser checks show a problem          |
+| Roadmap ID | Change ID               | Suggested issue title                                   | Ready for `/10x-plan` | Notes                          |
+| ---------- | ----------------------- | ------------------------------------------------------- | --------------------- | ------------------------------ |
+| S-36       | weight-log              | Add a weight history with a trend                       | yes                   | Run `/10x-plan weight-log`     |
+| S-37       | protein-target-from-log | Make the protein target follow the latest logged weight | no                    | Needs S-36                     |
+| S-38       | nausea-day-log          | Save the nausea toggle per day                          | yes                   | Run `/10x-plan nausea-day-log` |
+| S-39       | nausea-next-to-dose     | Show nausea next to each dose in the history            | no                    | Needs S-38                     |
+| S-40       | doctor-summary          | Add a printable summary for the doctor                  | no                    | Needs S-36 and S-38            |
 
 This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 
@@ -149,9 +175,16 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 10. **Pending human checks from M-5: native-speaker read of the Polish messages and browser checks (S-18 rows 1.3, 2.9, 3.6–3.9), and running `npm run emails:apply` so production sends Polish emails (S-19).** — Owner: user. Block: no.
 11. **(Resolved 2026-10-12.)** Yes: M-8 (`dose-history`) adds a dose history and lets the user edit and delete older doses. — Owner: user. Block: no.
 12. **Do existing production doses contain duplicates (same user, drug and date), and how should they be handled when the duplicate rule is applied?** — Owner: TBD. Block: no (to settle before the S-27 migration reaches production).
+13. **The PRD has no requirement for a weight history, a saved nausea log or a doctor export — add FRs (a PRD update) before or alongside M-10, or accept the user's M-10 description as the source of record?** — Owner: user. Block: no.
+14. **Is neutral wording of the weight trend (numbers only, no advice) acceptable, or must a clinician review any wording that interprets a trend?** — Owner: user. Block: no.
+15. **Which symptoms besides nausea should be loggable, and with what wording? This needs a clinician-approved list, so it is not invented here.** — Owner: user. Block: no (parked).
 
 ## Parked
 
+- **CSV download of doses, weight and nausea days (from M-10 item 7)** — Why parked: the user wrote "printable or CSV"; the printable summary (S-40) ships first. Revive if a CSV is wanted.
+- **Side effects other than nausea** — Why parked: the M-10 description names a "side-effect log" but only describes nausea; a list of other symptoms needs clinician-approved vocabulary (Open Roadmap Question 15).
+- **Shared site header (was S-34, MS-03)** — Why parked: needs the user's yes/no decision and approved Polish nav wording; dropped from M-9 on 2026-10-12. A `Topbar.astro` already exists.
+- **Dose-history polish (was S-35, MS-04)** — Why parked: only worth doing if the browser checks for S-29 to S-31 show a real problem; dropped from M-9 on 2026-10-12. Options when revived: a clearer "newest 52" note, grouping by month, or a success message naming the changed dose.
 - **Przypomnienie o kolejnej dawce (FR-005)** — Why parked: Priority nice-to-have; under the 2026-10-14 deadline, non-must-have work is deferred rather than sequenced late. Also needs Cloudflare Cron Triggers wiring (per `tech-stack.md`). Becomes cheaper once S-07 defines per-drug next-dose-due. (When it is built, its emails and notifications must be Polish.)
 - **Monitoring dostępności leku w aptekach** — Why parked: PRD `## Non-Goals` — requires scraping multiple pharmacy sites with no official API.
 - **Pełna personalizacja diet medycznych / konsultacje dietetyczne** — Why parked: PRD `## Non-Goals` — MVP scope is capped at the basic exclusions in FR-008.
@@ -175,6 +208,7 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 - **M-6: UI redesign** (`ui-redesign`) — closed 2026-10-11. The app has a designed look instead of the generic one: the styles became a usable contract (S-21, with a scan and an agent rule), the user designed and approved a new UI in Claude Design with its tokens and prototype saved in the repo (S-22), and the dashboard (S-23), the sign-in, sign-up, confirm-email and home screens (S-24) and the profile, account-deletion and tapering screens (S-25) were rebuilt in it, with wording proven unchanged by before/after captures. A build-failing scan now covers every screen and component (S-26). Browser checks for S-21 and S-23 to S-25 (look, hover and focus, dark mode with no flash, the nausea skeleton, the account-deletion confirmation) still need a human; the Claude Design system needs a re-sync after the new tokens landed.
 - **M-7: Dose correction** (`dose-correction`) — closed 2026-10-12. A wrong or duplicate dose entry can now be corrected: the database refuses a second dose with the same drug and date and the user sees a Polish message (S-27, a trigger so existing production duplicates are left untouched), and the owner can correct the drug or date of the latest dose with the cycle day and meal plan following (S-28, an owner-only update rule proven by the isolation test with a canary). Only the latest dose is editable; older doses need a dose history. Browser checks and a native-speaker read of the new Polish strings (S-27 rows 2.9–2.10, S-28 rows 2.10–2.11) still need a human, and both migrations (`20261011120000`, `20261012120000`, `20261012130000`) reach production only by a human step, together with a decision on any duplicates already stored there.
 - **M-8: Dose history** (`dose-history`) — closed 2026-10-12. Every saved dose is now reachable: the dashboard lists the newest 52 doses (S-29), and the owner can correct (S-30) or delete (S-31, behind a second tap) any listed dose, with the cycle day, next-dose-due and meal plan still derived from whichever dose is the latest. No migration was needed. The live checks for S-31 (smoke run and curl rows) were skipped, so its new smoke steps have never been executed, and browser and native-speaker checks for S-29 to S-31 still need a human.
+- **M-9: Small cleanups** (`small-cleanups`) — closed 2026-10-12. The tapering page shows doses with a pl-PL decimal comma (S-32) and the unused `LibBadge.astro` is deleted (S-33). The shared site header and the dose-history polish were parked, not delivered, because they wait on the user's decision and browser checks. S-32's browser and curl checks (rows 1.6–1.9) still need a human, and the local smoke test was not run.
 
 ## Done
 
