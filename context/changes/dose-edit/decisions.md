@@ -24,3 +24,15 @@ FOLLOW-UP: the migration reaches production only by a human step; applying it is
 - implement — Phase 1 manual 1.4 (canary sanity) verified, ticked: changed new canary `with check (true)` to `with check (auth.uid() = user_id)` → `npm run test:db` red (rls_isolation "Failed 6/28", RLS violation in canary step); restored → PASS (67 tests).
 - implement — Phase 1 note: `npm run lint` needs `npx astro sync` in a fresh worktree (else 22 unresolved-type errors); after sync lint is clean. New WITH CHECK canary also needs a temporary open SELECT policy (Postgres applies SELECT policies to updated rows), dropped in the same block.
 - implement — Phase 1 commit message → approved as proposed (Recommended).
+- implement — Phase 2 exec mode → Delegate to a subagent (Recommended)
+- implement — Phase 2 gates: npm test 204 pass, lint clean, astro check 0 errors, build ok, test:db PASS (67).
+- implement — Phase 2 manual 2.6–2.9 verified via `npm run preview` (local Supabase, .env temporary, removed) + curl with two throwaway admin-created accounts, both deleted via /api/account/delete (0 left): latest edit → `?success=dose_updated`, dashboard shows "Zapisano zmiany w dawce." + Wegovy + "Popraw tę dawkę"; future date → `date_in_future`; duplicate → `dose_duplicate`; non-latest id → `dose_invalid`; DB rows unchanged after each; second account's POST with first's id → `dose_invalid`, row unchanged; moving the latest dose 20 days back made the dashboard show the ozempic dose (logged 8 days earlier) as "Dzień 9", matching doseCycleStatus.
+- implement — Phase 2 commit message → approved as proposed (Recommended).
+
+## NEEDS HUMAN CHECK
+
+- 2.10 (browser user): sign in, open dashboard, click "Popraw tę dawkę" → form is prefilled with the latest dose's drug and date; change the date, "Zapisz zmiany" → success alert "Zapisano zmiany w dawce."; check keyboard focus on the summary/form and layout at phone width (~375px).
+- 2.11 (native Polish speaker): confirm the strings "Popraw tę dawkę", "Zapisz zmiany", "Zapisano zmiany w dawce." (src/lib/errors.ts SUCCESS_MESSAGES / DOSE_EDIT_COPY).
+
+FOLLOW-UP: the migration 20261012130000_doses_update_own.sql was applied to the shared local DB only; production needs a human `supabase db push`/apply step.
+FOLLOW-UP: fresh worktrees need `npx astro sync` before `npm run lint` is clean.

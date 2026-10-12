@@ -215,29 +215,29 @@ One extra indexed latest-dose read per edit; negligible.
 
 #### Automated
 
-- [x] 1.1 Migration applies on the local stack: `npx supabase migration up` exits 0 and `pg_policies` lists `doses_update_own` with both `qual` and `with_check` set
-- [x] 1.2 Database tests pass: `npm run test:db`
-- [x] 1.3 Lint passes: `npm run lint`
+- [x] 1.1 Migration applies on the local stack: `npx supabase migration up` exits 0 and `pg_policies` lists `doses_update_own` with both `qual` and `with_check` set — 15bf2e7
+- [x] 1.2 Database tests pass: `npm run test:db` — 15bf2e7
+- [x] 1.3 Lint passes: `npm run lint` — 15bf2e7
 
 #### Manual
 
-- [x] 1.4 Canary sanity: weakening the new isolation canary turns its assertion red locally; restored and green again
+- [x] 1.4 Canary sanity: weakening the new isolation canary turns its assertion red locally; restored and green again — 15bf2e7
 
 ### Phase 2: Edit route, form and copy
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass (incl. pinned copy, `successMessage`, English scan with `errors.ts`, colour scan): `npm test`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Type check passes: `npx astro check`
-- [ ] 2.4 Build passes: `npm run build`
-- [ ] 2.5 Database tests still pass: `npm run test:db`
+- [x] 2.1 Unit tests pass (incl. pinned copy, `successMessage`, English scan with `errors.ts`, colour scan): `npm test`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Type check passes: `npx astro check`
+- [x] 2.4 Build passes: `npm run build`
+- [x] 2.5 Database tests still pass: `npm run test:db`
 
 #### Manual
 
-- [ ] 2.6 Preview: editing drug and date of the latest dose redirects `success=dose_updated` and the dashboard shows the message and new drug
-- [ ] 2.7 Preview: future date → `date_in_future`, duplicate → `dose_duplicate`, non-latest id → `dose_invalid`; data unchanged
-- [ ] 2.8 Preview: an edit that makes another dose the latest shows that dose and its correct cycle day
-- [ ] 2.9 Preview: another account's edit of the first account's dose → `dose_invalid`, dose unchanged
+- [x] 2.6 Preview: editing drug and date of the latest dose redirects `success=dose_updated` and the dashboard shows the message and new drug
+- [x] 2.7 Preview: future date → `date_in_future`, duplicate → `dose_duplicate`, non-latest id → `dose_invalid`; data unchanged
+- [x] 2.8 Preview: an edit that makes another dose the latest shows that dose and its correct cycle day
+- [x] 2.9 Preview: another account's edit of the first account's dose → `dose_invalid`, dose unchanged
 - [ ] 2.10 Browser: the edit disclosure opens a prefilled form, saving shows the success alert, focus and phone layout are fine
 - [ ] 2.11 Native Polish speaker confirms the three new strings

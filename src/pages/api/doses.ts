@@ -1,26 +1,16 @@
 import type { APIRoute } from "astro";
-import { z } from "zod";
 import { createClient } from "@/lib/supabase";
 import { doseSaveErrorCode, validationErrorCode } from "@/lib/errors";
-import { DRUGS } from "@/lib/drugs";
-import { todayInWarsaw } from "@/lib/services/cycle";
+import { DoseFieldsSchema } from "@/lib/services/doses";
 
 export const prerender = false;
-
-const DoseCreateSchema = z.object({
-  drug: z.enum(DRUGS, { error: "drug_required" }),
-  dose_date: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "date_invalid")
-    .refine((value) => value <= todayInWarsaw(new Date()), "date_in_future"),
-});
 
 export const POST: APIRoute = async (context) => {
   const form = await context.request.formData();
   const drug = form.get("drug");
   const dose_date = form.get("dose_date") as string;
 
-  const parsed = DoseCreateSchema.safeParse({ drug, dose_date });
+  const parsed = DoseFieldsSchema.safeParse({ drug, dose_date });
   if (!parsed.success) {
     return context.redirect(`/dashboard?error=${validationErrorCode(parsed.error)}`);
   }

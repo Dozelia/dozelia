@@ -1,6 +1,7 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import { errorMessage } from "@/lib/errors";
+import { DOSE_EDIT_COPY, errorMessage, successMessage } from "@/lib/errors";
+import { latestDoseQuery } from "@/lib/services/doses";
 import { createClient } from "@/lib/supabase";
 import { filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS, MEAL_PLAN_DISCLAIMER } from "@/lib/services/mealplan";
 import {
@@ -43,13 +44,7 @@ if (supabase && user) {
       .select("weight, goal_weight, dietary_exclusions, doctor_advised_different_protein")
       .eq("id", user.id)
       .single(),
-    supabase
-      .from("doses")
-      .select("id, dose_date, drug")
-      .order("dose_date", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
+    latestDoseQuery(supabase),
     supabase.from("meals").select("id, name, protein_g, description, dietary_tags, nausea_friendly"),
   ]);
 
@@ -64,7 +59,7 @@ if (supabase && user) {
 }
 
 const nausea = Astro.url.searchParams.get("nausea") === "1";
-const success = Astro.url.searchParams.get("success") === "1";
+const success = successMessage(Astro.url.searchParams.get("success"));
 const error = errorMessage(Astro.url.searchParams.get("error"));
 
 const showWeightPrompt = weight === null;
@@ -129,7 +124,7 @@ const proteinRuleText =
 
         {success ? (
           <Alert variant="success" role={undefined}>
-            <AlertDescription className="text-card-foreground">Zapisano.</AlertDescription>
+            <AlertDescription className="text-card-foreground">{success}</AlertDescription>
           </Alert>
         ) : null}
         {error ? (
@@ -212,6 +207,27 @@ const proteinRuleText =
                 ) : null}
               </>
             )}
+            <details>
+              <summary
+                class:list={cn(
+                  "text-primary hover:text-foreground flex min-h-11 cursor-pointer items-center rounded-md font-semibold",
+                  FOCUS,
+                )}
+              >
+                {DOSE_EDIT_COPY.toggle}
+              </summary>
+              <div class="pt-3">
+                <DoseLogForm
+                  todayIso={todayIso}
+                  action="/api/doses/update"
+                  doseId={dose.id}
+                  defaultDrug={dose.drug}
+                  defaultDate={dose.dose_date}
+                  idPrefix="edit-"
+                  submitLabel={DOSE_EDIT_COPY.submit}
+                />
+              </div>
+            </details>
             {cycle.longGap ? (
               <Alert variant="warning" role={undefined}>
                 <AlertDescription>{LONG_GAP_WARNING}</AlertDescription>
