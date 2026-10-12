@@ -1,8 +1,10 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
+import { DOSE_HISTORY_LIMIT } from "@/lib/services/doses";
 import {
   DOSE_EDIT_COPY,
+  DOSE_HISTORY_COPY,
   ERROR_MESSAGES,
   SUCCESS_MESSAGES,
   authErrorCode,
@@ -204,6 +206,15 @@ describe("success messages and dose edit copy", () => {
   it("pins the Polish wording", () => {
     expect(SUCCESS_MESSAGES).toEqual({ "1": "Zapisano.", dose_updated: "Zapisano zmiany w dawce." });
     expect(DOSE_EDIT_COPY).toEqual({ toggle: "Popraw tę dawkę", submit: "Zapisz zmiany" });
+  });
+
+  it("pins the dose history wording and its cap", () => {
+    expect(DOSE_HISTORY_COPY).toEqual({
+      heading: "Historia dawek",
+      empty: "Nie masz jeszcze zapisanych dawek.",
+      truncated: "Pokazujemy 52 najnowsze dawki.",
+    });
+    expect(DOSE_HISTORY_COPY.truncated).toContain(String(DOSE_HISTORY_LIMIT));
   });
 
   it("successMessage returns the text of a known code", () => {
