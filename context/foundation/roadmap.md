@@ -9,7 +9,7 @@ main_goal: quality
 top_blocker: time
 milestone_id: dose-correction
 milestone_seq: 7
-milestone_status: open
+milestone_status: done
 ---
 
 # Roadmap: Dozelia
@@ -20,7 +20,7 @@ milestone_status: open
 
 ## Milestone
 
-**M-7: Dose correction** — Status: open
+**M-7: Dose correction** — Status: done
 
 - **Intent:** Make a wrong or duplicate dose entry correctable: first stop the same dose from being saved twice, then let the user change a saved dose, without the cycle day or the meal plan ending up wrong. This honours the PRD guardrail that a wrong or duplicate dose entry can be corrected without a lasting mismatch between the therapy cycle day and the meal plan.
 - **Source materials:** user description (anchors below) and the PRD guardrail in `context/foundation/prd.md` (v1, `## Success Criteria` → Guardrails). No PRD requirement changes.
@@ -148,6 +148,7 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **M-4: Privacy proof** (`privacy-proof`) — closed 2026-10-06. Two automated database tests now run in CI: user B provably cannot read or change user A's doses or profile (with canary policies proving the test can fail), and deleting an account removes its rows from every user table, with the table list taken from the database catalog so a new user table without a cascade fails the build. The smoke test also deletes its own account through the real route. Tapering has no table of its own and is covered through `doses`; the CI run on the PR and making the `smoke` job a required check on master still need a human.
 - **M-5: Polish and performance** (`polish-and-performance`) — closed 2026-10-11. The product now speaks Polish: screens and page titles (S-17, with a scan that fails on new English strings), every error and validation message including sign-in and sign-up (S-18), and the email templates (S-19). Two slices were dropped by the user, not delivered: the latency measurement on the deployed Worker (S-16) and the tuning that depended on it (S-20), so the PRD's 1–2 s meal-plan ceiling is still unmeasured. Production emails stay English until `npm run emails:apply` is run by a human with a Supabase access token.
 - **M-6: UI redesign** (`ui-redesign`) — closed 2026-10-11. The app has a designed look instead of the generic one: the styles became a usable contract (S-21, with a scan and an agent rule), the user designed and approved a new UI in Claude Design with its tokens and prototype saved in the repo (S-22), and the dashboard (S-23), the sign-in, sign-up, confirm-email and home screens (S-24) and the profile, account-deletion and tapering screens (S-25) were rebuilt in it, with wording proven unchanged by before/after captures. A build-failing scan now covers every screen and component (S-26). Browser checks for S-21 and S-23 to S-25 (look, hover and focus, dark mode with no flash, the nausea skeleton, the account-deletion confirmation) still need a human; the Claude Design system needs a re-sync after the new tokens landed.
+- **M-7: Dose correction** (`dose-correction`) — closed 2026-10-12. A wrong or duplicate dose entry can now be corrected: the database refuses a second dose with the same drug and date and the user sees a Polish message (S-27, a trigger so existing production duplicates are left untouched), and the owner can correct the drug or date of the latest dose with the cycle day and meal plan following (S-28, an owner-only update rule proven by the isolation test with a canary). Only the latest dose is editable; older doses need a dose history. Browser checks and a native-speaker read of the new Polish strings (S-27 rows 2.9–2.10, S-28 rows 2.10–2.11) still need a human, and both migrations (`20261011120000`, `20261012120000`, `20261012130000`) reach production only by a human step, together with a decision on any duplicates already stored there.
 
 ## Done
 
