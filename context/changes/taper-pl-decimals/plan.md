@@ -142,15 +142,15 @@ None — no data or URL format change.
 
 #### Automated
 
-- [x] 1.1 Unit tests pass, including the new `formatPlDecimal` and `parseTaperDose` cases: `npm test`
-- [x] 1.2 Lint passes: `npm run lint`
-- [x] 1.3 Astro type check passes: `npx astro check`
-- [x] 1.4 Production build passes: `npm run build`
-- [x] 1.5 No dot-decimal dose text remains in the page template: `grep -nE '\{dose\} mg|\$\{step\.doseMg\} mg' src/pages/taper.astro` returns nothing
+- [x] 1.1 Unit tests pass, including the new `formatPlDecimal` and `parseTaperDose` cases: `npm test` — 3f9a472
+- [x] 1.2 Lint passes: `npm run lint` — 3f9a472
+- [x] 1.3 Astro type check passes: `npx astro check` — 3f9a472
+- [x] 1.4 Production build passes: `npm run build` — 3f9a472
+- [x] 1.5 No dot-decimal dose text remains in the page template: `grep -nE '\{dose\} mg|\$\{step\.doseMg\} mg' src/pages/taper.astro` returns nothing — 3f9a472
 
 #### Manual
 
-- [x] 1.6 Signed in, `/taper?drug=ozempic&dose=0.25` HTML shows option text "0,25 mg" with `value="0.25"`, and the schedule cell "0,25 mg, raz w tygodniu"
-- [x] 1.7 Signed in, `/taper?drug=mounjaro&dose=12.5` shows "12,5 mg, raz w tygodniu", "7,5 mg, raz w tygodniu", "2,5 mg, raz w tygodniu" and the 12,5 option selected
-- [x] 1.8 Before/after text capture of `/taper?drug=wegovy&dose=2.4` differs only in decimal separators
+- [x] 1.6 Signed in, `/taper?drug=ozempic&dose=0.25` HTML shows option text "0,25 mg" with `value="0.25"`, and the schedule cell "0,25 mg, raz w tygodniu" — 3f9a472
+- [x] 1.7 Signed in, `/taper?drug=mounjaro&dose=12.5` shows "12,5 mg, raz w tygodniu", "7,5 mg, raz w tygodniu", "2,5 mg, raz w tygodniu" and the 12,5 option selected — 3f9a472
+- [x] 1.8 Before/after text capture of `/taper?drug=wegovy&dose=2.4` differs only in decimal separators — 3f9a472
 - [ ] 1.9 In a browser, choosing a dose and submitting "Pokaż harmonogram" still loads the matching schedule
