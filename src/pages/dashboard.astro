@@ -367,7 +367,7 @@ const proteinRuleText =
       <div class:list={["flex min-w-0 flex-col gap-4 md:gap-6", showPlan && "md:col-start-1 md:row-start-2"]}>
         {dose ? <DoseLogForm todayIso={todayIso} defaultDrug={dose.drug} submitLabel="Zapisz kolejną dawkę" /> : null}
 
-        <DoseHistory doses={doseHistory} truncated={historyTruncated} />
+        <DoseHistory doses={doseHistory} truncated={historyTruncated} todayIso={todayIso} />
 
         <div class="flex flex-col items-start gap-1">
           <a href="/profile" class:list={NAV_LINK}>
