@@ -39,6 +39,12 @@ export const DOSE_EDIT_COPY = {
   submit: "Zapisz zmiany",
 } as const;
 
+export const DOSE_HISTORY_COPY = {
+  heading: "Historia dawek",
+  empty: "Nie masz jeszcze zapisanych dawek.",
+  truncated: "Pokazujemy 52 najnowsze dawki.",
+} as const;
+
 /** Polish text for a success code from the query string; null for missing or unknown codes, never the input. */
 export function successMessage(code: string | null | undefined): string | null {
   if (!code) return null;
