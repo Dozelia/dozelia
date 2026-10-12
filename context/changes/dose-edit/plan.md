@@ -227,17 +227,17 @@ One extra indexed latest-dose read per edit; negligible.
 
 #### Automated
 
-- [x] 2.1 Unit tests pass (incl. pinned copy, `successMessage`, English scan with `errors.ts`, colour scan): `npm test`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Type check passes: `npx astro check`
-- [x] 2.4 Build passes: `npm run build`
-- [x] 2.5 Database tests still pass: `npm run test:db`
+- [x] 2.1 Unit tests pass (incl. pinned copy, `successMessage`, English scan with `errors.ts`, colour scan): `npm test` — f98ead7
+- [x] 2.2 Lint passes: `npm run lint` — f98ead7
+- [x] 2.3 Type check passes: `npx astro check` — f98ead7
+- [x] 2.4 Build passes: `npm run build` — f98ead7
+- [x] 2.5 Database tests still pass: `npm run test:db` — f98ead7
 
 #### Manual
 
-- [x] 2.6 Preview: editing drug and date of the latest dose redirects `success=dose_updated` and the dashboard shows the message and new drug
-- [x] 2.7 Preview: future date → `date_in_future`, duplicate → `dose_duplicate`, non-latest id → `dose_invalid`; data unchanged
-- [x] 2.8 Preview: an edit that makes another dose the latest shows that dose and its correct cycle day
-- [x] 2.9 Preview: another account's edit of the first account's dose → `dose_invalid`, dose unchanged
+- [x] 2.6 Preview: editing drug and date of the latest dose redirects `success=dose_updated` and the dashboard shows the message and new drug — f98ead7
+- [x] 2.7 Preview: future date → `date_in_future`, duplicate → `dose_duplicate`, non-latest id → `dose_invalid`; data unchanged — f98ead7
+- [x] 2.8 Preview: an edit that makes another dose the latest shows that dose and its correct cycle day — f98ead7
+- [x] 2.9 Preview: another account's edit of the first account's dose → `dose_invalid`, dose unchanged — f98ead7
 - [ ] 2.10 Browser: the edit disclosure opens a prefilled form, saving shows the success alert, focus and phone layout are fine
 - [ ] 2.11 Native Polish speaker confirms the three new strings
