@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(14);
+select plan(20);
 
 insert into auth.users (id, instance_id, aud, role, email, created_at, updated_at)
 values
@@ -65,7 +65,7 @@ select lives_ok(
 select is((select count(*)::int from public.doses where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a' and drug = 'wegovy' and dose_date = '2026-02-01'), 1,
   'one legacy row remains after deleting the other');
 
--- ===== Update path (no update policy exists, so superuser) =====
+-- ===== Update path as superuser =====
 reset role;
 select lives_ok(
   $$update public.doses set dose_date = '2026-02-01' where id = 'aaaaaaaa-2222-0000-0000-000000000002'$$,
@@ -77,6 +77,38 @@ select throws_ok(
 select lives_ok(
   $$update public.doses set created_at = now() where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a' and drug = 'ozempic' and dose_date = '2026-01-01'$$,
   'updating a column outside the rule is allowed');
+
+-- ===== Update path as A (authenticated, through the doses_update_own policy) =====
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-00000000000a","role":"authenticated"}', true);
+set local role authenticated;
+
+select throws_ok(
+  $$update public.doses set dose_date = '2026-01-01' where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a' and drug = 'ozempic' and dose_date = '2026-01-02'$$,
+  '23505', 'doses_same_drug_date',
+  'A moving a dose onto another own drug+date is refused');
+select throws_ok(
+  $$update public.doses set drug = 'ozempic' where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a' and drug = 'mounjaro' and dose_date = '2026-01-01'$$,
+  '23505', 'doses_same_drug_date',
+  'A changing drug onto an existing key is refused');
+select lives_ok(
+  $$update public.doses set drug = 'ozempic', dose_date = '2026-01-02' where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a' and drug = 'ozempic' and dose_date = '2026-01-02'$$,
+  'A update that keeps drug and date is allowed');
+select lives_ok(
+  $$update public.doses set drug = 'wegovy' where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a' and drug = 'mounjaro' and dose_date = '2026-01-01'$$,
+  'A changing drug to one with no row on that date is allowed');
+
+-- Latest-dose ordering after an edit (the dashboard query).
+insert into public.doses (id, user_id, drug, dose_date)
+values
+  ('aaaaaaaa-3333-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-00000000000a', 'ozempic', '2026-03-01'),
+  ('aaaaaaaa-3333-0000-0000-000000000002', 'aaaaaaaa-0000-0000-0000-00000000000a', 'mounjaro', '2026-03-08');
+select is((select id from public.doses order by dose_date desc, created_at desc limit 1), 'aaaaaaaa-3333-0000-0000-000000000002'::uuid,
+  'before the edit the mounjaro dose is the latest');
+update public.doses set dose_date = '2026-02-20' where id = 'aaaaaaaa-3333-0000-0000-000000000002';
+select is((select id from public.doses order by dose_date desc, created_at desc limit 1), 'aaaaaaaa-3333-0000-0000-000000000001'::uuid,
+  'after moving mounjaro to an earlier date the ozempic dose is the latest');
+
+reset role;
 
 -- ===== Canary: the detector can fail =====
 drop trigger doses_refuse_duplicate on public.doses;
