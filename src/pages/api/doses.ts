@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase";
-import { validationErrorCode } from "@/lib/errors";
+import { doseSaveErrorCode, validationErrorCode } from "@/lib/errors";
 import { DRUGS } from "@/lib/drugs";
 import { todayInWarsaw } from "@/lib/services/cycle";
 
@@ -46,7 +46,7 @@ export const POST: APIRoute = async (context) => {
   if (error) {
     // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the URL
     console.error("dose insert failed", { code: error.code, message: error.message });
-    return context.redirect("/dashboard?error=save_failed");
+    return context.redirect(`/dashboard?error=${doseSaveErrorCode(error)}`);
   }
 
   return context.redirect("/dashboard?success=1");

@@ -1,7 +1,14 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ERROR_MESSAGES, authErrorCode, errorMessage, passwordCharsMissing, validationErrorCode } from "./errors";
+import {
+  ERROR_MESSAGES,
+  authErrorCode,
+  doseSaveErrorCode,
+  errorMessage,
+  passwordCharsMissing,
+  validationErrorCode,
+} from "./errors";
 
 describe("ERROR_MESSAGES", () => {
   it("pins the Polish wording", () => {
@@ -17,6 +24,7 @@ describe("ERROR_MESSAGES", () => {
       service_unavailable: "Usługa jest chwilowo niedostępna. Spróbuj ponownie później.",
       not_signed_in: "Zaloguj się, aby kontynuować.",
       save_failed: "Nie udało się zapisać zmian. Spróbuj ponownie.",
+      dose_duplicate: "Dawka tego leku z tą datą jest już zapisana.",
       dose_delete_failed: "Nie udało się usunąć wpisu. Spróbuj ponownie.",
       account_delete_failed: "Nie udało się usunąć konta. Spróbuj ponownie.",
       confirm_delete: "Wpisz DELETE, aby potwierdzić.",
@@ -174,5 +182,17 @@ describe("catalogue numbers match the validation rules", () => {
     expect(form).toContain("const MAX_WEIGHT = 300;");
     expect(read("src/pages/api/profile.ts")).toContain('.min(30, "weight_range").max(300, "weight_range")');
     expect(ERROR_MESSAGES.weight_range).toContain("od 30 do 300 kg");
+  });
+});
+
+describe("doseSaveErrorCode", () => {
+  it("maps a unique violation to dose_duplicate", () => {
+    expect(doseSaveErrorCode({ code: "23505" })).toBe("dose_duplicate");
+  });
+
+  it("falls back to save_failed for other, missing or null errors", () => {
+    expect(doseSaveErrorCode({ code: "42501" })).toBe("save_failed");
+    expect(doseSaveErrorCode({})).toBe("save_failed");
+    expect(doseSaveErrorCode(null)).toBe("save_failed");
   });
 });

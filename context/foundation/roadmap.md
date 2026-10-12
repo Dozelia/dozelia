@@ -42,10 +42,10 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID            | Outcome (user can …)                                                                                                           | Prerequisites | PRD refs                 | Status   |
-| ---- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------ | -------- |
-| S-27 | dose-duplicate-guard | be stopped from saving a second dose with the same drug and date, with a clear Polish message instead of a silent double entry | —             | MS-02, FR-003, Guardrail | ready    |
-| S-28 | dose-edit            | correct the drug or date of a saved dose, and see the cycle day and meal plan follow the corrected dose                        | S-27          | MS-01, FR-003, FR-004    | proposed |
+| ID   | Change ID            | Outcome (user can …)                                                                                                           | Prerequisites | PRD refs                 | Status      |
+| ---- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------ | ----------- |
+| S-27 | dose-duplicate-guard | be stopped from saving a second dose with the same drug and date, with a clear Polish message instead of a silent double entry | —             | MS-02, FR-003, Guardrail | in-progress |
+| S-28 | dose-edit            | correct the drug or date of a saved dose, and see the cycle day and meal plan follow the corrected dose                        | S-27          | MS-01, FR-003, FR-004    | proposed    |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
@@ -85,7 +85,7 @@ Nothing below needs re-scaffolding.
   - Do any production users already have two doses with the same drug and date? Adding the rule must neither fail on those rows nor silently delete health data; how they are handled (keep one, ask the user) needs a decision before the production migration. — Owner: TBD. Block: no.
   - Resolved by the user's wording: only the same drug and the same date count as a duplicate; two different drugs on the same day are allowed. — Owner: user. Block: no.
 - **Risk:** The rule lives in the database so a double-click or a retry cannot bypass it, and the existing deletion-cascade and isolation tests must still pass; the risk is the migration meeting existing duplicate rows in production.
-- **Status:** ready
+- **Status:** in-progress
 
 ### S-28: Edit a saved dose
 
