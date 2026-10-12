@@ -32,11 +32,17 @@ export const ERROR_MESSAGES = {
 export const SUCCESS_MESSAGES = {
   "1": "Zapisano.",
   dose_updated: "Zapisano zmiany w dawce.",
+  dose_deleted: "Usunięto dawkę.",
 } as const;
 
 export const DOSE_EDIT_COPY = {
   toggle: "Popraw tę dawkę",
   submit: "Zapisz zmiany",
+} as const;
+
+export const DOSE_DELETE_COPY = {
+  toggle: "Usuń",
+  confirm: "Usuń dawkę",
 } as const;
 
 export const DOSE_HISTORY_COPY = {

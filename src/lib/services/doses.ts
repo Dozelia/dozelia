@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DRUGS } from "@/lib/drugs";
+import { DRUGS, DRUG_LABELS } from "@/lib/drugs";
 import { todayInWarsaw } from "@/lib/services/cycle";
 import type { createClient } from "@/lib/supabase";
 import type { Dose } from "@/types";
@@ -52,4 +52,9 @@ export function formatDoseDate(iso: string): string {
     year: "numeric",
     timeZone: "UTC",
   });
+}
+
+// Drug and date as the history row shows them; names the row's buttons for screen readers.
+export function doseRowLabel(dose: Pick<Dose, "drug" | "dose_date">): string {
+  return `${DRUG_LABELS[dose.drug]}, ${formatDoseDate(dose.dose_date)}`;
 }
