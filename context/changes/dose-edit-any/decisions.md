@@ -30,3 +30,6 @@ NEEDS HUMAN CHECK (browser user):
 FOLLOW-UP: `npm run preview` only sees Supabase when `.env` exists before `npm run build`; `.dev.vars` alone is not enough. Consider noting it in CLAUDE.md.
 FOLLOW-UP: S-31 also edits DoseHistory.astro and dashboard.astro; serialize with this slice.
 FOLLOW-UP: the `doses_update_own` migration still reaches production only by a human step.
+
+- impl-review — How to proceed after the saved review? → "Triage findings now" — lead's triage rule applies.
+- impl-review — Triage (verdict APPROVED, 0 critical, 0 warnings, 2 observations) → F1 (duplicated FOCUS string) SKIPPED, F2 (cycle test orders by date only) SKIPPED — observations whose class is not in lessons.md or another slice's review; nothing accepted as risk. Re-run at review: `npm test` 213/213, lint 0 errors, `astro check` 0 errors, build complete, `test:db` PASS.
