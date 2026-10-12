@@ -1,0 +1,35 @@
+---
+import { Card } from "@/components/ui/card";
+import { DRUG_LABELS } from "@/lib/drugs";
+import { DOSE_HISTORY_COPY } from "@/lib/errors";
+import { formatDoseDate } from "@/lib/services/doses";
+import type { Dose } from "@/types";
+
+interface Props {
+  doses: Dose[];
+  truncated: boolean;
+}
+
+const { doses, truncated } = Astro.props;
+---
+
+<Card className="rounded-xl p-5 shadow-none">
+  <h2 class="text-foreground mb-3 text-[15px] font-semibold">{DOSE_HISTORY_COPY.heading}</h2>
+  {doses.length === 0 ? (
+    <p class="border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]">
+      {DOSE_HISTORY_COPY.empty}
+    </p>
+  ) : (
+    <ol class="divide-border flex flex-col divide-y">
+      {doses.map((dose) => (
+        <li class="flex items-baseline justify-between gap-3 py-2 text-[15px] first:pt-0 last:pb-0">
+          <span class="text-foreground font-medium">{DRUG_LABELS[dose.drug]}</span>
+          <time datetime={dose.dose_date} class="text-muted-foreground">
+            {formatDoseDate(dose.dose_date)}
+          </time>
+        </li>
+      ))}
+    </ol>
+  )}
+  {truncated ? <p class="text-muted-foreground mt-3 text-sm">{DOSE_HISTORY_COPY.truncated}</p> : null}
+</Card>

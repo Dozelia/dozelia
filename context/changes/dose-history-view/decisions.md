@@ -19,3 +19,25 @@ FOLLOW-UP: S-30 / S-31 will add per-row edit and delete to `DoseHistory.astro`; 
 - plan-review — F1 (distinct dates for the 53-dose manual setup) → Fix in plan — low-impact, obvious, avoids a trigger refusal.
 - plan-review — F2 (cross-reference comment on both ordering queries) → Fix in plan — smallest scope, protects the row-1 guarantee.
 - plan-review — Verdict SOUND; query-error-shows-empty-state and index shape → Accept risk — same as existing page reads; 53 rows per user.
+
+## Implement phase (unattended)
+
+- implement — Phase 1 exec mode → implement in this context — no subagent needed for a small phase; the lead is not interactive.
+- implement — Phase 1 commit message → approve as proposed (Recommended) — default.
+- implement — Dirty paths at commit (`context/foundation/roadmap.md` already modified before the run) → continue, stage only the planned set (Recommended) — roadmap flip to `in-progress` left unstaged in the worktree for the lead.
+- implement — Phase 2 exec mode / commit message → in context / approve as proposed — same reasons.
+- implement — Plan-complete review → skip (lead runs review separately) — contract scope.
+
+Manual verification evidence (preview on :4399 against local Supabase, two throwaway accounts, deleted afterwards via `/api/account/delete`):
+
+- 2.6 ticked — three doses POSTed out of order; `/dashboard` rows: Wegovy 5 października 2026, Mounjaro 28 września 2026, Ozempic 21 września 2026; cycle card "Dzień 8" before and after adding the older Mounjaro dose.
+- 2.7 ticked — second account's dashboard has no `<ol>` rows and shows "Nie masz jeszcze zapisanych dawek.".
+- 2.8 ticked — 52 doses inserted by SQL: 52 `<li>`, no note; 53 doses: 52 `<li>` and "Pokazujemy 52 najnowsze dawki.".
+- Deliberate-break check (phase 1): changing the truncation threshold turned `doses.test.ts` red; restored.
+
+NEEDS HUMAN CHECK:
+
+- 1.5 — native Polish speaker: "Historia dawek", "Nie masz jeszcze zapisanych dawek.", "Pokazujemy 52 najnowsze dawki." read naturally.
+- 2.9 — browser user: open /dashboard with doses at phone width (~375 px) and desktop width, light and dark mode; the history card sits in the left column under the next-dose form, rows readable, no horizontal scroll.
+
+FOLLOW-UP: `.env`/`.dev.vars` were created in the worktree for the preview (both gitignored); delete if unwanted.
