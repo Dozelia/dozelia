@@ -226,16 +226,16 @@ from (select count(*) as n from public.doses group by user_id, drug, dose_date h
 
 #### Automated
 
-- [x] 2.1 Unit tests pass: `npm test`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Type check passes: `npx astro check`
-- [x] 2.4 Build passes: `npm run build`
-- [x] 2.5 Database tests still pass: `npm run test:db`
+- [x] 2.1 Unit tests pass: `npm test` — 12a65eb
+- [x] 2.2 Lint passes: `npm run lint` — 12a65eb
+- [x] 2.3 Type check passes: `npx astro check` — 12a65eb
+- [x] 2.4 Build passes: `npm run build` — 12a65eb
+- [x] 2.5 Database tests still pass: `npm run test:db` — 12a65eb
 
 #### Manual
 
-- [x] 2.6 Second same-drug same-date POST redirects to `error=dose_duplicate`, dashboard shows the Polish message, one dose remains
-- [x] 2.7 Two simultaneous same-key POSTs leave exactly one row
-- [x] 2.8 Different drug on the same date saves
+- [x] 2.6 Second same-drug same-date POST redirects to `error=dose_duplicate`, dashboard shows the Polish message, one dose remains — 12a65eb
+- [x] 2.7 Two simultaneous same-key POSTs leave exactly one row — 12a65eb
+- [x] 2.8 Different drug on the same date saves — 12a65eb
 - [ ] 2.9 Browser: submitting the form twice shows the Polish message in the error alert
 - [ ] 2.10 Native Polish speaker confirms the duplicate message wording
