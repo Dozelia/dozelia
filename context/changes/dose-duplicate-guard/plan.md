@@ -213,29 +213,29 @@ from (select count(*) as n from public.doses group by user_id, drug, dose_date h
 
 #### Automated
 
-- [x] 1.1 Migration applies on the local stack: `npx supabase migration up` exits 0 and `public.doses` shows trigger `doses_refuse_duplicate`
-- [x] 1.2 Database tests pass, including the new file: `npm run test:db`
-- [x] 1.3 Migration applies over existing duplicates without changing them (rolled-back psql transaction check)
-- [x] 1.4 Lint passes: `npm run lint`
+- [x] 1.1 Migration applies on the local stack: `npx supabase migration up` exits 0 and `public.doses` shows trigger `doses_refuse_duplicate` — 5eaebb5
+- [x] 1.2 Database tests pass, including the new file: `npm run test:db` — 5eaebb5
+- [x] 1.3 Migration applies over existing duplicates without changing them (rolled-back psql transaction check) — 5eaebb5
+- [x] 1.4 Lint passes: `npm run lint` — 5eaebb5
 
 #### Manual
 
-- [x] 1.5 Run the read-only aggregate duplicate count against the local DB and record the result in `decisions.md`
+- [x] 1.5 Run the read-only aggregate duplicate count against the local DB and record the result in `decisions.md` — 5eaebb5
 
 ### Phase 2: Route message
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass: `npm test`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Type check passes: `npx astro check`
-- [ ] 2.4 Build passes: `npm run build`
-- [ ] 2.5 Database tests still pass: `npm run test:db`
+- [x] 2.1 Unit tests pass: `npm test`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Type check passes: `npx astro check`
+- [x] 2.4 Build passes: `npm run build`
+- [x] 2.5 Database tests still pass: `npm run test:db`
 
 #### Manual
 
-- [ ] 2.6 Second same-drug same-date POST redirects to `error=dose_duplicate`, dashboard shows the Polish message, one dose remains
-- [ ] 2.7 Two simultaneous same-key POSTs leave exactly one row
-- [ ] 2.8 Different drug on the same date saves
+- [x] 2.6 Second same-drug same-date POST redirects to `error=dose_duplicate`, dashboard shows the Polish message, one dose remains
+- [x] 2.7 Two simultaneous same-key POSTs leave exactly one row
+- [x] 2.8 Different drug on the same date saves
 - [ ] 2.9 Browser: submitting the form twice shows the Polish message in the error alert
 - [ ] 2.10 Native Polish speaker confirms the duplicate message wording
