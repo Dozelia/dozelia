@@ -1,10 +1,10 @@
 ---
 change_id: dose-edit
 title: Edit the latest logged dose (drug and date) with the same guards as a new dose
-status: impl_reviewed
+status: archived
 created: 2026-10-12
 updated: 2026-10-12
-archived_at: null
+archived_at: 2026-10-12T07:11:31Z
 ---
 
 ## Notes
