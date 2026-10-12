@@ -2,18 +2,13 @@ import type { APIRoute } from "astro";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase";
 import { validationErrorCode } from "@/lib/errors";
+import { WeightKgSchema } from "@/lib/services/weights";
 
 export const prerender = false;
 
-const decimalKg = z
-  .string()
-  .regex(/^\d{1,3}(\.\d)?$/, "weight_format")
-  .transform(Number)
-  .pipe(z.number().min(30, "weight_range").max(300, "weight_range"));
-
 const ProfileUpdateSchema = z.object({
-  weight: decimalKg,
-  goal_weight: z.union([z.literal(""), decimalKg]),
+  weight: WeightKgSchema,
+  goal_weight: z.union([z.literal(""), WeightKgSchema]),
   dietary_exclusions: z.array(z.enum(["lactose_intolerance", "vegetarian", "vegan", "gluten_free"])),
   doctor_advised_different_protein: z.union([z.null(), z.literal("1")]).transform((value) => value === "1"),
 });

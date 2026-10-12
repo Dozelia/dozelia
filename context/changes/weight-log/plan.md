@@ -239,26 +239,26 @@ New table only, no data backfill and no change to existing rows. It reaches prod
 
 #### Automated
 
-- [x] 1.1 Migration applies on a fresh local database and pgTAP suite passes: `npx supabase db reset && npm run test:db`
-- [x] 1.2 Removing the unique constraint (local sanity run) turns the uniqueness assertion red, and an open select policy turns the isolation canary red
-- [x] 1.3 Cascade test fails if the new table is not seeded (confirmed by temporarily dropping the seed)
+- [x] 1.1 Migration applies on a fresh local database and pgTAP suite passes: `npx supabase db reset && npm run test:db` — feb49bb
+- [x] 1.2 Removing the unique constraint (local sanity run) turns the uniqueness assertion red, and an open select policy turns the isolation canary red — feb49bb
+- [x] 1.3 Cascade test fails if the new table is not seeded (confirmed by temporarily dropping the seed) — feb49bb
 
 #### Manual
 
-- [x] 1.4 Migration SQL reviewed: RLS on, four per-operation policies, no policy for `anon`
+- [x] 1.4 Migration SQL reviewed: RLS on, four per-operation policies, no policy for `anon` — feb49bb
 
 ### Phase 2: Weight logic, copy and API routes
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass: `npm test`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Type check passes: `npx astro check`
-- [ ] 2.4 Weight tests cover rule boundaries, future date, change calculation, formatting and error mapping
+- [x] 2.1 Unit tests pass: `npm test`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Type check passes: `npx astro check`
+- [x] 2.4 Weight tests cover rule boundaries, future date, change calculation, formatting and error mapping
 
 #### Manual
 
-- [ ] 2.5 With the dev server, POST to `/api/weights` redirects to `/weight?success=weight_saved`, and a second POST for the same date redirects with `error=weight_duplicate` (verified by curl)
+- [x] 2.5 With the dev server, POST to `/api/weights` redirects to `/weight?success=weight_saved`, and a second POST for the same date redirects with `error=weight_duplicate` (verified by curl)
 
 ### Phase 3: The /weight page and navigation
 
