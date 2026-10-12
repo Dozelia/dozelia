@@ -1,7 +1,7 @@
 ---
 change_id: weight-log
 title: Weight log with a trend
-status: implemented
+status: impl_reviewed
 created: 2026-10-12
 updated: 2026-10-12
 archived_at: null

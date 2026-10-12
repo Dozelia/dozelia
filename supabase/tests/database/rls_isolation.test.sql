@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(46);
+select plan(48);
 
 -- Helper (rolled back with the transaction): rows affected by a DML statement.
 create function public.rls_test_affected(stmt text)
@@ -187,6 +187,10 @@ create policy rls_isolation_canary_weights_select on public.weight_entries
   for select to authenticated using (true);
 create policy rls_isolation_canary_weights_update on public.weight_entries
   for update to authenticated using (true) with check (true);
+create policy rls_isolation_canary_weights_insert on public.weight_entries
+  for insert to authenticated with check (true);
+create policy rls_isolation_canary_weights_delete on public.weight_entries
+  for delete to authenticated using (true);
 
 select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-00000000000b","role":"authenticated"}', true);
 set local role authenticated;
@@ -207,6 +211,17 @@ select is((select dose_date from public.doses where id = 'aaaaaaaa-1111-0000-000
   'canary: A dose actually changed by B');
 select is((select weight_kg from public.weight_entries where id = 'aaaaaaaa-2222-0000-0000-00000000000a'), 99.0::numeric,
   'canary: A weight entry actually changed by B');
+
+-- Insert and delete clauses: each canary opens only its own policy (the select canary above
+-- is not needed for either statement).
+select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-00000000000b","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok(
+  $$insert into public.weight_entries (user_id, entry_date, weight_kg) values ('aaaaaaaa-0000-0000-0000-00000000000a', '2026-02-02', 75.0)$$,
+  'canary: open insert policy on weight entries lets B insert a row as A');
+select is(public.rls_test_affected($$delete from public.weight_entries where id = 'aaaaaaaa-2222-0000-0000-00000000000a'$$), 1,
+  'canary: open delete policy on weight entries lets B delete 1 row');
+reset role;
 
 select * from finish();
 rollback;

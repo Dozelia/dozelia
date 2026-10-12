@@ -55,3 +55,13 @@ Unattended run: the interview was replaced by the Recommended / least-risk optio
 - 3.6 (browser user): open `/weight` signed in, light and dark mode. Check the form + list layout, visible focus outlines on date/kg inputs and the Popraw/Usuń controls, that the edit toggle reveals a prefilled form and saving an earlier date reorders the list, and that no up/down colour meaning appears on the change number.
 - Production: apply migration `20261012140000_create_weight_entries.sql` with `supabase db push` before releasing (otherwise `/weight` fails to load entries).
 - Smoke ran against `astro dev`, not the production preview; CI runs it against the preview.
+
+## Impl review (autonomous run)
+
+- impl-review — Proceed option (triage now / later / done) → Triage findings now (Recommended) — triage rule supplied by the orchestrator.
+- impl-review F1 (WARNING, MEDIUM) → fixed: open-insert and open-delete canaries added to `rls_isolation.test.sql`, plan(48); `npm run test:db` 99 tests PASS.
+- impl-review F2–F7 (OBSERVATION) → skipped. F2's class is already in lessons.md (pgTAP canary lesson), so no duplicate lesson was appended; no OBSERVATION matched another slice's review otherwise.
+- FOLLOW-UP: `src/pages/weight.astro` shows the empty state when the history query errors (same as dashboard doses); consider an error alert in a shared change.
+- FOLLOW-UP: `scripts/smoke.mjs` does not exercise `/api/weights/update`; `weights/delete.ts` reports success for a missing id (as `doses/delete.ts`); entry date has no lower bound.
+- Accepted as risk: none.
+- Manual rows: 3.6 stays unticked; its exact steps and checker are listed in NEEDS HUMAN CHECK above (browser user). Production migration step is listed there too.
