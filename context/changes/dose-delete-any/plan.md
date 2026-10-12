@@ -210,12 +210,12 @@ None: no schema change.
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass (incl. colour and English-copy repo scans): `npm test`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Type check passes: `npx astro check`
-- [ ] 2.4 Build passes: `npm run build`
+- [x] 2.1 Unit tests pass (incl. colour and English-copy repo scans): `npm test`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Type check passes: `npx astro check`
+- [x] 2.4 Build passes: `npm run build`
 - [ ] 2.5 Smoke passes against a local preview with local Supabase: `npm run smoke`
-- [ ] 2.6 Database tests still pass: `npm run test:db`
+- [x] 2.6 Database tests still pass: `npm run test:db`
 
 #### Manual
 

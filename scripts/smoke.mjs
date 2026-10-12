@@ -39,6 +39,21 @@ async function request(path, { method = "GET", form } = {}) {
   return { status: response.status, location: response.headers.get("location") ?? "", body: await response.text() };
 }
 
+// The server counts cycle days from the Warsaw calendar date, so derive dose dates from it, not from UTC.
+function warsawDateDaysAgo(days) {
+  const date = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw" }).format(date);
+}
+
+// Delete ids of the history rows, newest first; read by the delete steps below.
+let deleteIds = [];
+
+function captureDeleteIds(body) {
+  deleteIds = [...body.matchAll(/action="\/api\/doses\/delete"[\s\S]*?name="dose_id" value="([0-9a-f-]{36})"/g)].map(
+    (match) => match[1],
+  );
+}
+
 const steps = [
   ["home renders", () => request("/"), { status: 200 }],
   ["dashboard redirects anonymous user", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
@@ -77,6 +92,65 @@ const steps = [
     () => request("/dashboard"),
     { status: 200, bodyIncludes: "Nie masz jeszcze zapisanych dawek." },
   ],
+  [
+    "log an older Mounjaro dose",
+    () => request("/api/doses", { method: "POST", form: { drug: "mounjaro", dose_date: warsawDateDaysAgo(20) } }),
+    { status: 302, location: "/dashboard?success=1" },
+  ],
+  [
+    "log a newer Ozempic dose",
+    () => request("/api/doses", { method: "POST", form: { drug: "ozempic", dose_date: warsawDateDaysAgo(3) } }),
+    { status: 302, location: "/dashboard?success=1" },
+  ],
+  [
+    "history rows offer delete and keep their edit forms",
+    async () => {
+      const actual = await request("/dashboard");
+      captureDeleteIds(actual.body);
+      return actual;
+    },
+    {
+      status: 200,
+      bodyIncludes: "Dzień 4 / 7",
+      check: (actual) => deleteIds.length === 2 && actual.body.split('action="/api/doses/update"').length - 1 === 3,
+    },
+  ],
+  [
+    "delete the newest dose",
+    () => request("/api/doses/delete", { method: "POST", form: { dose_id: deleteIds[0] } }),
+    { status: 302, location: "/dashboard?success=dose_deleted" },
+  ],
+  [
+    "dashboard follows the remaining older dose",
+    async () => {
+      const actual = await request("/dashboard?success=dose_deleted");
+      captureDeleteIds(actual.body);
+      return actual;
+    },
+    {
+      status: 200,
+      bodyIncludes: "Usunięto dawkę.",
+      check: (actual) =>
+        actual.body.includes("Usuń dawkę: Mounjaro") &&
+        !actual.body.includes("Usuń dawkę: Ozempic") &&
+        actual.body.includes("Dzień 21 od ostatniej dawki") &&
+        deleteIds.length === 1,
+    },
+  ],
+  [
+    "delete the last dose",
+    () => request("/api/doses/delete", { method: "POST", form: { dose_id: deleteIds[0] } }),
+    { status: 302, location: "/dashboard?success=dose_deleted" },
+  ],
+  [
+    "dashboard shows the empty state after the last delete",
+    () => request("/dashboard?success=dose_deleted"),
+    {
+      status: 200,
+      bodyIncludes: "Nie masz jeszcze zapisanych dawek.",
+      check: (actual) => actual.body.includes("Zapisz dawkę") && !actual.body.includes("Usuń dawkę:"),
+    },
+  ],
   ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, location: "/" }],
   ["dashboard redirects after signout", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
   [
@@ -103,7 +177,8 @@ for (const [name, run, expected] of steps) {
     actual.status === expected.status &&
     (expected.location === undefined || actual.location.startsWith(expected.location)) &&
     (expected.bodyIncludes === undefined || actual.body.includes(expected.bodyIncludes)) &&
-    (expected.bodyExcludes === undefined || !actual.body.includes(expected.bodyExcludes));
+    (expected.bodyExcludes === undefined || !actual.body.includes(expected.bodyExcludes)) &&
+    (expected.check === undefined || expected.check(actual));
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}  -> ${actual.status} ${actual.location}`);
   if (!ok) {
     failed++;

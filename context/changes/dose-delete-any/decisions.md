@@ -51,3 +51,24 @@ FOLLOW-UP: `DoseHistory.astro:41` composes the row label inline; once `doseRowLa
 - implement — Lint gate initially failed on untouched files (missing generated Astro types) → ran `npx astro sync` (generates gitignored `.astro/`), lint then clean — environment issue, not a code change.
 - implement — Phase 1 gates: npm test 215 passed, lint clean, break-check (label separator `, ` → `-` made 2 doseRowLabel tests fail, restored via git checkout).
 - implement — Manual 1.4 (Polish wording) left unticked → needs a native speaker.
+- implement — Phase 2 gates → npm test 215 passed, lint clean, astro check 0 errors, build OK, test:db PASS (69 tests); ticked 2.1–2.4, 2.6.
+- implement — Phase 2 commit message → approve as proposed (Recommended).
+- implement — Live checks (preview, smoke, curl) → skipped by lead decision; no .env/.dev.vars created. 2.5 and 2.7–2.11 left unticked.
+- implement — Break-check for Phase 2 → not applicable: no unit test added or changed in this phase (the new smoke steps were not executed).
+
+## NEEDS HUMAN CHECK (unticked)
+
+Note: the smoke test's new steps (log 2 doses, delete newest, delete last) were written but NOT executed.
+
+- 1.4 A native Polish speaker confirms "Usuń", "Usuń dawkę: Ozempic, 5 października 2026" and "Usunięto dawkę." read naturally.
+- 2.5 (person with local Supabase): `npx supabase start`, set `.env`/`.dev.vars`, `npm run build && npm run preview`, then `BASE_URL=<preview url> npm run smoke`; all steps must PASS (SUPABASE_SERVICE_ROLE_KEY needed on the server).
+- 2.7–2.10 (same setup, curl with a signed-in cookie jar, account without weight):
+  - 2.7 log 3 doses on distinct dates; GET /dashboard: each history row has `action="/api/doses/delete"` with its own dose_id and `/api/doses/update` forms = rows + 1; POST delete for the middle dose → cycle card day/drug unchanged, only that row gone; POST `/api/doses/update` on a row → `success=dose_updated`.
+  - 2.8 POST delete of the latest dose → cycle card follows next-newest (missed state if old enough, still shown).
+  - 2.9 POST delete of the last dose → first-dose form ("Zapisz dawkę") and "Nie masz jeszcze zapisanych dawek.", no error alert.
+  - 2.10 sign in as a second account, POST the first account's dose_id to /api/doses/delete → dose still present for the first account.
+- 2.11 Browser: at ~375 px and desktop, light and dark: each row shows "Popraw tę dawkę" and "Usuń" side by side when closed; "Usuń" opens the confirm button; "Popraw tę dawkę" still opens its full-width prefilled form; focus visible on both; no horizontal scroll; meal-plan card has no delete button.
+
+FOLLOW-UP: `DoseHistory.astro` edit summary still composes its aria-label inline; could use `doseRowLabel` (identical output).
+FOLLOW-UP: roadmap item S-31 not flipped to in-progress/done here (roadmap.md not staged per lead); orchestrator owns it.
+FOLLOW-UP: a fresh worktree needs `npx astro sync` before `npm run lint` passes (generated `.astro/` types are gitignored).

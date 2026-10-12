@@ -1,9 +1,10 @@
 ---
 import DoseLogForm from "@/components/DoseLogForm.astro";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DRUG_LABELS } from "@/lib/drugs";
-import { DOSE_EDIT_COPY, DOSE_HISTORY_COPY } from "@/lib/errors";
-import { formatDoseDate } from "@/lib/services/doses";
+import { DOSE_DELETE_COPY, DOSE_EDIT_COPY, DOSE_HISTORY_COPY } from "@/lib/errors";
+import { doseRowLabel, formatDoseDate } from "@/lib/services/doses";
 import { cn } from "@/lib/utils";
 import type { Dose } from "@/types";
 
@@ -18,6 +19,10 @@ const { doses, truncated, todayIso } = Astro.props;
 const rowPrefix = (id: string) => `edit-${id}-`;
 const FOCUS =
   "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring";
+const SUMMARY = cn(
+  "text-primary hover:text-foreground flex min-h-11 cursor-pointer items-center rounded-md font-semibold",
+  FOCUS,
+);
 ---
 
 <Card className="rounded-xl p-5 shadow-none">
@@ -36,28 +41,40 @@ const FOCUS =
               {formatDoseDate(dose.dose_date)}
             </time>
           </div>
-          <details>
-            <summary
-              aria-label={`${DOSE_EDIT_COPY.toggle}: ${DRUG_LABELS[dose.drug]}, ${formatDoseDate(dose.dose_date)}`}
-              class:list={cn(
-                "text-primary hover:text-foreground flex min-h-11 cursor-pointer items-center rounded-md font-semibold",
-                FOCUS,
-              )}
-            >
-              {DOSE_EDIT_COPY.toggle}
-            </summary>
-            <div class="pt-3">
-              <DoseLogForm
-                todayIso={todayIso}
-                action="/api/doses/update"
-                doseId={dose.id}
-                defaultDrug={dose.drug}
-                defaultDate={dose.dose_date}
-                idPrefix={rowPrefix(dose.id)}
-                submitLabel={DOSE_EDIT_COPY.submit}
-              />
-            </div>
-          </details>
+          <div class="flex flex-wrap items-start gap-x-4">
+            <details class="open:basis-full">
+              <summary
+                aria-label={`${DOSE_EDIT_COPY.toggle}: ${DRUG_LABELS[dose.drug]}, ${formatDoseDate(dose.dose_date)}`}
+                class:list={SUMMARY}
+              >
+                {DOSE_EDIT_COPY.toggle}
+              </summary>
+              <div class="pt-3">
+                <DoseLogForm
+                  todayIso={todayIso}
+                  action="/api/doses/update"
+                  doseId={dose.id}
+                  defaultDrug={dose.drug}
+                  defaultDate={dose.dose_date}
+                  idPrefix={rowPrefix(dose.id)}
+                  submitLabel={DOSE_EDIT_COPY.submit}
+                />
+              </div>
+            </details>
+            <details class="open:basis-full">
+              <summary aria-label={`${DOSE_DELETE_COPY.toggle}: ${doseRowLabel(dose)}`} class:list={SUMMARY}>
+                {DOSE_DELETE_COPY.toggle}
+              </summary>
+              <div class="pt-3">
+                <form method="POST" action="/api/doses/delete">
+                  <input type="hidden" name="dose_id" value={dose.id} />
+                  <Button type="submit" variant="destructive" size="touch" className="w-full dark:bg-destructive">
+                    {`${DOSE_DELETE_COPY.confirm}: ${doseRowLabel(dose)}`}
+                  </Button>
+                </form>
+              </div>
+            </details>
+          </div>
         </li>
       ))}
     </ol>
