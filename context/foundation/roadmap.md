@@ -6,125 +6,134 @@ created: 2026-09-23
 updated: 2026-10-12
 prd_version: 1
 main_goal: quality
-top_blocker: time
-milestone_id: dose-history
-milestone_seq: 8
-milestone_status: done
+top_blocker: decisions
+milestone_id: small-cleanups
+milestone_seq: 9
+milestone_status: open
 ---
 
 # Roadmap: Dozelia
 
-> Derived from the user's M-8 description (anchors below), Open Roadmap Question 11 and the PRD's guardrail on correcting dose entries + an auto-researched codebase baseline (carried from M-7 and re-checked against the dose routes, the latest-dose query, the dashboard and the dose table's access rules).
+> Derived from the user's M-9 description (anchors below) + the M-8 baseline, re-checked against the tapering page, the unused component and the dose history list.
 > Edit-in-place; archive when superseded.
 > Slices below are listed in dependency order. The "At a glance" table is the index.
 
 ## Milestone
 
-**M-8: Dose history** — Status: done
+**M-9: Small cleanups** — Status: open
 
-- **Intent:** Make every saved dose reachable, not only the latest one: show the user their dose history and let them correct or delete an older dose, with the cycle day, next-dose-due and the meal plan staying right whichever dose is the latest afterwards. This finishes the PRD guardrail that a wrong or duplicate dose entry can be corrected without a lasting mismatch between the therapy cycle day and the meal plan; M-7 delivered it only for the latest dose.
-- **Source materials:** user description (anchors below), Open Roadmap Question 11, and the PRD guardrail in `context/foundation/prd.md` (v1, `## Success Criteria` → Guardrails). No PRD requirement changes.
+- **Intent:** Close the known wording, dead-code and layout leftovers from M-5 to M-8 in one short, low-risk milestone, without adding product capability. Two items wait on a human decision or on browser checks and stay blocked until that input arrives.
+- **Source materials:** user description (anchors below). No PRD requirement changes.
 - **Done when:** every S-NN below is `done`.
-- **Scope anchors** (user description, verbatim: "Dose history and editing older doses (Open Roadmap Question 11): add a dose history view on the dashboard so a user can see and correct older doses, not only the latest one. Cycle day, next-dose-due and the meal plan keep deriving from the latest dose, so editing or deleting an older dose must not leave them wrong."):
-  - MS-01: Show the user's saved doses as a history on the dashboard, so an older dose can be seen.
-  - MS-02: Let the user edit an older dose, with the cycle day, next-dose-due and meal plan still derived from the latest dose.
-  - MS-03: Let the user delete an older dose, with the cycle day, next-dose-due and meal plan still derived from the latest dose.
-- **Starting point (checked 2026-10-12):** the dashboard loads only the latest dose (`limit(1)`) and shows one edit form and one delete button for it. The update route refuses any dose that is not the latest (`latest?.id !== doseId`); the delete route already accepts any dose id of the signed-in owner. The dose table has select, insert, update and delete rules for the owner, and a trigger refuses a second dose with the same drug and date on insert and on update. The cycle day, next-dose-due and the meal plan are all computed from the latest dose.
+- **Scope anchors** (user description, verbatim: "Small cleanups (one short milestone, low risk). 7. Wording and layout fixes: pl-PL decimals on the tapering page; delete the unused LibBadge.astro; decide on the shared site header (needs approved nav wording). 8. Dose-history polish. The list shows only 52 rows and nothing says so beyond one note. Possible additions: group by month, or an edit/delete success message that mentions which dose changed. Do this only if the browser checks in step 3 show a problem."):
+  - MS-01: Show doses on the tapering page with pl-PL decimals (comma), as the wording rule requires.
+  - MS-02: Delete the unused `LibBadge.astro` component.
+  - MS-03: Decide on, and if approved add, a shared site header (needs approved nav wording).
+  - MS-04: Polish the dose history only if the browser checks show a problem: say clearly that only the newest 52 doses are listed, and possibly group by month or name the changed dose in the edit/delete success message.
+- **Starting point (checked 2026-10-12):** the tapering page prints doses with a dot (`{dose} mg`, `{step.doseMg} mg, raz w tygodniu`). `LibBadge.astro` sits in `src/components/ui/` and nothing imports it (it was only token-swapped in S-26). A `Topbar.astro` exists; no approved nav wording exists. The history list shows the newest 52 doses with one note.
 
 ## Vision recap
 
-People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetite suppression, muscle-mass loss risk and recurring nausea days, and have no dedicated Polish-language tool linking a dose journal to therapy-aware meal planning. The dose they log sets their cycle day and today's meal plan, so a mistaken or doubled entry quietly gives wrong guidance until it is fixed, and a wrong entry that is not the latest cannot be reached today.
+People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetite suppression, muscle-mass loss risk and recurring nausea days, and have no dedicated Polish-language tool linking a dose journal to therapy-aware meal planning. This milestone adds no capability; it removes known wording and dead-code debt so the Polish-language product stays consistent.
 
 ## North star
 
-**S-30: Edit any saved dose** — it is the capability that closes Open Roadmap Question 11 and proves the PRD guardrail holds for older doses too (an older entry can be corrected, and the cycle day and meal plan follow whenever the correction changes which dose is the latest).
-
-> A reader-facing note on what "north star" means here: the smallest end-to-end slice whose successful delivery would prove the core of the milestone, placed as early as its Prerequisites allow because everything else only matters if it works. S-30 comes after S-29 only because an older dose has to be visible before it can be edited.
+**S-32: pl-PL decimals on the tapering page** — the smallest end-to-end cleanup that proves the milestone's quality goal: a user-visible wording-rule violation fixed and held by the existing copy scan. (North star here means the smallest slice that proves the milestone works, placed first.)
 
 ## At a glance
 
-| ID   | Change ID         | Outcome (user can …)                                                                                                                   | Prerequisites | PRD refs              | Status |
-| ---- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------- | ------ |
-| S-29 | dose-history-view | see their saved doses as a list on the dashboard, newest first, with the drug and date of each                                         | —             | MS-01, FR-003         | done   |
-| S-30 | dose-edit-any     | correct the drug or date of any listed dose, and see the cycle day and meal plan follow the dose that is the latest afterwards         | S-29          | MS-02, FR-003, FR-004 | done   |
-| S-31 | dose-delete-any   | delete any listed dose, and see the cycle day and meal plan follow the dose that is the latest afterwards (or the empty state if none) | S-29          | MS-03, FR-003, FR-004 | done   |
+| ID   | Change ID           | Outcome (user can …)                                                                                                                                        | Prerequisites | PRD refs | Status  |
+| ---- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------- | ------- |
+| S-32 | taper-pl-decimals   | read every dose on the tapering page with a pl-PL decimal comma (e.g. "0,25 mg")                                                                            | —             | MS-01    | ready   |
+| S-33 | remove-lib-badge    | rely on the app having no unused UI component, because `LibBadge.astro` is deleted and the build still passes                                               | —             | MS-02    | ready   |
+| S-34 | shared-site-header  | move between screens through one shared site header with approved Polish nav wording                                                                        | —             | MS-03    | blocked |
+| S-35 | dose-history-polish | see clearly that the history lists only the newest 52 doses, and (if the browser checks call for it) find doses by month or see which dose a change touched | —             | MS-04    | blocked |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
-- Wave 1: S-29.
-- Wave 2: S-30 and S-31 (they do not depend on each other).
-
-S-30 and S-31 both change the history list component and the dashboard page, so the orchestrator should serialize them if their accepted plans edit the same file.
+- Wave 1: S-32 and S-33 (independent files).
+- Later, once unblocked: S-34 and S-35 (independent of each other; S-35 may touch the dashboard page that S-34's header could also touch, so serialize if their plans edit the same file).
 
 ## Baseline
 
-What's already in place in the codebase as of `2026-10-12` (carried from M-7, re-checked against the dose routes, the latest-dose query and the dashboard).
+What's already in place in the codebase as of `2026-10-12` (carried from M-8).
 Nothing below needs re-scaffolding.
 
-- **Frontend:** present — Astro SSR with React islands, Tailwind 4 and shadcn/ui; the dose form is a shared component; the dashboard has one edit toggle and one delete button for the latest dose.
-- **Backend / API:** present — Astro API routes with zod validation; create, update and delete routes for doses exist; the update route is restricted to the latest dose; error codes are mapped to Polish text from one catalogue and a scan fails on English strings.
-- **Data:** present — Supabase Postgres with RLS; the dose table has owner-only select, insert, update and delete rules and a duplicate-refusing trigger; three database test files run in CI (isolation between two accounts, deletion cascade, update rule).
+- **Frontend:** present — Astro SSR with React islands, Tailwind 4, shadcn/ui; dashboard dose history list; a colour scan covers every screen.
+- **Backend / API:** present — zod-validated routes; Polish error catalogue with an English-string scan.
+- **Data:** present — Supabase Postgres with RLS; no migration needed in this milestone.
 - **Auth:** present — Supabase SSR auth, protected routes in middleware.
-- **Deploy / infra:** present — live on Cloudflare Workers (`dozelia`); CI runs lint, unit tests, type check, build, database tests and a smoke test. Migrations reach production by a human step (several earlier migrations are still not applied there).
+- **Deploy / infra:** present — live on Cloudflare Workers; CI runs lint, unit tests, type check, build, database tests and smoke test.
 - **Observability:** partial — platform request logs only.
-- **Tests:** partial — unit tests for pure logic, a database test suite and a smoke test; no end-to-end browser tests.
+- **Tests:** partial — unit tests, database tests, smoke test; no end-to-end browser tests.
 
 ## Foundations
 
-(None. Every technical element this milestone needs is introduced inside the first slice that uses it: the history query and list in S-29, lifting the latest-only restriction in S-30. No new database rule is expected, because the owner-only update and delete rules already exist.)
+(None. Every element is introduced inside the slice that uses it.)
 
 ## Slices
 
-### S-29: See the dose history
+### S-32: pl-PL decimals on the tapering page
 
-- **Outcome:** user can see their saved doses as a list on the dashboard, newest first, with the drug and date of each, because the dashboard now loads the user's doses and not only the latest one.
-- **Change ID:** `dose-history-view`
-- **PRD refs:** MS-01, FR-003
+- **Outcome:** user can read every dose on the tapering page with a pl-PL decimal comma, because the dose select options and the schedule rows format the number the Polish way.
+- **Change ID:** `taper-pl-decimals`
+- **PRD refs:** MS-01
 - **Prerequisites:** —
-- **Parallel with:** —
+- **Parallel with:** S-33
 - **Blockers:** —
-- **Unknowns:**
-  - How many doses does the list show, and is there a "show more"? A user logging weekly has about fifty entries a year; the slice should pick a sensible cap and say so in the plan. — Owner: TBD. Block: no.
-  - The history's Polish wording (heading, empty state, row labels) has no approved constants yet; it should be added to the existing copy catalogue and covered by the English-string scan. — Owner: TBD. Block: no.
-- **Risk:** The cycle day, next-dose-due and meal plan must keep coming from the latest dose and must not change because the list is shown; the list must show only the signed-in user's doses and keep working when the user has none.
-- **Status:** done
+- **Unknowns:** —
+- **Risk:** The dose select's option `value` and the `dose` query parameter must keep using the dot form that the taper parser reads; only the visible text changes. Wording elsewhere on the page must stay byte-identical.
+- **Status:** ready
 
-### S-30: Edit any saved dose
+### S-33: Remove the unused LibBadge component
 
-- **Outcome:** user can correct the drug or the date of any dose in the history, and see the cycle day, next-dose-due and today's meal plan follow the dose that is the latest after the correction, because the update route no longer refuses a dose that is not the latest.
-- **Change ID:** `dose-edit-any`
-- **PRD refs:** MS-02, FR-003, FR-004
-- **Prerequisites:** S-29
-- **Parallel with:** S-31
+- **Outcome:** user can rely on the app shipping no dead UI component, because `LibBadge.astro` is deleted and lint, type check, build and the colour scan still pass.
+- **Change ID:** `remove-lib-badge`
+- **PRD refs:** MS-02
+- **Prerequisites:** —
+- **Parallel with:** S-32
 - **Blockers:** —
-- **Unknowns:**
-  - Should one edit form open per row, or one shared form for the selected row? A UI choice that does not change the rules. — Owner: TBD. Block: no.
-- **Risk:** An edit can change which dose is the latest (an older dose moved to a newer date, or the latest moved back), so the cycle day must be proven correct in both directions; the future-date and same-drug-same-date refusals must apply to older doses exactly as to the latest, including an edit onto another existing dose.
-- **Status:** done
+- **Unknowns:** —
+- **Risk:** Confirm nothing imports it (checked 2026-10-12: no import under `src/`) and that no allow-list entry or test refers to it by name.
+- **Status:** ready
 
-### S-31: Delete any saved dose
+### S-34: Shared site header
 
-- **Outcome:** user can delete any dose in the history, and see the cycle day, next-dose-due and meal plan follow the dose that is the latest afterwards, or the empty "log your first dose" state when none is left, because the delete control is offered for every row and not only the latest one.
-- **Change ID:** `dose-delete-any`
-- **PRD refs:** MS-03, FR-003, FR-004
-- **Prerequisites:** S-29
-- **Parallel with:** S-30
-- **Blockers:** —
+- **Outcome:** user can move between screens through one shared site header with approved Polish nav wording, if the decision is yes.
+- **Change ID:** `shared-site-header`
+- **PRD refs:** MS-03
+- **Prerequisites:** —
+- **Parallel with:** S-35
+- **Blockers:** Approved Polish nav wording (labels for the header links).
 - **Unknowns:**
-  - Does deleting a dose need a confirmation step? Today's delete has none; an older, non-latest dose is easier to hit by mistake in a list. — Owner: TBD. Block: no.
-  - Today the delete button shows only when a weight is set (a recorded follow-up); in a history every row needs it regardless of weight. — Owner: TBD. Block: no.
-- **Risk:** Deleting the latest dose moves the cycle day back to the previous dose, which can make the user look overdue; that is correct behaviour but must be shown, not hidden, and deleting the last remaining dose must land on the empty state without an error.
-- **Status:** done
+  - Is a shared header wanted at all, and what are the approved nav labels? Without constants in the copy catalogue the slice cannot be planned. — Owner: user. Block: yes.
+- **Risk:** The header touches every screen, so it must keep the approved design tokens, both themes and the colour and copy scans green; a "no" decision closes the slice as dropped, not delivered.
+- **Status:** blocked
+
+### S-35: Dose-history polish
+
+- **Outcome:** user can see clearly that the history lists only the newest 52 doses and, if the browser checks call for it, group doses by month or see which dose an edit or delete touched.
+- **Change ID:** `dose-history-polish`
+- **PRD refs:** MS-04
+- **Prerequisites:** —
+- **Parallel with:** S-34
+- **Blockers:** The human browser checks for S-29 to S-31 (card position, light/dark, phone width, both toggles side by side).
+- **Unknowns:**
+  - Do the browser checks show a real problem with the list? The user said to do this only if they do. — Owner: user. Block: yes.
+  - Which addition is wanted: month grouping, a clearer "52 newest" note, or a success message naming the dose? — Owner: user. Block: yes.
+- **Risk:** The cycle day, next-dose-due and meal plan must keep deriving from the latest dose; the history query cap and its note must stay in sync.
+- **Status:** blocked
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID         | Suggested issue title                                   | Ready for `/10x-plan` | Notes                             |
-| ---------- | ----------------- | ------------------------------------------------------- | --------------------- | --------------------------------- |
-| S-29       | dose-history-view | Show the dose history on the dashboard                  | yes                   | Run `/10x-plan dose-history-view` |
-| S-30       | dose-edit-any     | Let the user edit any saved dose, not only the latest   | yes                   | Run `/10x-plan dose-edit-any`     |
-| S-31       | dose-delete-any   | Let the user delete any saved dose, not only the latest | yes                   | Run `/10x-plan dose-delete-any`   |
+| Roadmap ID | Change ID           | Suggested issue title                              | Ready for `/10x-plan` | Notes                                              |
+| ---------- | ------------------- | -------------------------------------------------- | --------------------- | -------------------------------------------------- |
+| S-32       | taper-pl-decimals   | Show tapering doses with pl-PL decimals            | yes                   | Run `/10x-plan taper-pl-decimals`                  |
+| S-33       | remove-lib-badge    | Delete the unused LibBadge component               | yes                   | Run `/10x-plan remove-lib-badge`                   |
+| S-34       | shared-site-header  | Add a shared site header with approved nav wording | no                    | Needs the user's decision and approved nav wording |
+| S-35       | dose-history-polish | Polish the dose history list                       | no                    | Only if the browser checks show a problem          |
 
-This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Include one row for every `F-NN` and `S-NN`. It should be compact enough to copy into issues, but it must not duplicate the detailed roadmap body.
+This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 
 ## Open Roadmap Questions
 
