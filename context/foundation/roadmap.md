@@ -7,106 +7,122 @@ updated: 2026-10-12
 prd_version: 1
 main_goal: quality
 top_blocker: time
-milestone_id: dose-correction
-milestone_seq: 7
-milestone_status: done
+milestone_id: dose-history
+milestone_seq: 8
+milestone_status: open
 ---
 
 # Roadmap: Dozelia
 
-> Derived from the user's M-7 description (anchors below) and the PRD's guardrail on correcting dose entries + an auto-researched codebase baseline (carried from M-6 and re-checked against the dose routes, the dashboard query, the dose table's access rules and the isolation test).
+> Derived from the user's M-8 description (anchors below), Open Roadmap Question 11 and the PRD's guardrail on correcting dose entries + an auto-researched codebase baseline (carried from M-7 and re-checked against the dose routes, the latest-dose query, the dashboard and the dose table's access rules).
 > Edit-in-place; archive when superseded.
 > Slices below are listed in dependency order. The "At a glance" table is the index.
 
 ## Milestone
 
-**M-7: Dose correction** — Status: done
+**M-8: Dose history** — Status: open
 
-- **Intent:** Make a wrong or duplicate dose entry correctable: first stop the same dose from being saved twice, then let the user change a saved dose, without the cycle day or the meal plan ending up wrong. This honours the PRD guardrail that a wrong or duplicate dose entry can be corrected without a lasting mismatch between the therapy cycle day and the meal plan.
-- **Source materials:** user description (anchors below) and the PRD guardrail in `context/foundation/prd.md` (v1, `## Success Criteria` → Guardrails). No PRD requirement changes.
+- **Intent:** Make every saved dose reachable, not only the latest one: show the user their dose history and let them correct or delete an older dose, with the cycle day, next-dose-due and the meal plan staying right whichever dose is the latest afterwards. This finishes the PRD guardrail that a wrong or duplicate dose entry can be corrected without a lasting mismatch between the therapy cycle day and the meal plan; M-7 delivered it only for the latest dose.
+- **Source materials:** user description (anchors below), Open Roadmap Question 11, and the PRD guardrail in `context/foundation/prd.md` (v1, `## Success Criteria` → Guardrails). No PRD requirement changes.
 - **Done when:** every S-NN below is `done`.
-- **Scope anchors** (user description, verbatim: "Edit a dose (not just delete). The PRD guardrail is 'a wrong or duplicate entry can be corrected'. Delete exists, but an edit flow and duplicate detection (same drug and date) would honour it properly."):
-  - MS-01: Edit a saved dose (not just delete it), so a wrong entry can be corrected.
-  - MS-02: Detect a duplicate dose (same drug and same date) so a duplicate entry is stopped or corrected.
-- **Starting point (checked 2026-10-11):** the dashboard loads only the latest dose (`limit(1)`), and the "delete" button removes only that one. The dose table has access rules for select, insert and delete and none for update, and the database isolation test asserts that an update changes 0 rows. Nothing prevents two rows with the same user, drug and date, and the dose route inserts without a check. The cycle day, next-dose-due and the meal plan are all computed from the latest dose, so a correction flows through by itself once the stored dose is right.
+- **Scope anchors** (user description, verbatim: "Dose history and editing older doses (Open Roadmap Question 11): add a dose history view on the dashboard so a user can see and correct older doses, not only the latest one. Cycle day, next-dose-due and the meal plan keep deriving from the latest dose, so editing or deleting an older dose must not leave them wrong."):
+  - MS-01: Show the user's saved doses as a history on the dashboard, so an older dose can be seen.
+  - MS-02: Let the user edit an older dose, with the cycle day, next-dose-due and meal plan still derived from the latest dose.
+  - MS-03: Let the user delete an older dose, with the cycle day, next-dose-due and meal plan still derived from the latest dose.
+- **Starting point (checked 2026-10-12):** the dashboard loads only the latest dose (`limit(1)`) and shows one edit form and one delete button for it. The update route refuses any dose that is not the latest (`latest?.id !== doseId`); the delete route already accepts any dose id of the signed-in owner. The dose table has select, insert, update and delete rules for the owner, and a trigger refuses a second dose with the same drug and date on insert and on update. The cycle day, next-dose-due and the meal plan are all computed from the latest dose.
 
 ## Vision recap
 
-People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetite suppression, muscle-mass loss risk and recurring nausea days, and have no dedicated Polish-language tool linking a dose journal to therapy-aware meal planning. The dose they log sets their cycle day and today's meal plan, so a mistaken or doubled entry quietly gives wrong guidance until it is fixed.
+People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetite suppression, muscle-mass loss risk and recurring nausea days, and have no dedicated Polish-language tool linking a dose journal to therapy-aware meal planning. The dose they log sets their cycle day and today's meal plan, so a mistaken or doubled entry quietly gives wrong guidance until it is fixed, and a wrong entry that is not the latest cannot be reached today.
 
 ## North star
 
-**S-28: Edit a saved dose** — it is the capability the user asked for and the one that proves the PRD guardrail holds (a wrong entry can be corrected and the cycle day and meal plan follow).
+**S-30: Edit any saved dose** — it is the capability that closes Open Roadmap Question 11 and proves the PRD guardrail holds for older doses too (an older entry can be corrected, and the cycle day and meal plan follow whenever the correction changes which dose is the latest).
 
-> A reader-facing note on what "north star" means here: the smallest end-to-end slice whose successful delivery would prove the core of the milestone, placed as early as its Prerequisites allow because everything else only matters if it works. S-28 comes second only because it reuses the duplicate rule from S-27.
+> A reader-facing note on what "north star" means here: the smallest end-to-end slice whose successful delivery would prove the core of the milestone, placed as early as its Prerequisites allow because everything else only matters if it works. S-30 comes after S-29 only because an older dose has to be visible before it can be edited.
 
 ## At a glance
 
-| ID   | Change ID            | Outcome (user can …)                                                                                                           | Prerequisites | PRD refs                 | Status |
-| ---- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------ | ------ |
-| S-27 | dose-duplicate-guard | be stopped from saving a second dose with the same drug and date, with a clear Polish message instead of a silent double entry | —             | MS-02, FR-003, Guardrail | done   |
-| S-28 | dose-edit            | correct the drug or date of a saved dose, and see the cycle day and meal plan follow the corrected dose                        | S-27          | MS-01, FR-003, FR-004    | done   |
+| ID   | Change ID         | Outcome (user can …)                                                                                                                   | Prerequisites | PRD refs              | Status |
+| ---- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------- | ------ |
+| S-29 | dose-history-view | see their saved doses as a list on the dashboard, newest first, with the drug and date of each                                         | —             | MS-01, FR-003         | ready  |
+| S-30 | dose-edit-any     | correct the drug or date of any listed dose, and see the cycle day and meal plan follow the dose that is the latest afterwards         | S-29          | MS-02, FR-003, FR-004 | ready  |
+| S-31 | dose-delete-any   | delete any listed dose, and see the cycle day and meal plan follow the dose that is the latest afterwards (or the empty state if none) | S-29          | MS-03, FR-003, FR-004 | ready  |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
-- Wave 1: S-27.
-- Wave 2: S-28.
+- Wave 1: S-29.
+- Wave 2: S-30 and S-31 (they do not depend on each other).
 
-There is no parallelism in this milestone: S-28 needs the duplicate rule from S-27 so that an edit onto an existing dose is refused by the same rule.
+S-30 and S-31 both change the history list component and the dashboard page, so the orchestrator should serialize them if their accepted plans edit the same file.
 
 ## Baseline
 
-What's already in place in the codebase as of `2026-10-11` (carried from M-6, re-checked against the dose routes, the dashboard query and the database tests).
+What's already in place in the codebase as of `2026-10-12` (carried from M-7, re-checked against the dose routes, the latest-dose query and the dashboard).
 Nothing below needs re-scaffolding.
 
-- **Frontend:** present — Astro SSR with React islands, Tailwind 4 and shadcn/ui; redesigned in M-6 with a build-failing colour scan; the dose form is a shared component used for the first and the following doses.
-- **Backend / API:** present — Astro API routes with zod validation; create and delete routes for doses exist, no update route; error codes are mapped to Polish text from one catalogue and a scan fails on English strings.
-- **Data:** present — Supabase Postgres with RLS; the dose table has select, insert and delete rules, no update rule, and no uniqueness rule; two database tests run in CI (isolation between two accounts, deletion cascade).
+- **Frontend:** present — Astro SSR with React islands, Tailwind 4 and shadcn/ui; the dose form is a shared component; the dashboard has one edit toggle and one delete button for the latest dose.
+- **Backend / API:** present — Astro API routes with zod validation; create, update and delete routes for doses exist; the update route is restricted to the latest dose; error codes are mapped to Polish text from one catalogue and a scan fails on English strings.
+- **Data:** present — Supabase Postgres with RLS; the dose table has owner-only select, insert, update and delete rules and a duplicate-refusing trigger; three database test files run in CI (isolation between two accounts, deletion cascade, update rule).
 - **Auth:** present — Supabase SSR auth, protected routes in middleware.
-- **Deploy / infra:** present — live on Cloudflare Workers (`dozelia`); CI runs lint, unit tests, type check, build, database tests and a smoke test. Migrations reach production by a human step (an earlier migration is still not applied there).
+- **Deploy / infra:** present — live on Cloudflare Workers (`dozelia`); CI runs lint, unit tests, type check, build, database tests and a smoke test. Migrations reach production by a human step (several earlier migrations are still not applied there).
 - **Observability:** partial — platform request logs only.
 - **Tests:** partial — unit tests for pure logic, a database test suite and a smoke test; no end-to-end browser tests.
 
 ## Foundations
 
-(None. The database rules this milestone needs are introduced inside the first slice that uses them: the uniqueness rule in S-27, the update rule in S-28.)
+(None. Every technical element this milestone needs is introduced inside the first slice that uses it: the history query and list in S-29, lifting the latest-only restriction in S-30. No new database rule is expected, because the owner-only update and delete rules already exist.)
 
 ## Slices
 
-### S-27: Stopped from saving the same dose twice
+### S-29: See the dose history
 
-- **Outcome:** user can be stopped from saving a second dose with the same drug and the same date, and sees a clear Polish message, because the database refuses the duplicate and the dose route turns that refusal into a message from the one error catalogue.
-- **Change ID:** `dose-duplicate-guard`
-- **PRD refs:** MS-02, FR-003, Guardrail (a wrong or duplicate dose entry can be corrected)
+- **Outcome:** user can see their saved doses as a list on the dashboard, newest first, with the drug and date of each, because the dashboard now loads the user's doses and not only the latest one.
+- **Change ID:** `dose-history-view`
+- **PRD refs:** MS-01, FR-003
 - **Prerequisites:** —
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:**
-  - Do any production users already have two doses with the same drug and date? Adding the rule must neither fail on those rows nor silently delete health data; how they are handled (keep one, ask the user) needs a decision before the production migration. — Owner: TBD. Block: no.
-  - Resolved by the user's wording: only the same drug and the same date count as a duplicate; two different drugs on the same day are allowed. — Owner: user. Block: no.
-- **Risk:** The rule lives in the database so a double-click or a retry cannot bypass it, and the existing deletion-cascade and isolation tests must still pass; the risk is the migration meeting existing duplicate rows in production.
-- **Status:** done
+  - How many doses does the list show, and is there a "show more"? A user logging weekly has about fifty entries a year; the slice should pick a sensible cap and say so in the plan. — Owner: TBD. Block: no.
+  - The history's Polish wording (heading, empty state, row labels) has no approved constants yet; it should be added to the existing copy catalogue and covered by the English-string scan. — Owner: TBD. Block: no.
+- **Risk:** The cycle day, next-dose-due and meal plan must keep coming from the latest dose and must not change because the list is shown; the list must show only the signed-in user's doses and keep working when the user has none.
+- **Status:** ready
 
-### S-28: Edit a saved dose
+### S-30: Edit any saved dose
 
-- **Outcome:** user can correct the drug or the date of a saved dose, and see the cycle day, next-dose-due and today's meal plan follow the corrected dose, because the stored dose can now be updated by its owner and by no one else.
-- **Change ID:** `dose-edit`
-- **PRD refs:** MS-01, FR-003, FR-004
-- **Prerequisites:** S-27
-- **Parallel with:** —
+- **Outcome:** user can correct the drug or the date of any dose in the history, and see the cycle day, next-dose-due and today's meal plan follow the dose that is the latest after the correction, because the update route no longer refuses a dose that is not the latest.
+- **Change ID:** `dose-edit-any`
+- **PRD refs:** MS-02, FR-003, FR-004
+- **Prerequisites:** S-29
+- **Parallel with:** S-31
 - **Blockers:** —
 - **Unknowns:**
-  - Which doses can be edited: only the latest one (the only one the dashboard shows today) or any past dose? The slice ships for the latest dose; reaching older doses needs a dose history, which is not in the anchors. — Owner: user. Block: no.
-  - The edit screen's Polish wording (button, labels, success message) has no approved constants yet; it should be added to the existing copy catalogue and covered by the English-string scan. — Owner: TBD. Block: no.
-- **Risk:** Adding an update rule to the dose table weakens what the isolation test currently proves (an update by another account changes 0 rows), so the test must be extended to prove the new rule keeps that, with a canary showing it can still fail. An edit to a date that is in the future, or onto an existing drug and date, must be refused by the same rules as a new dose. The cycle day is derived from the latest dose, so an edit that makes a different dose the latest must still give a correct cycle day.
-- **Status:** done
+  - Should one edit form open per row, or one shared form for the selected row? A UI choice that does not change the rules. — Owner: TBD. Block: no.
+- **Risk:** An edit can change which dose is the latest (an older dose moved to a newer date, or the latest moved back), so the cycle day must be proven correct in both directions; the future-date and same-drug-same-date refusals must apply to older doses exactly as to the latest, including an edit onto another existing dose.
+- **Status:** ready
+
+### S-31: Delete any saved dose
+
+- **Outcome:** user can delete any dose in the history, and see the cycle day, next-dose-due and meal plan follow the dose that is the latest afterwards, or the empty "log your first dose" state when none is left, because the delete control is offered for every row and not only the latest one.
+- **Change ID:** `dose-delete-any`
+- **PRD refs:** MS-03, FR-003, FR-004
+- **Prerequisites:** S-29
+- **Parallel with:** S-30
+- **Blockers:** —
+- **Unknowns:**
+  - Does deleting a dose need a confirmation step? Today's delete has none; an older, non-latest dose is easier to hit by mistake in a list. — Owner: TBD. Block: no.
+  - Today the delete button shows only when a weight is set (a recorded follow-up); in a history every row needs it regardless of weight. — Owner: TBD. Block: no.
+- **Risk:** Deleting the latest dose moves the cycle day back to the previous dose, which can make the user look overdue; that is correct behaviour but must be shown, not hidden, and deleting the last remaining dose must land on the empty state without an error.
+- **Status:** ready
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID            | Suggested issue title                                        | Ready for `/10x-plan` | Notes                                |
-| ---------- | -------------------- | ------------------------------------------------------------ | --------------------- | ------------------------------------ |
-| S-27       | dose-duplicate-guard | Refuse a second dose with the same drug and date             | yes                   | Run `/10x-plan dose-duplicate-guard` |
-| S-28       | dose-edit            | Let the user edit a saved dose, keeping cycle and plan right | yes                   | Run `/10x-plan dose-edit`            |
+| Roadmap ID | Change ID         | Suggested issue title                                   | Ready for `/10x-plan` | Notes                             |
+| ---------- | ----------------- | ------------------------------------------------------- | --------------------- | --------------------------------- |
+| S-29       | dose-history-view | Show the dose history on the dashboard                  | yes                   | Run `/10x-plan dose-history-view` |
+| S-30       | dose-edit-any     | Let the user edit any saved dose, not only the latest   | yes                   | Run `/10x-plan dose-edit-any`     |
+| S-31       | dose-delete-any   | Let the user delete any saved dose, not only the latest | yes                   | Run `/10x-plan dose-delete-any`   |
 
 This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Include one row for every `F-NN` and `S-NN`. It should be compact enough to copy into issues, but it must not duplicate the detailed roadmap body.
 
@@ -122,7 +138,7 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 8. **A privacy notice and any data-protection assessment for the health data the app stores still need human legal review.** — Owner: user. Block: no.
 9. **Medical and clinical wording (the safety notice, the protein rule's sources, the tapering disclaimer) is Polish today but has not been read by a Polish-speaking clinician.** — Owner: user. Block: no.
 10. **Pending human checks from M-5: native-speaker read of the Polish messages and browser checks (S-18 rows 1.3, 2.9, 3.6–3.9), and running `npm run emails:apply` so production sends Polish emails (S-19).** — Owner: user. Block: no.
-11. **Should a user be able to see and correct older doses, not only the latest one? The dashboard shows one dose today, so a wrong entry that is not the latest cannot be reached. This would need a dose history and was not in the M-7 anchors.** — Owner: user. Block: no (S-28 ships for the latest dose).
+11. **(Resolved 2026-10-12.)** Yes: M-8 (`dose-history`) adds a dose history and lets the user edit and delete older doses. — Owner: user. Block: no.
 12. **Do existing production doses contain duplicates (same user, drug and date), and how should they be handled when the duplicate rule is applied?** — Owner: TBD. Block: no (to settle before the S-27 migration reaches production).
 
 ## Parked
