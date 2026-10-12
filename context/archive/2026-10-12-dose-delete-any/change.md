@@ -1,10 +1,10 @@
 ---
 change_id: dose-delete-any
 title: Delete any saved dose from the history
-status: impl_reviewed
+status: archived
 created: 2026-10-12
 updated: 2026-10-12
-archived_at: null
+archived_at: 2026-10-12T09:20:14Z
 ---
 
 ## Notes
