@@ -42,10 +42,10 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID            | Outcome (user can …)                                                                                                           | Prerequisites | PRD refs                 | Status |
-| ---- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------ | ------ |
-| S-27 | dose-duplicate-guard | be stopped from saving a second dose with the same drug and date, with a clear Polish message instead of a silent double entry | —             | MS-02, FR-003, Guardrail | done   |
-| S-28 | dose-edit            | correct the drug or date of a saved dose, and see the cycle day and meal plan follow the corrected dose                        | S-27          | MS-01, FR-003, FR-004    | ready  |
+| ID   | Change ID            | Outcome (user can …)                                                                                                           | Prerequisites | PRD refs                 | Status      |
+| ---- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------ | ----------- |
+| S-27 | dose-duplicate-guard | be stopped from saving a second dose with the same drug and date, with a clear Polish message instead of a silent double entry | —             | MS-02, FR-003, Guardrail | done        |
+| S-28 | dose-edit            | correct the drug or date of a saved dose, and see the cycle day and meal plan follow the corrected dose                        | S-27          | MS-01, FR-003, FR-004    | in-progress |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
@@ -99,7 +99,7 @@ Nothing below needs re-scaffolding.
   - Which doses can be edited: only the latest one (the only one the dashboard shows today) or any past dose? The slice ships for the latest dose; reaching older doses needs a dose history, which is not in the anchors. — Owner: user. Block: no.
   - The edit screen's Polish wording (button, labels, success message) has no approved constants yet; it should be added to the existing copy catalogue and covered by the English-string scan. — Owner: TBD. Block: no.
 - **Risk:** Adding an update rule to the dose table weakens what the isolation test currently proves (an update by another account changes 0 rows), so the test must be extended to prove the new rule keeps that, with a canary showing it can still fail. An edit to a date that is in the future, or onto an existing drug and date, must be refused by the same rules as a new dose. The cycle day is derived from the latest dose, so an edit that makes a different dose the latest must still give a correct cycle day.
-- **Status:** ready
+- **Status:** in-progress
 
 ## Backlog Handoff
 

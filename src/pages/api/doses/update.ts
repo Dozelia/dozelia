@@ -33,7 +33,13 @@ export const POST: APIRoute = async (context) => {
 
   const { dose_id: doseId, drug: parsedDrug, dose_date: parsedDoseDate } = parsed.data;
 
-  const { data: latest } = await latestDoseQuery(supabase);
+  const { data: latest, error: latestError } = await latestDoseQuery(supabase);
+  if (latestError) {
+    // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the URL
+    console.error("dose latest lookup failed", { code: latestError.code, message: latestError.message });
+    return context.redirect("/dashboard?error=save_failed");
+  }
+
   if (latest?.id !== doseId) {
     return context.redirect("/dashboard?error=dose_invalid");
   }

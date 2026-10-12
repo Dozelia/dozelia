@@ -57,3 +57,10 @@
 - **Problem**: When two utilities set the same property (`text-sm` vs `text-base`, `ring-[3px]` vs `ring-0`, `dark:bg-*` vs `disabled:bg-*`), the one emitted later in the built CSS wins, not the one written last. The override is silently lost. dashboard-redesign impl-review F2: a disabled dark button kept its destructive fill. redesign-entry-screens impl-review F1: `class:list` kept Topbar buttons at 14 px and stacked a 3 px ring on the focus outline.
 - **Rule**: Join variant output and overrides only with `cn()` from `@/lib/utils` (never `class:list` arrays or string concatenation). When an override must beat a variant-prefixed class (`dark:hover:`, `disabled:`), add the same-prefix override too.
 - **Applies to**: implement, impl-review
+
+## Prove each pgTAP guard fails when only its own rule is weakened
+
+- **Context**: pgTAP isolation and cascade tests in `supabase/tests/database/` (`rls_isolation.test.sql`, `account_deletion_cascade.test.sql`, `dose_duplicate_guard.test.sql`) and their canaries, whenever a new policy clause, trigger or constraint is added.
+- **Problem**: Assertions and canaries pass for a reason other than the rule they claim to prove, so the rule could be removed with the suite still green. rls-isolation-proof plan-review F1 (one canary covered only the select detector), account-deletion-cascade-proof impl-review F3 (vacuous empty check), dose-edit plan-review F1 (WITH CHECK canary vacuous next to an open-update canary) and dose-edit impl-review F2 (the 42501 re-assignment assertion stays green with `with check (true)` because `doses_select_own` also rejects the moved row).
+- **Rule**: For every new pgTAP assertion that guards a policy clause, trigger or constraint, weaken only that rule (canary or a recorded local sanity run) and confirm the assertion turns red; if another policy also blocks the case, say so in a test comment instead of claiming the assertion proves the clause.
+- **Applies to**: plan, implement, impl-review

@@ -29,9 +29,21 @@ FOLLOW-UP: the migration reaches production only by a human step; applying it is
 - implement — Phase 2 manual 2.6–2.9 verified via `npm run preview` (local Supabase, .env temporary, removed) + curl with two throwaway admin-created accounts, both deleted via /api/account/delete (0 left): latest edit → `?success=dose_updated`, dashboard shows "Zapisano zmiany w dawce." + Wegovy + "Popraw tę dawkę"; future date → `date_in_future`; duplicate → `dose_duplicate`; non-latest id → `dose_invalid`; DB rows unchanged after each; second account's POST with first's id → `dose_invalid`, row unchanged; moving the latest dose 20 days back made the dashboard show the ozempic dose (logged 8 days earlier) as "Dzień 9", matching doseCycleStatus.
 - implement — Phase 2 commit message → approved as proposed (Recommended).
 
+- impl-review — How to proceed after the review is saved? → Triage findings now — auto-answered per lead's triage rule (no option labelled Recommended).
+- impl-review — F1 latest-dose lookup error ignored (WARNING, LOW) → Fix now — lead rule: fix WARNING with LOW/MEDIUM impact; logs and redirects `save_failed`.
+- impl-review — F2 42501 assertion does not prove the migration's WITH CHECK (OBSERVATION) → Record as lesson — same class in rls-isolation-proof plan-review F1, account-deletion-cascade-proof impl-review F3, dose-edit plan-review F1.
+- impl-review — F2 lesson: "Approve this entry?" → Approve — Rule/Applies-to written from the recurring pattern.
+- impl-review — F2 "Lesson saved. Also apply the fix to the current code?" → No — lesson only — no option Recommended; smallest scope, the outcome (owner cannot re-assign a dose) is still protected by doses_select_own + WITH CHECK.
+- impl-review — F3 latest-only is an app guard; owner may update any own column via REST (OBSERVATION) → Skip — no matching class in lessons.md or other reviews.
+- impl-review — F4 disclosure cue / form accessible names (OBSERVATION) → Skip — no matching class; added to NEEDS HUMAN CHECK 2.10.
+- impl-review — F5 unit test re-implements ordering (OBSERVATION) → Skip — no matching class; real ordering proven in pgTAP.
+- impl-review — Roadmap S-28 status edit left uncommitted by implement (`in-progress`) → committed as-is with the review — lead asked to commit it; closing to `done` belongs to archive/lead.
+
+FOLLOW-UP: the doses UPDATE policy allows an owner to change any own column (e.g. `created_at`, which breaks the latest-dose tiebreak) through the REST API; a column-level `grant update (drug, dose_date)` would narrow it (impl-review F3).
+
 ## NEEDS HUMAN CHECK
 
-- 2.10 (browser user): sign in, open dashboard, click "Popraw tę dawkę" → form is prefilled with the latest dose's drug and date; change the date, "Zapisz zmiany" → success alert "Zapisano zmiany w dawce."; check keyboard focus on the summary/form and layout at phone width (~375px).
+- 2.10 (browser user): sign in, open dashboard, click "Popraw tę dawkę" → form is prefilled with the latest dose's drug and date; change the date, "Zapisz zmiany" → success alert "Zapisano zmiany w dawce."; check keyboard focus on the summary/form and layout at phone width (~375px). Also check (impl-review F4): the summary shows a visible open/closed cue (flex summary drops the native marker), a screen reader can tell the edit form from the next-dose form, and after a refused edit (e.g. future date) the error is understandable with the disclosure closed.
 - 2.11 (native Polish speaker): confirm the strings "Popraw tę dawkę", "Zapisz zmiany", "Zapisano zmiany w dawce." (src/lib/errors.ts SUCCESS_MESSAGES / DOSE_EDIT_COPY).
 
 FOLLOW-UP: the migration 20261012130000_doses_update_own.sql was applied to the shared local DB only; production needs a human `supabase db push`/apply step.
