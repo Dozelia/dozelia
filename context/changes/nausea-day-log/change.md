@@ -1,7 +1,7 @@
 ---
 change_id: nausea-day-log
 title: Save the nausea day
-status: implemented
+status: impl_reviewed
 created: 2026-10-12
 updated: 2026-10-12
 archived_at: null
