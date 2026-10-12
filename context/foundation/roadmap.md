@@ -3,7 +3,7 @@ project: "Dozelia"
 version: 1
 status: draft
 created: 2026-09-23
-updated: 2026-10-11
+updated: 2026-10-12
 prd_version: 1
 main_goal: quality
 top_blocker: time
@@ -42,10 +42,10 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID            | Outcome (user can …)                                                                                                           | Prerequisites | PRD refs                 | Status      |
-| ---- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------ | ----------- |
-| S-27 | dose-duplicate-guard | be stopped from saving a second dose with the same drug and date, with a clear Polish message instead of a silent double entry | —             | MS-02, FR-003, Guardrail | in-progress |
-| S-28 | dose-edit            | correct the drug or date of a saved dose, and see the cycle day and meal plan follow the corrected dose                        | S-27          | MS-01, FR-003, FR-004    | proposed    |
+| ID   | Change ID            | Outcome (user can …)                                                                                                           | Prerequisites | PRD refs                 | Status |
+| ---- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------ | ------ |
+| S-27 | dose-duplicate-guard | be stopped from saving a second dose with the same drug and date, with a clear Polish message instead of a silent double entry | —             | MS-02, FR-003, Guardrail | done   |
+| S-28 | dose-edit            | correct the drug or date of a saved dose, and see the cycle day and meal plan follow the corrected dose                        | S-27          | MS-01, FR-003, FR-004    | ready  |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
@@ -85,7 +85,7 @@ Nothing below needs re-scaffolding.
   - Do any production users already have two doses with the same drug and date? Adding the rule must neither fail on those rows nor silently delete health data; how they are handled (keep one, ask the user) needs a decision before the production migration. — Owner: TBD. Block: no.
   - Resolved by the user's wording: only the same drug and the same date count as a duplicate; two different drugs on the same day are allowed. — Owner: user. Block: no.
 - **Risk:** The rule lives in the database so a double-click or a retry cannot bypass it, and the existing deletion-cascade and isolation tests must still pass; the risk is the migration meeting existing duplicate rows in production.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-28: Edit a saved dose
 
@@ -99,14 +99,14 @@ Nothing below needs re-scaffolding.
   - Which doses can be edited: only the latest one (the only one the dashboard shows today) or any past dose? The slice ships for the latest dose; reaching older doses needs a dose history, which is not in the anchors. — Owner: user. Block: no.
   - The edit screen's Polish wording (button, labels, success message) has no approved constants yet; it should be added to the existing copy catalogue and covered by the English-string scan. — Owner: TBD. Block: no.
 - **Risk:** Adding an update rule to the dose table weakens what the isolation test currently proves (an update by another account changes 0 rows), so the test must be extended to prove the new rule keeps that, with a canary showing it can still fail. An edit to a date that is in the future, or onto an existing drug and date, must be refused by the same rules as a new dose. The cycle day is derived from the latest dose, so an edit that makes a different dose the latest must still give a correct cycle day.
-- **Status:** proposed
+- **Status:** ready
 
 ## Backlog Handoff
 
 | Roadmap ID | Change ID            | Suggested issue title                                        | Ready for `/10x-plan` | Notes                                |
 | ---------- | -------------------- | ------------------------------------------------------------ | --------------------- | ------------------------------------ |
 | S-27       | dose-duplicate-guard | Refuse a second dose with the same drug and date             | yes                   | Run `/10x-plan dose-duplicate-guard` |
-| S-28       | dose-edit            | Let the user edit a saved dose, keeping cycle and plan right | no                    | Needs S-27's duplicate rule          |
+| S-28       | dose-edit            | Let the user edit a saved dose, keeping cycle and plan right | yes                   | Run `/10x-plan dose-edit`            |
 
 This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Include one row for every `F-NN` and `S-NN`. It should be compact enough to copy into issues, but it must not duplicate the detailed roadmap body.
 
@@ -176,3 +176,4 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **S-25: user can edit their profile, delete their account and read the tapering plan in the new design, in all seven interactive states** — Archived 2026-10-11 → `context/archive/2026-10-11-redesign-profile-and-taper/`. Lesson: —. Note: manual rows 2.11–2.13 and 3.15–3.20 (browser checks of fidelity to the prototype, the disclaimer, focus and hover, client field errors, the saving state, checkbox rows and the account-deletion confirmation in both themes) still need a human; wording was proven byte-identical by a 15-state before/after capture. Follow-ups: the tapering page shows doses with a dot instead of pl-PL decimals (a pre-existing wording-rule violation, to be fixed in a wording change), the copy gate flags English words inside Tailwind class names, and the colour gate does not cover these files until S-26.
 - **S-24: user can sign in, sign up, confirm their email and see the home page in the new design, in all seven interactive states** — Archived 2026-10-11 → `context/archive/2026-10-11-redesign-entry-screens/`. Lesson: merge shared variant classes through `cn()` (`context/foundation/lessons.md`). Note: manual rows 2.9–2.12 and 3.16–3.19 (browser checks of fidelity to the prototype, hover and focus, field errors and the loading state, 44 px targets, the OS theme with no light flash, and the missing-config banner) still need a human; wording and form attributes were proven byte-identical by a 15-state before/after capture. S-25 merged first on purpose: until then `/profile` would have been illegible on the old dark page, because it shared the restyled auth field.
 - **S-26: user can rely on the app staying consistent, because a scan over every screen and component fails the build when a hard-coded colour is added** — Archived 2026-10-11 → `context/archive/2026-10-11-ui-literal-gate/`. Lesson: —. Note: before the cleanup the scan over all 29 `.astro` and `.tsx` files under `src/` found 4 literals, all in the unused `LibBadge.astro`, now swapped to tokens; the final count is 0 with an empty allow-list (a stale or under-counted entry fails the test), the walk discovers files itself, the warning-as-text guard covers every file, and the unused `bg-cosmic` utility was deleted. No manual checks. Follow-up: `LibBadge.astro` is imported nowhere and could be deleted.
+- **S-27: user can be stopped from saving a second dose with the same drug and date, with a clear Polish message instead of a silent double entry** — Archived 2026-10-12 → `context/archive/2026-10-11-dose-duplicate-guard/`. Lesson: —. Note: the rule is a database trigger (not a unique index), so existing production duplicates are left untouched; manual rows 2.9 (browser: submit the dose form twice, the dashboard error alert shows the Polish message) and 2.10 (native speaker confirms "Dawka tego leku z tą datą jest już zapisana.") still need a human. Follow-ups: the migrations `20261011120000` and `20261012120000` are applied to production only by a human step; a human runs the read-only duplicate count from the plan's Migration Notes against production and the product owner decides how to handle any duplicates found (Open Question 12).
