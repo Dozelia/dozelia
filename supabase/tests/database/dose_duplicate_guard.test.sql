@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(20);
+select plan(22);
 
 insert into auth.users (id, instance_id, aud, role, email, created_at, updated_at)
 values
@@ -107,6 +107,14 @@ select is((select id from public.doses order by dose_date desc, created_at desc 
 update public.doses set dose_date = '2026-02-20' where id = 'aaaaaaaa-3333-0000-0000-000000000002';
 select is((select id from public.doses order by dose_date desc, created_at desc limit 1), 'aaaaaaaa-3333-0000-0000-000000000001'::uuid,
   'after moving mounjaro to an earlier date the ozempic dose is the latest');
+-- Older dose (mounjaro, now 2026-02-20) edited: onto the latest's key is refused by the S-27 trigger.
+select throws_ok(
+  $$update public.doses set drug = 'ozempic', dose_date = '2026-03-01' where id = 'aaaaaaaa-3333-0000-0000-000000000002'$$,
+  '23505', 'doses_same_drug_date',
+  'A moving an older dose onto the latest dose key is refused');
+update public.doses set dose_date = '2026-03-05' where id = 'aaaaaaaa-3333-0000-0000-000000000002';
+select is((select id from public.doses order by dose_date desc, created_at desc limit 1), 'aaaaaaaa-3333-0000-0000-000000000002'::uuid,
+  'after moving the older mounjaro dose to a newer date it is the latest');
 
 reset role;
 
