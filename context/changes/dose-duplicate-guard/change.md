@@ -1,9 +1,9 @@
 ---
 change_id: dose-duplicate-guard
 title: Refuse a second dose with the same drug and date
-status: implemented
+status: impl_reviewed
 created: 2026-10-11
-updated: 2026-10-11
+updated: 2026-10-12
 archived_at: null
 ---
 

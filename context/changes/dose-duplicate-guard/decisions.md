@@ -25,6 +25,12 @@ FOLLOW-UP: the migration reaches production only by a human step (roadmap Baseli
 - implement — Phase 2 gate evidence: `npm test` 200 pass; lint clean; `astro check` 0 errors; `npm run build` ok; `npm run test:db` PASS.
 - implement — Manual 2.6/2.7/2.8 verified by agent via `npm run preview` (port 4399, local Supabase, throwaway account, deleted afterwards via /api/account/delete): dose1 → `?success=1`; same drug+date → `/dashboard?error=dose_duplicate` and dashboard HTML contains the Polish message; mounjaro same day → `?success=1`; 6 parallel POSTs same key → exactly 1 `?success=1`, 5 `?error=dose_duplicate` (so exactly one row). Ticked with this evidence. (Row count after the account deletion could not be queried, the cascade removed it; the redirect counts are the evidence for "one dose remains".)
 
+- impl-review — How to proceed after the saved report? → "Triage findings now" — the lead's run requires triage; no option was labelled Recommended, so the smallest complete path was chosen.
+- impl-review — F1 (WARNING, LOW) unchanged-key update of a legacy duplicate refused → fixed: forward migration `20261012120000_doses_refuse_duplicate_skip_unchanged_key.sql` that skips the check when the key is unchanged, plus a pgTAP assertion. Reproduced the failure in psql before the fix; `npm run test:db` PASS (55) after.
+- impl-review — F2 (OBSERVATION) every 23505 maps to dose_duplicate → skipped: no same class in lessons.md or other reviews.
+- impl-review — F3 (OBSERVATION) index built without CONCURRENTLY → skipped: same reason; the table is small and migrations run in a transaction.
+- impl-review — roadmap.md S-27 status edit (in-progress) left uncommitted by implement → committed with the review fixes, as the lead instructed.
+
 ## NEEDS HUMAN CHECK
 
 - 2.9 (browser user): sign in, save an Ozempic dose for a date, submit the dose form again with the same drug and date; the dashboard error alert must show "Dawka tego leku z tą datą jest już zapisana."

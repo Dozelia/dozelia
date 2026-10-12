@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(13);
+select plan(14);
 
 insert into auth.users (id, instance_id, aud, role, email, created_at, updated_at)
 values
@@ -67,6 +67,9 @@ select is((select count(*)::int from public.doses where user_id = 'aaaaaaaa-0000
 
 -- ===== Update path (no update policy exists, so superuser) =====
 reset role;
+select lives_ok(
+  $$update public.doses set dose_date = '2026-02-01' where id = 'aaaaaaaa-2222-0000-0000-000000000002'$$,
+  'an update that keeps the key of a legacy duplicate is allowed');
 select throws_ok(
   $$update public.doses set dose_date = '2026-01-01' where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a' and drug = 'ozempic' and dose_date = '2026-01-02'$$,
   '23505', 'doses_same_drug_date',
