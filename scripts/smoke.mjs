@@ -64,6 +64,13 @@ function captureWeightIds(body) {
   ].map((match) => match[1]);
 }
 
+// "checked" / "unchecked" for the dashboard's nausea checkbox, null when it is not rendered (no plan shown).
+function nauseaCheckbox(body) {
+  const input = body.match(/<input[^>]*name="nausea"[^>]*>/)?.[0];
+  if (!input) return null;
+  return /\schecked(\s|=|>|\/)/.test(input) ? "checked" : "unchecked";
+}
+
 const steps = [
   ["home renders", () => request("/"), { status: 200 }],
   ["dashboard redirects anonymous user", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
@@ -111,6 +118,44 @@ const steps = [
     "log a newer Ozempic dose",
     () => request("/api/doses", { method: "POST", form: { drug: "ozempic", dose_date: warsawDateDaysAgo(3) } }),
     { status: 302, location: "/dashboard?success=1" },
+  ],
+  [
+    "save the profile weight so the dashboard shows a plan",
+    () => request("/api/profile", { method: "POST", form: { weight: "82.5", goal_weight: "" } }),
+    { status: 302, location: "/profile?success=1" },
+  ],
+  [
+    "nausea checkbox starts unchecked",
+    () => request("/dashboard"),
+    { status: 200, check: (actual) => nauseaCheckbox(actual.body) === "unchecked" },
+  ],
+  [
+    "save nausea for today",
+    () => request("/api/nausea", { method: "POST", form: { nausea: "1" } }),
+    { status: 302, location: "/dashboard?success=nausea_saved" },
+  ],
+  [
+    "dashboard shows the nausea checkbox checked",
+    () => request("/dashboard?success=nausea_saved"),
+    {
+      status: 200,
+      bodyIncludes: "Zapisano nudności na dziś.",
+      check: (actual) => nauseaCheckbox(actual.body) === "checked",
+    },
+  ],
+  [
+    "clear nausea for today",
+    () => request("/api/nausea", { method: "POST", form: {} }),
+    { status: 302, location: "/dashboard?success=nausea_cleared" },
+  ],
+  [
+    "dashboard shows the nausea checkbox unchecked again",
+    () => request("/dashboard?success=nausea_cleared"),
+    {
+      status: 200,
+      bodyIncludes: "Usunięto nudności z dzisiaj.",
+      check: (actual) => nauseaCheckbox(actual.body) === "unchecked",
+    },
   ],
   [
     "history rows offer delete and keep their edit forms",

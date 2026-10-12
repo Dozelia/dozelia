@@ -25,6 +25,8 @@ export const ERROR_MESSAGES = {
   weight_required: "Podaj swoją wagę.",
   weight_format: "Podaj liczbę z co najwyżej jedną cyfrą po przecinku.",
   weight_range: "Podaj wartość od 30 do 300 kg.",
+  nausea_invalid: "Nieprawidłowy wpis nudności.",
+  nausea_save_failed: "Nie udało się zapisać nudności. Spróbuj ponownie.",
   email_required: "Podaj adres e-mail.",
   password_required: "Podaj hasło.",
   password_confirm_required: "Powtórz hasło.",
@@ -40,6 +42,8 @@ export const SUCCESS_MESSAGES = {
   weight_saved: "Zapisano pomiar.",
   weight_updated: "Zapisano zmiany w pomiarze.",
   weight_deleted: "Usunięto pomiar.",
+  nausea_saved: "Zapisano nudności na dziś.",
+  nausea_cleared: "Usunięto nudności z dzisiaj.",
 } as const;
 
 export const DOSE_EDIT_COPY = {

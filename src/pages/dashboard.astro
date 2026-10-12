@@ -3,6 +3,7 @@ import Layout from "@/layouts/Layout.astro";
 import { DOSE_EDIT_COPY, WEIGHT_LOG_COPY, errorMessage, successMessage } from "@/lib/errors";
 import { doseHistoryQuery, doseHistoryView, latestDoseQuery } from "@/lib/services/doses";
 import { createClient } from "@/lib/supabase";
+import { isNauseaToday, nauseaTodayQuery } from "@/lib/services/nausea";
 import { filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS, MEAL_PLAN_DISCLAIMER } from "@/lib/services/mealplan";
 import {
   proteinTargetForProfile,
@@ -39,18 +40,22 @@ let dose: Dose | null = null;
 let meals: Meal[] = [];
 let doseHistory: Dose[] = [];
 let historyTruncated = false;
+let nausea = false;
+const todayIso = todayInWarsaw(new Date());
 
 if (supabase && user) {
-  const [{ data: profileData }, { data: doseData }, { data: mealsData }, { data: historyData }] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("weight, goal_weight, dietary_exclusions, doctor_advised_different_protein")
-      .eq("id", user.id)
-      .single(),
-    latestDoseQuery(supabase),
-    supabase.from("meals").select("id, name, protein_g, description, dietary_tags, nausea_friendly"),
-    doseHistoryQuery(supabase),
-  ]);
+  const [{ data: profileData }, { data: doseData }, { data: mealsData }, { data: historyData }, { data: nauseaData }] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select("weight, goal_weight, dietary_exclusions, doctor_advised_different_protein")
+        .eq("id", user.id)
+        .single(),
+      latestDoseQuery(supabase),
+      supabase.from("meals").select("id, name, protein_g, description, dietary_tags, nausea_friendly"),
+      doseHistoryQuery(supabase),
+      nauseaTodayQuery(supabase, todayIso),
+    ]);
 
   const profileRow: ProfileRow | null = profileData;
   if (profileRow) {
@@ -61,16 +66,16 @@ if (supabase && user) {
   dose = doseData;
   meals = mealsData ?? [];
   ({ doses: doseHistory, truncated: historyTruncated } = doseHistoryView(historyData));
+  // A failed or empty lookup means "not saved": the checkbox stays unticked and the plan unchanged.
+  nausea = isNauseaToday(nauseaData);
 }
 
-const nausea = Astro.url.searchParams.get("nausea") === "1";
 const success = successMessage(Astro.url.searchParams.get("success"));
 const error = errorMessage(Astro.url.searchParams.get("error"));
 
 const showWeightPrompt = weight === null;
 const showPlan = dose !== null && weight !== null;
 
-const todayIso = todayInWarsaw(new Date());
 const cycle = dose ? doseCycleStatus(dose, todayIso) : null;
 
 let proteinTarget: ProteinTarget | null = null;
@@ -301,7 +306,7 @@ const proteinRuleText =
                 <p class:list={cn("text-muted-foreground", NOTE)}>{PROTEIN_CARD_NOTES.notReviewed}</p>
               </div>
 
-              <form method="GET" action="/dashboard" data-nausea-form>
+              <form method="POST" action="/api/nausea" data-nausea-form>
                 <label
                   class:list={`border-input bg-card text-foreground hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-secondary has-[:checked]:text-secondary-foreground flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border-2 px-4 py-3 text-[17px] font-medium has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-ring`}
                 >
