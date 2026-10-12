@@ -150,7 +150,7 @@ None — no data or URL format change.
 
 #### Manual
 
-- [x] 1.6 Signed in, `/taper?drug=ozempic&dose=0.25` HTML shows option text "0,25 mg" with `value="0.25"`, and the schedule cell "0,25 mg, raz w tygodniu" — 3f9a472
-- [x] 1.7 Signed in, `/taper?drug=mounjaro&dose=12.5` shows "12,5 mg, raz w tygodniu", "7,5 mg, raz w tygodniu", "2,5 mg, raz w tygodniu" and the 12,5 option selected — 3f9a472
-- [x] 1.8 Before/after text capture of `/taper?drug=wegovy&dose=2.4` differs only in decimal separators — 3f9a472
+- [ ] 1.6 Signed in, `/taper?drug=ozempic&dose=0.25` HTML shows option text "0,25 mg" with `value="0.25"`, and the schedule cell "0,25 mg, raz w tygodniu"
+- [ ] 1.7 Signed in, `/taper?drug=mounjaro&dose=12.5` shows "12,5 mg, raz w tygodniu", "7,5 mg, raz w tygodniu", "2,5 mg, raz w tygodniu" and the 12,5 option selected
+- [ ] 1.8 Before/after text capture of `/taper?drug=wegovy&dose=2.4` differs only in decimal separators
 - [ ] 1.9 In a browser, choosing a dose and submitting "Pokaż harmonogram" still loads the matching schedule

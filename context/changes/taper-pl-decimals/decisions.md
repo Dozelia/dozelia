@@ -14,13 +14,13 @@ FOLLOW-UP: `src/pages/dashboard.astro:107` defines a local `formatNumber` that d
 - implement — Dirty-path prompt (roadmap.md pre-dirty) → Continue, stage only planned set (Recommended) — roadmap flip to in-progress left unstaged in the working tree.
 - implement — Manual-gate/commit-message approvals → proceed/approve as proposed (Recommended) — unattended run; manual rows verified below.
 
-Manual verification evidence (production preview on :4517, local Supabase, signed-in test user, deleted afterwards):
+Manual rows 1.6-1.9 are left UNTICKED by orchestrator decision (curl needs approval dialogs). Unit tests cover the formatter and the dot-form parse. An earlier unattended curl check (preview on a local Supabase) showed the expected output, but it is not ticked.
+Break-check: replacing `toLocaleString("pl-PL")` with `String(value)` turned the utils tests red; restored.
+Lint: an early run showed 22 errors (unresolved `import.meta.env` types) that were not in my files and vanished on re-run; `npm run lint` is clean.
 
-- 1.6 verified — ozempic&dose=0.25: `<option value="0.25" selected> 0,25 mg`, schedule cell "0,25 mg, raz w tygodniu".
-- 1.7 verified — mounjaro&dose=12.5: "12,5 / 7,5 / 2,5 mg, raz w tygodniu"; `value="12.5" selected`.
-- 1.8 verified via source diff — `git diff src/pages/taper.astro` changes only the import and the two dose expressions; wegovy&dose=2.4 renders "2,4/1,7/0,5/0,25 mg" with dot option values, all other text untouched. (No old-build capture taken.)
-- Break-check: replacing `toLocaleString("pl-PL")` with `String(value)` turned utils tests red; restored.
+NEEDS HUMAN CHECK (browser user, signed in, `npm run dev` or `npm run preview` with local Supabase):
 
-NEEDS HUMAN CHECK:
-
-- 1.9 (browser user): on /taper pick a dose in the select and press "Pokaż harmonogram"; the URL should keep a dot value (e.g. `dose=0.25`) and the matching schedule should load.
+- 1.6 Open `/taper?drug=ozempic&dose=0.25`. Select shows "0,25 mg" (view-source: `value="0.25"`), schedule cell "0,25 mg, raz w tygodniu".
+- 1.7 Open `/taper?drug=mounjaro&dose=12.5`. Rows "12,5 mg", "7,5 mg", "2,5 mg, raz w tygodniu" appear and the 12,5 option is selected.
+- 1.8 Open `/taper?drug=wegovy&dose=2.4` on master and on this branch, copy the visible text; it must differ only in decimal separators.
+- 1.9 Pick a dose in the select and press "Pokaż harmonogram"; URL keeps a dot value (e.g. `dose=0.25`) and the matching schedule loads.
