@@ -1,7 +1,7 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import { DOSE_EDIT_COPY, errorMessage, successMessage } from "@/lib/errors";
-import { latestDoseQuery } from "@/lib/services/doses";
+import { doseHistoryQuery, doseHistoryView, latestDoseQuery } from "@/lib/services/doses";
 import { createClient } from "@/lib/supabase";
 import { filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS, MEAL_PLAN_DISCLAIMER } from "@/lib/services/mealplan";
 import {
@@ -13,6 +13,7 @@ import {
 } from "@/lib/services/protein";
 import { CYCLE_DISCLAIMER, doseCycleStatus, LONG_GAP_WARNING, todayInWarsaw } from "@/lib/services/cycle";
 import { DRUG_CYCLE_RULES, DRUG_LABELS } from "@/lib/drugs";
+import DoseHistory from "@/components/DoseHistory.astro";
 import DoseLogForm from "@/components/DoseLogForm.astro";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -36,9 +37,11 @@ let dietaryExclusions: DietaryExclusion[] = [];
 let doctorAdvisedDifferentProtein = false;
 let dose: Dose | null = null;
 let meals: Meal[] = [];
+let doseHistory: Dose[] = [];
+let historyTruncated = false;
 
 if (supabase && user) {
-  const [{ data: profileData }, { data: doseData }, { data: mealsData }] = await Promise.all([
+  const [{ data: profileData }, { data: doseData }, { data: mealsData }, { data: historyData }] = await Promise.all([
     supabase
       .from("profiles")
       .select("weight, goal_weight, dietary_exclusions, doctor_advised_different_protein")
@@ -46,6 +49,7 @@ if (supabase && user) {
       .single(),
     latestDoseQuery(supabase),
     supabase.from("meals").select("id, name, protein_g, description, dietary_tags, nausea_friendly"),
+    doseHistoryQuery(supabase),
   ]);
 
   const profileRow: ProfileRow | null = profileData;
@@ -56,6 +60,7 @@ if (supabase && user) {
   }
   dose = doseData;
   meals = mealsData ?? [];
+  ({ doses: doseHistory, truncated: historyTruncated } = doseHistoryView(historyData));
 }
 
 const nausea = Astro.url.searchParams.get("nausea") === "1";
@@ -349,18 +354,13 @@ const proteinRuleText =
               <AlertDescription>{proteinTarget.message}</AlertDescription>
             </Alert>
           ) : null}
-
-          <form method="POST" action="/api/doses/delete">
-            <input type="hidden" name="dose_id" value={dose?.id} />
-            <Button type="submit" variant="destructive" size="touch" className="w-full dark:bg-destructive">
-              Usuń tę dawkę
-            </Button>
-          </form>
         </Card>
       ) : null}
 
       <div class:list={["flex min-w-0 flex-col gap-4 md:gap-6", showPlan && "md:col-start-1 md:row-start-2"]}>
         {dose ? <DoseLogForm todayIso={todayIso} defaultDrug={dose.drug} submitLabel="Zapisz kolejną dawkę" /> : null}
+
+        <DoseHistory doses={doseHistory} truncated={historyTruncated} todayIso={todayIso} />
 
         <div class="flex flex-col items-start gap-1">
           <a href="/profile" class:list={NAV_LINK}>

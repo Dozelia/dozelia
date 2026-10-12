@@ -9,7 +9,7 @@ main_goal: quality
 top_blocker: time
 milestone_id: dose-history
 milestone_seq: 8
-milestone_status: open
+milestone_status: done
 ---
 
 # Roadmap: Dozelia
@@ -20,7 +20,7 @@ milestone_status: open
 
 ## Milestone
 
-**M-8: Dose history** — Status: open
+**M-8: Dose history** — Status: done
 
 - **Intent:** Make every saved dose reachable, not only the latest one: show the user their dose history and let them correct or delete an older dose, with the cycle day, next-dose-due and the meal plan staying right whichever dose is the latest afterwards. This finishes the PRD guardrail that a wrong or duplicate dose entry can be corrected without a lasting mismatch between the therapy cycle day and the meal plan; M-7 delivered it only for the latest dose.
 - **Source materials:** user description (anchors below), Open Roadmap Question 11, and the PRD guardrail in `context/foundation/prd.md` (v1, `## Success Criteria` → Guardrails). No PRD requirement changes.
@@ -45,9 +45,9 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 | ID   | Change ID         | Outcome (user can …)                                                                                                                   | Prerequisites | PRD refs              | Status |
 | ---- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------- | ------ |
-| S-29 | dose-history-view | see their saved doses as a list on the dashboard, newest first, with the drug and date of each                                         | —             | MS-01, FR-003         | ready  |
-| S-30 | dose-edit-any     | correct the drug or date of any listed dose, and see the cycle day and meal plan follow the dose that is the latest afterwards         | S-29          | MS-02, FR-003, FR-004 | ready  |
-| S-31 | dose-delete-any   | delete any listed dose, and see the cycle day and meal plan follow the dose that is the latest afterwards (or the empty state if none) | S-29          | MS-03, FR-003, FR-004 | ready  |
+| S-29 | dose-history-view | see their saved doses as a list on the dashboard, newest first, with the drug and date of each                                         | —             | MS-01, FR-003         | done   |
+| S-30 | dose-edit-any     | correct the drug or date of any listed dose, and see the cycle day and meal plan follow the dose that is the latest afterwards         | S-29          | MS-02, FR-003, FR-004 | done   |
+| S-31 | dose-delete-any   | delete any listed dose, and see the cycle day and meal plan follow the dose that is the latest afterwards (or the empty state if none) | S-29          | MS-03, FR-003, FR-004 | done   |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
@@ -87,7 +87,7 @@ Nothing below needs re-scaffolding.
   - How many doses does the list show, and is there a "show more"? A user logging weekly has about fifty entries a year; the slice should pick a sensible cap and say so in the plan. — Owner: TBD. Block: no.
   - The history's Polish wording (heading, empty state, row labels) has no approved constants yet; it should be added to the existing copy catalogue and covered by the English-string scan. — Owner: TBD. Block: no.
 - **Risk:** The cycle day, next-dose-due and meal plan must keep coming from the latest dose and must not change because the list is shown; the list must show only the signed-in user's doses and keep working when the user has none.
-- **Status:** ready
+- **Status:** done
 
 ### S-30: Edit any saved dose
 
@@ -100,7 +100,7 @@ Nothing below needs re-scaffolding.
 - **Unknowns:**
   - Should one edit form open per row, or one shared form for the selected row? A UI choice that does not change the rules. — Owner: TBD. Block: no.
 - **Risk:** An edit can change which dose is the latest (an older dose moved to a newer date, or the latest moved back), so the cycle day must be proven correct in both directions; the future-date and same-drug-same-date refusals must apply to older doses exactly as to the latest, including an edit onto another existing dose.
-- **Status:** ready
+- **Status:** done
 
 ### S-31: Delete any saved dose
 
@@ -114,7 +114,7 @@ Nothing below needs re-scaffolding.
   - Does deleting a dose need a confirmation step? Today's delete has none; an older, non-latest dose is easier to hit by mistake in a list. — Owner: TBD. Block: no.
   - Today the delete button shows only when a weight is set (a recorded follow-up); in a history every row needs it regardless of weight. — Owner: TBD. Block: no.
 - **Risk:** Deleting the latest dose moves the cycle day back to the previous dose, which can make the user look overdue; that is correct behaviour but must be shown, not hidden, and deleting the last remaining dose must land on the empty state without an error.
-- **Status:** ready
+- **Status:** done
 
 ## Backlog Handoff
 
@@ -165,6 +165,7 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **M-5: Polish and performance** (`polish-and-performance`) — closed 2026-10-11. The product now speaks Polish: screens and page titles (S-17, with a scan that fails on new English strings), every error and validation message including sign-in and sign-up (S-18), and the email templates (S-19). Two slices were dropped by the user, not delivered: the latency measurement on the deployed Worker (S-16) and the tuning that depended on it (S-20), so the PRD's 1–2 s meal-plan ceiling is still unmeasured. Production emails stay English until `npm run emails:apply` is run by a human with a Supabase access token.
 - **M-6: UI redesign** (`ui-redesign`) — closed 2026-10-11. The app has a designed look instead of the generic one: the styles became a usable contract (S-21, with a scan and an agent rule), the user designed and approved a new UI in Claude Design with its tokens and prototype saved in the repo (S-22), and the dashboard (S-23), the sign-in, sign-up, confirm-email and home screens (S-24) and the profile, account-deletion and tapering screens (S-25) were rebuilt in it, with wording proven unchanged by before/after captures. A build-failing scan now covers every screen and component (S-26). Browser checks for S-21 and S-23 to S-25 (look, hover and focus, dark mode with no flash, the nausea skeleton, the account-deletion confirmation) still need a human; the Claude Design system needs a re-sync after the new tokens landed.
 - **M-7: Dose correction** (`dose-correction`) — closed 2026-10-12. A wrong or duplicate dose entry can now be corrected: the database refuses a second dose with the same drug and date and the user sees a Polish message (S-27, a trigger so existing production duplicates are left untouched), and the owner can correct the drug or date of the latest dose with the cycle day and meal plan following (S-28, an owner-only update rule proven by the isolation test with a canary). Only the latest dose is editable; older doses need a dose history. Browser checks and a native-speaker read of the new Polish strings (S-27 rows 2.9–2.10, S-28 rows 2.10–2.11) still need a human, and both migrations (`20261011120000`, `20261012120000`, `20261012130000`) reach production only by a human step, together with a decision on any duplicates already stored there.
+- **M-8: Dose history** (`dose-history`) — closed 2026-10-12. Every saved dose is now reachable: the dashboard lists the newest 52 doses (S-29), and the owner can correct (S-30) or delete (S-31, behind a second tap) any listed dose, with the cycle day, next-dose-due and meal plan still derived from whichever dose is the latest. No migration was needed. The live checks for S-31 (smoke run and curl rows) were skipped, so its new smoke steps have never been executed, and browser and native-speaker checks for S-29 to S-31 still need a human.
 
 ## Done
 
@@ -195,3 +196,6 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog. Includ
 - **S-26: user can rely on the app staying consistent, because a scan over every screen and component fails the build when a hard-coded colour is added** — Archived 2026-10-11 → `context/archive/2026-10-11-ui-literal-gate/`. Lesson: —. Note: before the cleanup the scan over all 29 `.astro` and `.tsx` files under `src/` found 4 literals, all in the unused `LibBadge.astro`, now swapped to tokens; the final count is 0 with an empty allow-list (a stale or under-counted entry fails the test), the walk discovers files itself, the warning-as-text guard covers every file, and the unused `bg-cosmic` utility was deleted. No manual checks. Follow-up: `LibBadge.astro` is imported nowhere and could be deleted.
 - **S-27: user can be stopped from saving a second dose with the same drug and date, with a clear Polish message instead of a silent double entry** — Archived 2026-10-12 → `context/archive/2026-10-11-dose-duplicate-guard/`. Lesson: —. Note: the rule is a database trigger (not a unique index), so existing production duplicates are left untouched; manual rows 2.9 (browser: submit the dose form twice, the dashboard error alert shows the Polish message) and 2.10 (native speaker confirms "Dawka tego leku z tą datą jest już zapisana.") still need a human. Follow-ups: the migrations `20261011120000` and `20261012120000` are applied to production only by a human step; a human runs the read-only duplicate count from the plan's Migration Notes against production and the product owner decides how to handle any duplicates found (Open Question 12).
 - **S-28: user can correct the drug or date of a saved dose, and see the cycle day and meal plan follow the corrected dose** — Archived 2026-10-12 → `context/archive/2026-10-12-dose-edit/`. Lesson: prove each pgTAP guard fails when only its own rule is weakened (`context/foundation/lessons.md`). Note: manual rows 2.10 (browser: the "Popraw tę dawkę" toggle opens a prefilled form, saving shows the success alert, keyboard focus, phone-width layout, and the toggle has no visible open/closed cue) and 2.11 (native Polish speaker confirms "Popraw tę dawkę", "Zapisz zmiany", "Zapisano zmiany w dawce.") still need a human. Only the latest dose is editable (Open Question 11). Follow-ups: the migration `20261012130000_doses_update_own` is applied to production only by a human step; the database could limit edits to drug and date with a column-level grant; the delete button shows only when a weight is set.
+- **S-29: user can see their saved doses as a list on the dashboard, newest first, with the drug and date of each** — Archived 2026-10-12 → `context/archive/2026-10-12-dose-history-view/`. Lesson: —. Note: manual rows 1.5 (native speaker reads "Historia dawek", "Nie masz jeszcze zapisanych dawek.", "Pokazujemy 52 najnowsze dawki.") and 2.9 (browser: card position, light/dark, phone width, no horizontal scroll) still need a human. The list shows the newest 52 doses; a failed history query shows the empty state like the page's other reads.
+- **S-30: user can correct the drug or date of any dose in the history, and see the cycle day, next-dose-due and meal plan follow the dose that is the latest after the correction** — Archived 2026-10-12 → `context/archive/2026-10-12-dose-edit-any/`. Lesson: —. Note: manual row 2.11 (browser: each history row's "Popraw tę dawkę" toggle opens a prefilled form, saving shows the success alert, keyboard focus, a screen reader announces each row's toggle with drug and date, phone width, light and dark) still needs a human. Rows 2.6–2.10 were verified by curl on a local preview. The "Popraw tę dawkę" toggle in the dose card is kept, so the latest dose can be edited from two places. Follow-ups: `npm run preview` sees Supabase only when `.env` exists before `npm run build` (consider noting it in CLAUDE.md); the `doses_update_own` migration still reaches production only by a human step.
+- **S-31: user can delete any dose in the history, and see the cycle day, next-dose-due and meal plan follow the dose that is the latest afterwards, or the empty state when none is left** — Archived 2026-10-12 → `context/archive/2026-10-12-dose-delete-any/`. Lesson: —. Note: the live checks were skipped by the user's decision, so the smoke test's new steps (log two doses, delete the newest, delete the last) were written but NEVER executed, and rows 2.5 (`npm run smoke` against a local preview) and 2.7–2.10 (preview + curl: a delete form and an edit form on every row, deleting the latest moves the cycle card, deleting the last shows the empty state, another account cannot delete the dose) still need a human with local Supabase; rows 1.4 (native speaker reads "Usuń", "Usuń dawkę: …", "Usunięto dawkę.") and 2.11 (browser: both toggles side by side, phone width, light and dark) too. The impl review fixed two warnings (DST-safe smoke dates, a delete confirm button that overflowed at phone width). The per-row delete asks for a second tap; the weight-gated delete button in the meal-plan card is removed, so delete no longer depends on a weight being set.

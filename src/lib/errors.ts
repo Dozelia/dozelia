@@ -32,11 +32,23 @@ export const ERROR_MESSAGES = {
 export const SUCCESS_MESSAGES = {
   "1": "Zapisano.",
   dose_updated: "Zapisano zmiany w dawce.",
+  dose_deleted: "Usunięto dawkę.",
 } as const;
 
 export const DOSE_EDIT_COPY = {
   toggle: "Popraw tę dawkę",
   submit: "Zapisz zmiany",
+} as const;
+
+export const DOSE_DELETE_COPY = {
+  toggle: "Usuń",
+  confirm: "Usuń dawkę",
+} as const;
+
+export const DOSE_HISTORY_COPY = {
+  heading: "Historia dawek",
+  empty: "Nie masz jeszcze zapisanych dawek.",
+  truncated: "Pokazujemy 52 najnowsze dawki.",
 } as const;
 
 /** Polish text for a success code from the query string; null for missing or unknown codes, never the input. */
