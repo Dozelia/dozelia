@@ -94,8 +94,8 @@ Remove the component and the one live note that names it, and prove nothing depe
 
 #### Automated
 
-- [x] 1.1 `src/components/ui/LibBadge.astro` does not exist and `grep -rn LibBadge src .design-sync scripts supabase` returns no hit
-- [x] 1.2 Lint passes: `npm run lint`
-- [x] 1.3 Unit tests pass, including the colour scan: `npm test`
-- [x] 1.4 Type check passes: `npx astro check`
-- [x] 1.5 Production build passes: `npm run build`
+- [x] 1.1 `src/components/ui/LibBadge.astro` does not exist and `grep -rn LibBadge src .design-sync scripts supabase` returns no hit — 87f3f68
+- [x] 1.2 Lint passes: `npm run lint` — 87f3f68
+- [x] 1.3 Unit tests pass, including the colour scan: `npm test` — 87f3f68
+- [x] 1.4 Type check passes: `npx astro check` — 87f3f68
+- [x] 1.5 Production build passes: `npm run build` — 87f3f68
