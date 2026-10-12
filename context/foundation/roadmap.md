@@ -121,7 +121,7 @@ Nothing below needs re-scaffolding.
 - **Unknowns:**
   - Should a saved nausea day pre-select the light meal plan when the user returns the same day? A UI choice, recommended yes. — Owner: TBD. Block: no.
 - **Risk:** "Today" must use the Warsaw date helper, never `new Date()`, or a day near midnight lands on the wrong day (a recorded lesson). The toggle must keep working for a user with no saved days, and for someone not signed in nothing changes.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-39: Nausea next to the dose it followed
 
