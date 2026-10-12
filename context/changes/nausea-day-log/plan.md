@@ -221,24 +221,24 @@ New table only, no backfill. It reaches production only by the human `supabase d
 
 #### Automated
 
-- [x] 2.1 Unit tests pass: `npm test` (toggle rule, today lookup, catalogue keys, Warsaw date boundary)
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Type check passes: `npx astro check`
+- [x] 2.1 Unit tests pass: `npm test` (toggle rule, today lookup, catalogue keys, Warsaw date boundary) — a49179c
+- [x] 2.2 Lint passes: `npm run lint` — a49179c
+- [x] 2.3 Type check passes: `npx astro check` — a49179c
 
 #### Manual
 
-- [x] 2.4 With the dev server and local Supabase, POST `nausea=1` to `/api/nausea` redirects with `nausea_saved` and one row exists for today; a repeat leaves one row; POST without `nausea` redirects with `nausea_cleared` and the row is gone (curl + database query)
+- [x] 2.4 With the dev server and local Supabase, POST `nausea=1` to `/api/nausea` redirects with `nausea_saved` and one row exists for today; a repeat leaves one row; POST without `nausea` redirects with `nausea_cleared` and the row is gone (curl + database query) — a49179c
 
 ### Phase 3: Dashboard wiring and smoke
 
 #### Automated
 
-- [ ] 3.1 Lint, type check and unit tests pass: `npm run lint && npx astro check && npm test`
-- [ ] 3.2 Build passes: `npm run build`
-- [ ] 3.3 Smoke passes against a running server with local Supabase: `npm run smoke`
-- [ ] 3.4 Unauthenticated POST to `/api/nausea` does not write
+- [x] 3.1 Lint, type check and unit tests pass: `npm run lint && npx astro check && npm test`
+- [x] 3.2 Build passes: `npm run build`
+- [x] 3.3 Smoke passes against a running server with local Supabase: `npm run smoke`
+- [x] 3.4 Unauthenticated POST to `/api/nausea` does not write
 
 #### Manual
 
-- [ ] 3.5 Signed-in `curl` of `/dashboard` shows the checkbox checked with only nausea-friendly meals after saving, and unchecked after clearing
+- [x] 3.5 Signed-in `curl` of `/dashboard` shows the checkbox checked with only nausea-friendly meals after saving, and unchecked after clearing
 - [ ] 3.6 Checkbox look, focus outline and dark mode in a browser

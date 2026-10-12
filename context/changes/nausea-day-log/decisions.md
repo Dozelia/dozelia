@@ -17,7 +17,7 @@ Unattended run: no human answered; the Recommended / least-risk option was picke
 
 ## NEEDS HUMAN CHECK
 
-- 3.6 — browser user: tick/untick the checkbox on /dashboard, check focus outline and dark mode, reload to confirm it stays ticked.
+- 3.6 — browser user: sign in with a dose and profile weight, open /dashboard. Tick "Mam dziś nudności": page reloads with the box ticked and only lighter meals. Check the checkbox focus outline (keyboard Tab) and its look in dark mode; reload to confirm it stays ticked; untick to confirm all phase meals return.
 
 ## Plan review (autonomous)
 
@@ -36,3 +36,7 @@ Unattended run: no human answered; the Recommended / least-risk option was picke
 - implement — pgTAP plan counts → cascade 23, isolation 59 (the plan's `plan(n)` bumps were counted by running).
 - implement — Phase 2 manual 2.4 → ticked — verified with a node/curl script against `astro dev` on port 4417 and local Supabase: signed-in POST nausea=1 → 302 `/dashboard?success=nausea_saved`, repeat → same redirect, DB query shows exactly one row for 2026-10-12 (Warsaw date); POST without nausea → `nausea_cleared`, 0 rows; nausea=2 → `nausea_invalid`; unauthenticated POST → `not_signed_in`, nothing written. Test users deleted afterwards.
 - implement — Review check: `src/pages/api/nausea.ts` calls `todayInWarsaw(new Date())` and reads no date from the form.
+- implement — Phase 3 gates → ticked 3.1-3.4 — `npm run lint`, `npx astro check` (0 errors), `npm test` (259 passed), `npm run build` all green; `npm run smoke` against `astro dev` on port 4417 with local Supabase: all steps PASS including the new profile/nausea steps and account deletion; unauthenticated POST /api/nausea → `/dashboard?error=not_signed_in`, no row.
+- implement — Phase 3 manual 3.5 → ticked — curl script, signed-in user with a dose and profile weight: before saving the dashboard lists 10 meals, checkbox unchecked; after POST nausea=1 it lists 5, all `nausea_friendly`, checkbox `checked`; after clearing 10 meals again, unchecked.
+- implement — 3.6 left unticked → browser-only; listed under NEEDS HUMAN CHECK.
+- implement — Note: `npm run build` while `astro dev` runs made the dev server return 500 until restarted (tooling only, not an app bug). `.dev.vars` (gitignored) created with local Supabase keys for the run.
