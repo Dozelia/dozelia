@@ -127,6 +127,28 @@ describe("doseCycleStatus after an edit changes the latest dose", () => {
   });
 });
 
+describe("doseCycleStatus after an older dose is moved forward", () => {
+  it("makes the older dose the source of the cycle day", () => {
+    const doses = [
+      { id: "a", drug: "ozempic" as const, dose_date: "2026-03-01" },
+      { id: "b", drug: "mounjaro" as const, dose_date: "2026-02-20" },
+    ];
+    const latest = (list: typeof doses) => [...list].sort((x, y) => y.dose_date.localeCompare(x.dose_date))[0];
+    const before = latest(doses);
+    expect(before.id).toBe("a");
+
+    const edited = doses.map((d) => (d.id === "b" ? { ...d, dose_date: "2026-03-05" } : d));
+    const after = latest(edited);
+    expect(after.id).toBe("b");
+    expect(after.drug).not.toBe(before.drug);
+    expect(doseCycleStatus(after, "2026-03-10")).toMatchObject({
+      state: "on_track",
+      cycleDay: 6,
+      nextDoseDue: "2026-03-12",
+    });
+  });
+});
+
 describe("todayInWarsaw", () => {
   it("returns the next calendar day when Warsaw is past midnight", () => {
     expect(todayInWarsaw(new Date("2026-10-05T22:30:00Z"))).toBe("2026-10-06");
