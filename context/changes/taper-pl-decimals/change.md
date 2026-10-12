@@ -1,7 +1,7 @@
 ---
 change_id: taper-pl-decimals
 title: Show pl-PL decimal commas for doses on the tapering page
-status: implementing
+status: impl_reviewed
 created: 2026-10-12
 updated: 2026-10-12
 archived_at: null

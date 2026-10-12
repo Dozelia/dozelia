@@ -24,3 +24,4 @@ NEEDS HUMAN CHECK (browser user, signed in, `npm run dev` or `npm run preview` w
 - 1.7 Open `/taper?drug=mounjaro&dose=12.5`. Rows "12,5 mg", "7,5 mg", "2,5 mg, raz w tygodniu" appear and the 12,5 option is selected.
 - 1.8 Open `/taper?drug=wegovy&dose=2.4` on master and on this branch, copy the visible text; it must differ only in decimal separators.
 - 1.9 Pick a dose in the select and press "Pokaż harmonogram"; URL keeps a dot value (e.g. `dose=0.25`) and the matching schedule loads.
+- impl-review — Proceed option after report saved → Done (0 findings, nothing to triage) — verdict APPROVED; no triage outcomes, no lesson or accept-as-risk entries needed.
