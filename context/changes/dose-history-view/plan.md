@@ -204,15 +204,15 @@ None — no schema change.
 
 #### Automated
 
-- [x] 2.1 Unit tests pass, including both repo-wide scans covering the new component: `npm test`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Type check passes: `npx astro check`
-- [x] 2.4 Production build succeeds: `npm run build`
-- [x] 2.5 Smoke passes against the preview with local Supabase, including the empty-history step: `npm run smoke`
+- [x] 2.1 Unit tests pass, including both repo-wide scans covering the new component: `npm test` — 377d780
+- [x] 2.2 Lint passes: `npm run lint` — 377d780
+- [x] 2.3 Type check passes: `npx astro check` — 377d780
+- [x] 2.4 Production build succeeds: `npm run build` — 377d780
+- [x] 2.5 Smoke passes against the preview with local Supabase, including the empty-history step: `npm run smoke` — 377d780
 
 #### Manual
 
-- [x] 2.6 With three doses logged out of date order (e.g. Ozempic 2026-09-21, Wegovy 2026-10-05, Mounjaro 2026-09-28), `curl` of `/dashboard` shows the rows in order Wegovy 5 października 2026, Mounjaro 28 września 2026, Ozempic 21 września 2026, and the cycle card still shows Wegovy with the same "Dzień N" as before the change
-- [x] 2.7 A second account's dashboard shows only its own doses (none of the first account's rows)
-- [x] 2.8 With 53 doses logged, the dashboard shows 52 rows and the "Pokazujemy 52 najnowsze dawki." note; with 52 it shows no note
+- [x] 2.6 With three doses logged out of date order (e.g. Ozempic 2026-09-21, Wegovy 2026-10-05, Mounjaro 2026-09-28), `curl` of `/dashboard` shows the rows in order Wegovy 5 października 2026, Mounjaro 28 września 2026, Ozempic 21 września 2026, and the cycle card still shows Wegovy with the same "Dzień N" as before the change — 377d780
+- [x] 2.7 A second account's dashboard shows only its own doses (none of the first account's rows) — 377d780
+- [x] 2.8 With 53 doses logged, the dashboard shows 52 rows and the "Pokazujemy 52 najnowsze dawki." note; with 52 it shows no note — 377d780
 - [ ] 2.9 In a browser at phone width and desktop width, the history card sits in the left column under the next-dose form, rows are readable in light and dark mode, and the layout does not scroll horizontally
