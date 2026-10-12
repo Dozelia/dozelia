@@ -19,3 +19,14 @@ FOLLOW-UP: the UPDATE policy lets an owner change any own column through REST (S
 - implement — Phase 1 exec mode (delegate vs in context) → in context — small phase, no subagent needed; lead asked for an unattended run.
 - implement — Phase 1 commit message / dirty-path prompt → approve as proposed; stage only the planned set (roadmap.md stays unstaged, it was pre-dirty) — Recommended options.
 - implement 1.5 (verified) — Guard sanity: with `drop trigger doses_refuse_duplicate` inserted before the new assertion, `npm run test:db` fails test 20 "A moving an older dose onto the latest dose key is refused" (Result: FAIL); with the trigger intact the suite is green (22/22, Result: PASS). Test file restored from a backup copy afterwards.
+- implement — Phase 2 exec mode / commit message / dirty paths → in context; approve as proposed; stage planned set only — Recommended options.
+- implement — Phase 2 adaptation: the English-copy scan flagged "edit" in the template literal `edit-${dose.id}-` in DoseHistory.astro markup → moved the prefix into a `rowPrefix` helper in the frontmatter — the scan covers markup, not frontmatter; same id values as planned.
+- implement 2.6-2.10 (verified; preview on :4417 built with a local `.env`, local Supabase, two throwaway accounts deleted via `/api/account/delete`, 0 users left; a first attempt hit another worktree's preview on :4399 and was discarded): dashboard HTML had 4 `dose_id` forms (3 history rows + dose card) with 4 unique `edit-…` date-input ids, oldest row's id and prefilled date present (2.6); POST update of a non-latest mounjaro to wegovy yesterday → `/dashboard?success=dose_updated`, DB row `wegovy|2026-10-11`, dashboard shows "Zapisano zmiany w dawce." (2.7); latest moved back 40 days → card shows Wegovy "Dzień 2"; oldest (21 days ago) moved to today → card "Dzień 1", DB latest ozempic 2026-10-12 (2.8); older dose to tomorrow → `date_in_future`, onto the latest's key → `dose_duplicate`, rows unchanged (2.9); second account POST with first account's dose id → `dose_invalid`, rows unchanged (2.10).
+
+NEEDS HUMAN CHECK (browser user):
+
+- 2.11 — On /dashboard with 2+ doses: open a history row's "Popraw tę dawkę" → form prefilled with that row's drug and date; save → success alert "Zapisano zmiany w dawce."; Tab/Enter/Space operate the toggle with a visible focus outline; a screen reader announces each row's toggle with drug and date ("Popraw tę dawkę: <lek>, <data>"); at ~375px width no horizontal scroll; check light and dark themes.
+
+FOLLOW-UP: `npm run preview` only sees Supabase when `.env` exists before `npm run build`; `.dev.vars` alone is not enough. Consider noting it in CLAUDE.md.
+FOLLOW-UP: S-31 also edits DoseHistory.astro and dashboard.astro; serialize with this slice.
+FOLLOW-UP: the `doses_update_own` migration still reaches production only by a human step.

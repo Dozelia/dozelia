@@ -182,30 +182,30 @@ No migration. Relies on `20261012130000_doses_update_own.sql`; where it is not a
 
 #### Automated
 
-- [x] 1.1 Unit tests pass: `npm test`
-- [x] 1.2 Database tests pass: `npm run test:db`
-- [x] 1.3 Lint passes: `npm run lint`
-- [x] 1.4 Type check passes: `npx astro check`
+- [x] 1.1 Unit tests pass: `npm test` — 63d6701
+- [x] 1.2 Database tests pass: `npm run test:db` — 63d6701
+- [x] 1.3 Lint passes: `npm run lint` — 63d6701
+- [x] 1.4 Type check passes: `npx astro check` — 63d6701
 
 #### Manual
 
-- [x] 1.5 Guard sanity: disabling the S-27 trigger turns the older-dose 23505 assertion red; re-enabled, green
+- [x] 1.5 Guard sanity: disabling the S-27 trigger turns the older-dose 23505 assertion red; re-enabled, green — 63d6701
 
 ### Phase 2: Per-row edit in the dose history
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass (English-copy, colour and route scans): `npm test`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Type check passes: `npx astro check`
-- [ ] 2.4 Build passes: `npm run build`
-- [ ] 2.5 Database tests still pass: `npm run test:db`
+- [x] 2.1 Unit tests pass (English-copy, colour and route scans): `npm test`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Type check passes: `npx astro check`
+- [x] 2.4 Build passes: `npm run build`
+- [x] 2.5 Database tests still pass: `npm run test:db`
 
 #### Manual
 
-- [ ] 2.6 Preview: one prefilled edit form per history row with unique date-input ids
-- [ ] 2.7 Preview: editing an older dose → `success=dose_updated`, row updated, success message shown
-- [ ] 2.8 Preview: older moved forward becomes latest and drives the card; latest moved back yields to the other dose
-- [ ] 2.9 Preview: older dose to tomorrow → `date_in_future`; onto the latest's key → `dose_duplicate`; data unchanged
-- [ ] 2.10 Preview: another account's POST with an older dose id → `dose_invalid`, row unchanged
+- [x] 2.6 Preview: one prefilled edit form per history row with unique date-input ids
+- [x] 2.7 Preview: editing an older dose → `success=dose_updated`, row updated, success message shown
+- [x] 2.8 Preview: older moved forward becomes latest and drives the card; latest moved back yields to the other dose
+- [x] 2.9 Preview: older dose to tomorrow → `date_in_future`; onto the latest's key → `dose_duplicate`; data unchanged
+- [x] 2.10 Preview: another account's POST with an older dose id → `dose_invalid`, row unchanged
 - [ ] 2.11 Browser: row toggle opens prefilled form, success alert, focus, screen-reader names, phone width, light/dark
