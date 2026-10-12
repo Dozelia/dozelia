@@ -55,6 +55,15 @@ function captureDeleteIds(body) {
   );
 }
 
+// Delete ids of the weight rows, newest first; read by the weight delete step below.
+let weightIds = [];
+
+function captureWeightIds(body) {
+  weightIds = [
+    ...body.matchAll(/action="\/api\/weights\/delete"[\s\S]*?name="weight_id" value="([0-9a-f-]{36})"/g),
+  ].map((match) => match[1]);
+}
+
 const steps = [
   ["home renders", () => request("/"), { status: 200 }],
   ["dashboard redirects anonymous user", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
@@ -151,6 +160,45 @@ const steps = [
       bodyIncludes: "Nie masz jeszcze zapisanych dawek.",
       check: (actual) => actual.body.includes("Zapisz dawkę") && !actual.body.includes("Usuń dawkę:"),
     },
+  ],
+  [
+    "weight page renders for signed-in user",
+    () => request("/weight"),
+    { status: 200, bodyIncludes: "Nie masz jeszcze zapisanych pomiarów." },
+  ],
+  [
+    "log a weight entry",
+    () => request("/api/weights", { method: "POST", form: { entry_date: warsawDateDaysAgo(1), weight: "82.5" } }),
+    { status: 302, location: "/weight?success=weight_saved" },
+  ],
+  [
+    "weight page lists the entry",
+    async () => {
+      const actual = await request("/weight?success=weight_saved");
+      captureWeightIds(actual.body);
+      return actual;
+    },
+    {
+      status: 200,
+      bodyIncludes: "Zapisano pomiar.",
+      check: (actual) =>
+        actual.body.includes("82,5") && actual.body.includes("pierwszy wpis") && weightIds.length === 1,
+    },
+  ],
+  [
+    "duplicate weight date is refused",
+    () => request("/api/weights", { method: "POST", form: { entry_date: warsawDateDaysAgo(1), weight: "81.0" } }),
+    { status: 302, location: "/weight?error=weight_duplicate" },
+  ],
+  [
+    "delete the weight entry",
+    () => request("/api/weights/delete", { method: "POST", form: { weight_id: weightIds[0] } }),
+    { status: 302, location: "/weight?success=weight_deleted" },
+  ],
+  [
+    "weight page shows the empty state after delete",
+    () => request("/weight?success=weight_deleted"),
+    { status: 200, bodyIncludes: "Nie masz jeszcze zapisanych pomiarów." },
   ],
   ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, location: "/" }],
   ["dashboard redirects after signout", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],

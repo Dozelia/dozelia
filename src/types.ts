@@ -53,3 +53,9 @@ export interface TaperStep {
   weekEnd: number;
   doseMg: number | null;
 }
+
+export interface WeightEntry {
+  id: string;
+  entry_date: string;
+  weight_kg: number;
+}

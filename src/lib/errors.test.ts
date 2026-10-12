@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { DOSE_HISTORY_LIMIT } from "@/lib/services/doses";
+import { WEIGHT_HISTORY_LIMIT } from "@/lib/services/weights";
 import {
   DOSE_DELETE_COPY,
   DOSE_EDIT_COPY,
@@ -14,6 +15,8 @@ import {
   passwordCharsMissing,
   successMessage,
   validationErrorCode,
+  WEIGHT_LOG_COPY,
+  weightSaveErrorCode,
 } from "./errors";
 
 describe("ERROR_MESSAGES", () => {
@@ -38,6 +41,10 @@ describe("ERROR_MESSAGES", () => {
       date_invalid: "Podaj prawidłową datę.",
       date_in_future: "Data dawki nie może być w przyszłości.",
       dose_invalid: "Nieprawidłowy wpis dawki.",
+      weight_date_in_future: "Data pomiaru nie może być w przyszłości.",
+      weight_duplicate: "Pomiar z tą datą jest już zapisany.",
+      weight_invalid: "Nieprawidłowy wpis wagi.",
+      weight_delete_failed: "Nie udało się usunąć pomiaru. Spróbuj ponownie.",
       weight_required: "Podaj swoją wagę.",
       weight_format: "Podaj liczbę z co najwyżej jedną cyfrą po przecinku.",
       weight_range: "Podaj wartość od 30 do 300 kg.",
@@ -186,7 +193,7 @@ describe("catalogue numbers match the validation rules", () => {
     const form = read("src/components/profile/ProfileForm.tsx");
     expect(form).toContain("const MIN_WEIGHT = 30;");
     expect(form).toContain("const MAX_WEIGHT = 300;");
-    expect(read("src/pages/api/profile.ts")).toContain('.min(30, "weight_range").max(300, "weight_range")');
+    expect(read("src/lib/services/weights.ts")).toContain('.min(30, "weight_range").max(300, "weight_range")');
     expect(ERROR_MESSAGES.weight_range).toContain("od 30 do 300 kg");
   });
 });
@@ -209,6 +216,9 @@ describe("success messages and dose edit copy", () => {
       "1": "Zapisano.",
       dose_updated: "Zapisano zmiany w dawce.",
       dose_deleted: "Usunięto dawkę.",
+      weight_saved: "Zapisano pomiar.",
+      weight_updated: "Zapisano zmiany w pomiarze.",
+      weight_deleted: "Usunięto pomiar.",
     });
     expect(DOSE_EDIT_COPY).toEqual({ toggle: "Popraw tę dawkę", submit: "Zapisz zmiany" });
     expect(DOSE_DELETE_COPY).toEqual({ toggle: "Usuń", confirm: "Usuń dawkę" });
@@ -234,5 +244,42 @@ describe("success messages and dose edit copy", () => {
     expect(successMessage(null)).toBeNull();
     expect(successMessage(undefined)).toBeNull();
     expect(successMessage("")).toBeNull();
+  });
+});
+
+describe("weightSaveErrorCode", () => {
+  it("maps a unique violation to weight_duplicate", () => {
+    expect(weightSaveErrorCode({ code: "23505" })).toBe("weight_duplicate");
+  });
+
+  it("falls back to save_failed for other, missing or null errors", () => {
+    expect(weightSaveErrorCode({ code: "42501" })).toBe("save_failed");
+    expect(weightSaveErrorCode({})).toBe("save_failed");
+    expect(weightSaveErrorCode(null)).toBe("save_failed");
+  });
+});
+
+describe("weight log copy", () => {
+  it("pins the Polish wording and its cap", () => {
+    expect(WEIGHT_LOG_COPY).toEqual({
+      heading: "Dziennik wagi",
+      empty: "Nie masz jeszcze zapisanych pomiarów.",
+      first: "pierwszy wpis",
+      change: "Zmiana",
+      truncated: "Pokazujemy 90 najnowszych pomiarów.",
+      submit: "Zapisz pomiar",
+      edit: "Popraw ten pomiar",
+      editSubmit: "Zapisz zmiany",
+      delete: "Usuń",
+      deleteConfirm: "Usuń pomiar",
+    });
+    expect(WEIGHT_LOG_COPY.truncated).toContain(String(WEIGHT_HISTORY_LIMIT));
+  });
+
+  it("resolves the new codes through the catalogue", () => {
+    expect(errorMessage("weight_duplicate")).toBe(ERROR_MESSAGES.weight_duplicate);
+    expect(errorMessage("weight_date_in_future")).toBe(ERROR_MESSAGES.weight_date_in_future);
+    expect(successMessage("weight_saved")).toBe("Zapisano pomiar.");
+    expect(successMessage("weight_deleted")).toBe("Usunięto pomiar.");
   });
 });

@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(19);
+select plan(21);
 
 -- Detector (a)+(b): FKs in public that point at auth.users, or at a public table already
 -- reachable from auth.users through cascading FKs, without ON DELETE CASCADE.
@@ -113,8 +113,8 @@ select is_empty($$select * from public.cascade_test_unlinked_user_columns()$$,
 
 select set_has(
   $$select tbl from public.cascade_test_user_tables()$$,
-  $$values ('public.profiles'), ('public.doses')$$,
-  'catalog discovery finds profiles and doses');
+  $$values ('public.profiles'), ('public.doses'), ('public.weight_entries')$$,
+  'catalog discovery finds profiles, doses and weight entries');
 
 select diag('Tapering has no table: its deletion is covered only through doses.');
 
@@ -130,6 +130,11 @@ insert into public.doses (id, user_id, drug, dose_date)
 values
   ('cccccccc-1111-0000-0000-00000000000c', 'cccccccc-0000-0000-0000-00000000000c', 'ozempic', '2026-01-01'),
   ('dddddddd-1111-0000-0000-00000000000d', 'dddddddd-0000-0000-0000-00000000000d', 'ozempic', '2026-01-02');
+
+insert into public.weight_entries (id, user_id, entry_date, weight_kg)
+values
+  ('cccccccc-2222-0000-0000-00000000000c', 'cccccccc-0000-0000-0000-00000000000c', '2026-01-01', 80.5),
+  ('dddddddd-2222-0000-0000-00000000000d', 'dddddddd-0000-0000-0000-00000000000d', '2026-01-02', 70.0);
 
 -- Precondition: both accounts have a row in every discovered table (a new user table nobody seeded fails here).
 select is_empty($$select * from public.cascade_test_tables_without_rows('cccccccc-0000-0000-0000-00000000000c')$$,
@@ -152,11 +157,15 @@ select is((select weight from public.profiles where id = 'dddddddd-0000-0000-000
   'B profile weight unchanged');
 select is((select array_agg(id) from public.doses where user_id = 'dddddddd-0000-0000-0000-00000000000d'),
   array['dddddddd-1111-0000-0000-00000000000d']::uuid[], 'B dose survives A deletion');
+select is((select array_agg(id) from public.weight_entries where user_id = 'dddddddd-0000-0000-0000-00000000000d'),
+  array['dddddddd-2222-0000-0000-00000000000d']::uuid[], 'B weight entry survives A deletion');
 
 select is((select count(*)::int from public.profiles where id = 'cccccccc-0000-0000-0000-00000000000c'), 0,
   'A profile is gone');
 select is((select count(*)::int from public.doses where user_id = 'cccccccc-0000-0000-0000-00000000000c'), 0,
   'A doses are gone');
+select is((select count(*)::int from public.weight_entries where user_id = 'cccccccc-0000-0000-0000-00000000000c'), 0,
+  'A weight entries are gone');
 
 -- ===== Canaries (cumulative; created only after the real deletion assertions) =====
 create table public.cascade_canary_no_cascade (

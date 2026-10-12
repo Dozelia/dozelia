@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(28);
+select plan(48);
 
 -- Helper (rolled back with the transaction): rows affected by a DML statement.
 create function public.rls_test_affected(stmt text)
@@ -32,6 +32,11 @@ insert into public.doses (id, user_id, drug, dose_date)
 values
   ('aaaaaaaa-1111-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-00000000000a', 'ozempic', '2026-01-01'),
   ('bbbbbbbb-1111-0000-0000-00000000000b', 'bbbbbbbb-0000-0000-0000-00000000000b', 'ozempic', '2026-01-02');
+
+insert into public.weight_entries (id, user_id, entry_date, weight_kg)
+values
+  ('aaaaaaaa-2222-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-00000000000a', '2026-01-01', 80.0),
+  ('bbbbbbbb-2222-0000-0000-00000000000b', 'bbbbbbbb-0000-0000-0000-00000000000b', '2026-01-02', 70.0);
 
 select diag('Tapering has no table: its isolation is covered only through doses.');
 
@@ -61,10 +66,24 @@ select is(public.rls_test_affected($$update public.doses set user_id = 'bbbbbbbb
 select is(public.rls_test_affected($$delete from public.doses where id = 'aaaaaaaa-1111-0000-0000-00000000000a'$$), 0,
   'B delete of A dose affects 0 rows');
 
+select is((select count(*)::int from public.weight_entries where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a'), 0,
+  'B cannot select A weight entries');
+select throws_ok(
+  $$insert into public.weight_entries (user_id, entry_date, weight_kg) values ('aaaaaaaa-0000-0000-0000-00000000000a', '2026-02-01', 75.0)$$, '42501', null,
+  'B cannot insert a weight entry as A');
+select is(public.rls_test_affected($$update public.weight_entries set weight_kg = 99 where id = 'aaaaaaaa-2222-0000-0000-00000000000a'$$), 0,
+  'B update of A weight entry affects 0 rows');
+select is(public.rls_test_affected($$update public.weight_entries set user_id = 'bbbbbbbb-0000-0000-0000-00000000000b' where id = 'aaaaaaaa-2222-0000-0000-00000000000a'$$), 0,
+  'B update of A weight entry setting user_id to B affects 0 rows');
+select is(public.rls_test_affected($$delete from public.weight_entries where id = 'aaaaaaaa-2222-0000-0000-00000000000a'$$), 0,
+  'B delete of A weight entry affects 0 rows');
+
 select is((select array_agg(id) from public.profiles), array['bbbbbbbb-0000-0000-0000-00000000000b']::uuid[],
   'B unfiltered profiles select returns only B row');
 select is((select array_agg(user_id) from public.doses), array['bbbbbbbb-0000-0000-0000-00000000000b']::uuid[],
   'B unfiltered doses select returns only B row');
+select is((select array_agg(user_id) from public.weight_entries), array['bbbbbbbb-0000-0000-0000-00000000000b']::uuid[],
+  'B unfiltered weight entries select returns only B row');
 
 -- ===== As owner/superuser: A data unchanged =====
 reset role;
@@ -77,6 +96,10 @@ select is((select dose_date from public.doses where id = 'aaaaaaaa-1111-0000-000
   'A dose date unchanged after B attacks');
 select is((select count(*)::int from public.doses where id = 'aaaaaaaa-1111-0000-0000-00000000000a'), 1,
   'A dose still exists after B attacks');
+select is((select weight_kg from public.weight_entries where id = 'aaaaaaaa-2222-0000-0000-00000000000a'), 80.0::numeric,
+  'A weight entry unchanged after B attacks');
+select is((select count(*)::int from public.weight_entries where id = 'aaaaaaaa-2222-0000-0000-00000000000a'), 1,
+  'A weight entry still exists after B attacks');
 
 -- ===== Positive control: A sees exactly own rows =====
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-00000000000a","role":"authenticated"}', true);
@@ -86,6 +109,8 @@ select is((select array_agg(id) from public.profiles), array['aaaaaaaa-0000-0000
   'A sees own profile (and only it)');
 select is((select array_agg(user_id) from public.doses), array['aaaaaaaa-0000-0000-0000-00000000000a']::uuid[],
   'A sees exactly own dose');
+select is((select array_agg(user_id) from public.weight_entries), array['aaaaaaaa-0000-0000-0000-00000000000a']::uuid[],
+  'A sees exactly own weight entry');
 
 -- Positive control: the 0-row results above are due to ownership, not a missing update policy.
 select is(public.rls_test_affected($$update public.doses set dose_date = '2026-01-05' where id = 'aaaaaaaa-1111-0000-0000-00000000000a'$$), 1,
@@ -94,7 +119,17 @@ select throws_ok(
   $$update public.doses set user_id = 'bbbbbbbb-0000-0000-0000-00000000000b' where id = 'aaaaaaaa-1111-0000-0000-00000000000a'$$, '42501', null,
   'A cannot hand own dose to B (WITH CHECK)');
 
+select is(public.rls_test_affected($$update public.weight_entries set weight_kg = 81.5 where id = 'aaaaaaaa-2222-0000-0000-00000000000a'$$), 1,
+  'A update of own weight entry affects 1 row');
+-- Not proof of the WITH CHECK clause alone: weight_entries_select_own also rejects the moved row.
+-- The with-check canary below isolates the clause.
+select throws_ok(
+  $$update public.weight_entries set user_id = 'bbbbbbbb-0000-0000-0000-00000000000b' where id = 'aaaaaaaa-2222-0000-0000-00000000000a'$$, '42501', null,
+  'A cannot hand own weight entry to B (blocked by WITH CHECK and by the select policy)');
+
 reset role;
+select is((select user_id from public.weight_entries where id = 'aaaaaaaa-2222-0000-0000-00000000000a'), 'aaaaaaaa-0000-0000-0000-00000000000a'::uuid,
+  'A weight entry still belongs to A after the re-assignment attempt');
 select is((select user_id from public.doses where id = 'aaaaaaaa-1111-0000-0000-00000000000a'), 'aaaaaaaa-0000-0000-0000-00000000000a'::uuid,
   'A dose still belongs to A after the re-assignment attempt');
 
@@ -105,6 +140,7 @@ set local role anon;
 
 select is((select count(*)::int from public.profiles), 0, 'anon sees no profiles');
 select is((select count(*)::int from public.doses), 0, 'anon sees no doses');
+select is((select count(*)::int from public.weight_entries), 0, 'anon sees no weight entries');
 
 -- ===== Canary: a permissive WITH CHECK lets an owner hand a dose to another account =====
 -- Created before rls_isolation_canary_doses_update exists (that one also has WITH CHECK (true)
@@ -115,19 +151,30 @@ create policy rls_isolation_canary_doses_update_check_select on public.doses
   for select to authenticated using (true);
 create policy rls_isolation_canary_doses_update_check on public.doses
   for update to authenticated using (auth.uid() = user_id) with check (true);
+create policy rls_isolation_canary_weights_update_check_select on public.weight_entries
+  for select to authenticated using (true);
+create policy rls_isolation_canary_weights_update_check on public.weight_entries
+  for update to authenticated using (auth.uid() = user_id) with check (true);
 
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-00000000000a","role":"authenticated"}', true);
 set local role authenticated;
 
 select is(public.rls_test_affected($$update public.doses set user_id = 'bbbbbbbb-0000-0000-0000-00000000000b' where id = 'aaaaaaaa-1111-0000-0000-00000000000a'$$), 1,
   'canary: permissive WITH CHECK lets A hand own dose to B');
+select is(public.rls_test_affected($$update public.weight_entries set user_id = 'bbbbbbbb-0000-0000-0000-00000000000b' where id = 'aaaaaaaa-2222-0000-0000-00000000000a'$$), 1,
+  'canary: permissive WITH CHECK lets A hand own weight entry to B');
 
 reset role;
 update public.doses set user_id = 'aaaaaaaa-0000-0000-0000-00000000000a' where id = 'aaaaaaaa-1111-0000-0000-00000000000a';
 drop policy rls_isolation_canary_doses_update_check on public.doses;
 drop policy rls_isolation_canary_doses_update_check_select on public.doses;
+update public.weight_entries set user_id = 'aaaaaaaa-0000-0000-0000-00000000000a' where id = 'aaaaaaaa-2222-0000-0000-00000000000a';
+drop policy rls_isolation_canary_weights_update_check on public.weight_entries;
+drop policy rls_isolation_canary_weights_update_check_select on public.weight_entries;
 select is((select user_id from public.doses where id = 'aaaaaaaa-1111-0000-0000-00000000000a'), 'aaaaaaaa-0000-0000-0000-00000000000a'::uuid,
   'canary cleanup: A dose ownership restored');
+select is((select user_id from public.weight_entries where id = 'aaaaaaaa-2222-0000-0000-00000000000a'), 'aaaaaaaa-0000-0000-0000-00000000000a'::uuid,
+  'canary cleanup: A weight entry ownership restored');
 
 -- ===== Canaries: deliberately open policies must turn the detectors red =====
 create policy rls_isolation_canary_doses_select on public.doses
@@ -136,6 +183,14 @@ create policy rls_isolation_canary_profiles_select on public.profiles
   for select to authenticated using (true);
 create policy rls_isolation_canary_doses_update on public.doses
   for update to authenticated using (true) with check (true);
+create policy rls_isolation_canary_weights_select on public.weight_entries
+  for select to authenticated using (true);
+create policy rls_isolation_canary_weights_update on public.weight_entries
+  for update to authenticated using (true) with check (true);
+create policy rls_isolation_canary_weights_insert on public.weight_entries
+  for insert to authenticated with check (true);
+create policy rls_isolation_canary_weights_delete on public.weight_entries
+  for delete to authenticated using (true);
 
 select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-00000000000b","role":"authenticated"}', true);
 set local role authenticated;
@@ -146,10 +201,27 @@ select is((select count(*)::int from public.profiles where id = 'aaaaaaaa-0000-0
   'canary: open select policy on profiles makes A profile visible to B');
 select is(public.rls_test_affected($$update public.doses set dose_date = '2026-03-03' where id = 'aaaaaaaa-1111-0000-0000-00000000000a'$$), 1,
   'canary: open update policy on doses lets B change 1 row');
+select is((select count(*)::int from public.weight_entries where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a'), 1,
+  'canary: open select policy on weight entries makes A entry visible to B');
+select is(public.rls_test_affected($$update public.weight_entries set weight_kg = 99 where id = 'aaaaaaaa-2222-0000-0000-00000000000a'$$), 1,
+  'canary: open update policy on weight entries lets B change 1 row');
 
 reset role;
 select is((select dose_date from public.doses where id = 'aaaaaaaa-1111-0000-0000-00000000000a'), '2026-03-03'::date,
   'canary: A dose actually changed by B');
+select is((select weight_kg from public.weight_entries where id = 'aaaaaaaa-2222-0000-0000-00000000000a'), 99.0::numeric,
+  'canary: A weight entry actually changed by B');
+
+-- Insert and delete clauses: each canary opens only its own policy (the select canary above
+-- is not needed for either statement).
+select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-00000000000b","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok(
+  $$insert into public.weight_entries (user_id, entry_date, weight_kg) values ('aaaaaaaa-0000-0000-0000-00000000000a', '2026-02-02', 75.0)$$,
+  'canary: open insert policy on weight entries lets B insert a row as A');
+select is(public.rls_test_affected($$delete from public.weight_entries where id = 'aaaaaaaa-2222-0000-0000-00000000000a'$$), 1,
+  'canary: open delete policy on weight entries lets B delete 1 row');
+reset role;
 
 select * from finish();
 rollback;
