@@ -2,6 +2,7 @@
 import Layout from "@/layouts/Layout.astro";
 import { createClient } from "@/lib/supabase";
 import { DRUGS, DRUG_LABELS } from "@/lib/drugs";
+import { latestDoseQuery } from "@/lib/services/doses";
 import {
   TAPER_DISCLAIMER,
   TAPER_LADDERS_MG,
@@ -23,13 +24,7 @@ if (drugParam) {
 } else {
   const supabase = createClient(Astro.request.headers, Astro.cookies);
   if (supabase && Astro.locals.user) {
-    const { data: doseData } = await supabase
-      .from("doses")
-      .select("drug")
-      .order("dose_date", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const { data: doseData } = await latestDoseQuery(supabase);
     const latestDose: Pick<Dose, "drug"> | null = doseData;
     selectedDrug = parseTaperDrug(latestDose?.drug ?? null);
   }

@@ -29,6 +29,22 @@ export const ERROR_MESSAGES = {
   unexpected: "Coś poszło nie tak. Spróbuj ponownie.",
 } as const;
 
+export const SUCCESS_MESSAGES = {
+  "1": "Zapisano.",
+  dose_updated: "Zapisano zmiany w dawce.",
+} as const;
+
+export const DOSE_EDIT_COPY = {
+  toggle: "Popraw tę dawkę",
+  submit: "Zapisz zmiany",
+} as const;
+
+/** Polish text for a success code from the query string; null for missing or unknown codes, never the input. */
+export function successMessage(code: string | null | undefined): string | null {
+  if (!code) return null;
+  return Object.hasOwn(SUCCESS_MESSAGES, code) ? SUCCESS_MESSAGES[code as keyof typeof SUCCESS_MESSAGES] : null;
+}
+
 export type ErrorCode = keyof typeof ERROR_MESSAGES;
 
 function isErrorCode(value: string): value is ErrorCode {

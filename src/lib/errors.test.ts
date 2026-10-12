@@ -2,11 +2,14 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  DOSE_EDIT_COPY,
   ERROR_MESSAGES,
+  SUCCESS_MESSAGES,
   authErrorCode,
   doseSaveErrorCode,
   errorMessage,
   passwordCharsMissing,
+  successMessage,
   validationErrorCode,
 } from "./errors";
 
@@ -194,5 +197,25 @@ describe("doseSaveErrorCode", () => {
     expect(doseSaveErrorCode({ code: "42501" })).toBe("save_failed");
     expect(doseSaveErrorCode({})).toBe("save_failed");
     expect(doseSaveErrorCode(null)).toBe("save_failed");
+  });
+});
+
+describe("success messages and dose edit copy", () => {
+  it("pins the Polish wording", () => {
+    expect(SUCCESS_MESSAGES).toEqual({ "1": "Zapisano.", dose_updated: "Zapisano zmiany w dawce." });
+    expect(DOSE_EDIT_COPY).toEqual({ toggle: "Popraw tę dawkę", submit: "Zapisz zmiany" });
+  });
+
+  it("successMessage returns the text of a known code", () => {
+    expect(successMessage("1")).toBe("Zapisano.");
+    expect(successMessage("dose_updated")).toBe("Zapisano zmiany w dawce.");
+  });
+
+  it("successMessage returns null for unknown, prototype, null and empty values", () => {
+    expect(successMessage("<script>")).toBeNull();
+    expect(successMessage("constructor")).toBeNull();
+    expect(successMessage(null)).toBeNull();
+    expect(successMessage(undefined)).toBeNull();
+    expect(successMessage("")).toBeNull();
   });
 });

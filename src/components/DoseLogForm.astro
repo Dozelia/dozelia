@@ -10,13 +10,18 @@ interface Props {
   todayIso: string;
   defaultDrug?: Drug;
   submitLabel: string;
+  action?: string;
+  doseId?: string;
+  defaultDate?: string;
+  idPrefix?: string;
 }
 
-const { todayIso, defaultDrug, submitLabel } = Astro.props;
+const { todayIso, defaultDrug, submitLabel, action = "/api/doses", doseId, defaultDate, idPrefix = "" } = Astro.props;
 ---
 
 <Card className="rounded-xl p-5 shadow-none">
-  <form method="POST" action="/api/doses" class="flex flex-col gap-4">
+  <form method="POST" action={action} class="flex flex-col gap-4">
+    {doseId ? <input type="hidden" name="dose_id" value={doseId} /> : null}
     <fieldset class="flex flex-col gap-2">
       <legend class="text-foreground mb-2 text-[15px] font-semibold">Lek</legend>
       <div class="grid grid-cols-3 gap-2">
@@ -37,17 +42,17 @@ const { todayIso, defaultDrug, submitLabel } = Astro.props;
       </div>
     </fieldset>
     <div class="flex flex-col gap-1.5">
-      <label for="dose_date" class="text-foreground block text-[15px] font-semibold">
+      <label for={`${idPrefix}dose_date`} class="text-foreground block text-[15px] font-semibold">
         {" "}
         Data dawki{" "}
       </label>
       <Input
-        id="dose_date"
+        id={`${idPrefix}dose_date`}
         name="dose_date"
         type="date"
         required
         max={todayIso}
-        value={todayIso}
+        value={defaultDate ?? todayIso}
         className="bg-card hover:border-foreground user-invalid:border-destructive aria-invalid:border-destructive disabled:bg-muted disabled:text-muted-foreground focus-visible:outline-ring h-12 min-h-12 rounded-md px-3 text-[17px] tabular-nums shadow-none focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid user-invalid:border-2 aria-invalid:border-2 disabled:border-dashed md:text-[17px] dark:bg-card"
       />
     </div>
