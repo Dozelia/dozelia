@@ -36,5 +36,5 @@ export const POST: APIRoute = async (context) => {
     return context.redirect("/dashboard?error=dose_delete_failed");
   }
 
-  return context.redirect("/dashboard?success=1");
+  return context.redirect("/dashboard?success=dose_deleted");
 };

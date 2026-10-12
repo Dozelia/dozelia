@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Dose } from "@/types";
-import { DOSE_HISTORY_LIMIT, doseHistoryView, formatDoseDate } from "./doses";
+import { DOSE_HISTORY_LIMIT, doseHistoryView, doseRowLabel, formatDoseDate } from "./doses";
 
 function makeDoses(count: number): Dose[] {
   return Array.from({ length: count }, (_, i) => ({
@@ -35,5 +35,15 @@ describe("formatDoseDate", () => {
 
   it("does not shift the first of a month", () => {
     expect(formatDoseDate("2026-01-01")).toBe("1 stycznia 2026");
+  });
+});
+
+describe("doseRowLabel", () => {
+  it("joins the drug label and the Polish date", () => {
+    expect(doseRowLabel({ drug: "ozempic", dose_date: "2026-10-05" })).toBe("Ozempic, 5 października 2026");
+  });
+
+  it("does not shift the first of a month", () => {
+    expect(doseRowLabel({ drug: "wegovy", dose_date: "2026-01-01" })).toBe("Wegovy, 1 stycznia 2026");
   });
 });

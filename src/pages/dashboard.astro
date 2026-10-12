@@ -354,13 +354,6 @@ const proteinRuleText =
               <AlertDescription>{proteinTarget.message}</AlertDescription>
             </Alert>
           ) : null}
-
-          <form method="POST" action="/api/doses/delete">
-            <input type="hidden" name="dose_id" value={dose?.id} />
-            <Button type="submit" variant="destructive" size="touch" className="w-full dark:bg-destructive">
-              Usuń tę dawkę
-            </Button>
-          </form>
         </Card>
       ) : null}
 

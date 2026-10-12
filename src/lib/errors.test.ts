@@ -3,6 +3,7 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { DOSE_HISTORY_LIMIT } from "@/lib/services/doses";
 import {
+  DOSE_DELETE_COPY,
   DOSE_EDIT_COPY,
   DOSE_HISTORY_COPY,
   ERROR_MESSAGES,
@@ -204,8 +205,13 @@ describe("doseSaveErrorCode", () => {
 
 describe("success messages and dose edit copy", () => {
   it("pins the Polish wording", () => {
-    expect(SUCCESS_MESSAGES).toEqual({ "1": "Zapisano.", dose_updated: "Zapisano zmiany w dawce." });
+    expect(SUCCESS_MESSAGES).toEqual({
+      "1": "Zapisano.",
+      dose_updated: "Zapisano zmiany w dawce.",
+      dose_deleted: "Usunięto dawkę.",
+    });
     expect(DOSE_EDIT_COPY).toEqual({ toggle: "Popraw tę dawkę", submit: "Zapisz zmiany" });
+    expect(DOSE_DELETE_COPY).toEqual({ toggle: "Usuń", confirm: "Usuń dawkę" });
   });
 
   it("pins the dose history wording and its cap", () => {
