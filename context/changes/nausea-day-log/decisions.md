@@ -1,0 +1,36 @@
+# Decisions — nausea-day-log (autonomous run)
+
+Unattended run: no human answered; the Recommended / least-risk option was picked.
+
+- plan — Complexity assessment and question budget → LOW–MEDIUM, recommended budget, no further questions — one table, one route, one form change; mirrors weight-log.
+- plan — Should a saved nausea day pre-select the light plan on a same-day return? → Yes — roadmap Unknown recommends yes.
+- plan — Which days can be saved? → only today (server Warsaw date) — roadmap outcome is "nausea today"; avoids client dates and the midnight lesson.
+- plan — Row semantics / duplicate (undefined term) → one row per user per date, row = nausea, no row = none; saving twice is a no-op — only reading with no tiebreak.
+- plan — What happens to `?nausea=1`? → no longer read; saved day is the single source — avoids two competing sources; dashboard is signed-in only.
+- plan — Update policy → none (insert/delete only) — least privilege.
+- plan — Phase structure approval → approved (3 phases) — recommended option.
+
+## FOLLOW-UP
+
+- FOLLOW-UP: the migration reaches production only by a human `supabase db push`; until then saving shows an error and the box never persists.
+- FOLLOW-UP: S-39 can read `nausea_days` for the days after each dose.
+
+## NEEDS HUMAN CHECK
+
+- 3.6 — browser user: tick/untick the checkbox on /dashboard, check focus outline and dark mode, reload to confirm it stays ticked.
+
+## Plan review (autonomous)
+
+- plan-review — F1 smoke account has no profile weight, so the dashboard shows no plan and no checkbox → fixed in plan (profile save step added to smoke) — otherwise the smoke assertion could never pass.
+- plan-review — F2 `todayIso` declared after the `Promise.all` where the lookup is added → fixed in plan (move it above) — the lookup needs it.
+- plan-review — F3 no insert-policy canary → fixed in plan — lesson "Prove each pgTAP guard fails when only its own rule is weakened".
+- plan-review — F4 unit test cannot prove the route's date source → fixed in plan (reworded to boundary test of `todayInWarsaw` plus review check).
+- plan-review — F5 success banner and top-of-page reload after each toggle → accepted risk (same as the earlier GET toggle and the existing banner pattern).
+
+## Implementation (autonomous)
+
+- implement — Per-phase execution mode → implement in this context — slice is small; avoids subagent hand-off cost.
+- implement — Commit message approval, dirty-path prompt (roadmap.md pre-dirty) → approve as proposed; stage only the planned set — recommended option; roadmap.md had uncommitted edits before the run, flipped S-38 to in-progress in the working tree and left it unstaged.
+- implement — Phase 1 manual 1.3 → ticked — verified via `pg_policies`: RLS on, exactly select/insert/delete policies for `authenticated`, no update policy, none for anon.
+- implement — Phase 1 sanity runs (1.2) → run locally against the migration and restored: no PK → uniqueness assertion red; open select policy → select assertions red; open insert check → insert assertion red; cascade seed removed → precondition + survive assertions red. Open delete policy alone stays green: DELETE ... WHERE needs row visibility, so the owner-only select policy hides A's rows from B regardless. The delete clause is therefore only provable together with an open select (canary comment says so); not claimed as an isolated proof.
+- implement — pgTAP plan counts → cascade 23, isolation 59 (the plan's `plan(n)` bumps were counted by running).
