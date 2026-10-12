@@ -233,12 +233,12 @@ New table only, no backfill. It reaches production only by the human `supabase d
 
 #### Automated
 
-- [x] 3.1 Lint, type check and unit tests pass: `npm run lint && npx astro check && npm test`
-- [x] 3.2 Build passes: `npm run build`
-- [x] 3.3 Smoke passes against a running server with local Supabase: `npm run smoke`
-- [x] 3.4 Unauthenticated POST to `/api/nausea` does not write
+- [x] 3.1 Lint, type check and unit tests pass: `npm run lint && npx astro check && npm test` — 7acc119
+- [x] 3.2 Build passes: `npm run build` — 7acc119
+- [x] 3.3 Smoke passes against a running server with local Supabase: `npm run smoke` — 7acc119
+- [x] 3.4 Unauthenticated POST to `/api/nausea` does not write — 7acc119
 
 #### Manual
 
-- [x] 3.5 Signed-in `curl` of `/dashboard` shows the checkbox checked with only nausea-friendly meals after saving, and unchecked after clearing
+- [x] 3.5 Signed-in `curl` of `/dashboard` shows the checkbox checked with only nausea-friendly meals after saving, and unchecked after clearing — 7acc119
 - [ ] 3.6 Checkbox look, focus outline and dark mode in a browser
