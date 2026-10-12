@@ -10,6 +10,7 @@ import {
   parseTaperDrug,
   taperScheduleFor,
 } from "@/lib/services/taper";
+import { formatPlDecimal } from "@/lib/utils";
 import type { Dose, Drug } from "@/types";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -81,7 +82,7 @@ const doseOptions = selectedDrug ? [...TAPER_LADDERS_MG[selectedDrug]].reverse()
                 </option>
                 {doseOptions.map((dose) => (
                   <option value={String(dose)} selected={dose === selectedDose}>
-                    {dose} mg
+                    {formatPlDecimal(dose)} mg
                   </option>
                 ))}
               </select>
@@ -120,7 +121,7 @@ const doseOptions = selectedDrug ? [...TAPER_LADDERS_MG[selectedDrug]].reverse()
                         : `Tygodnie ${step.weekStart}–${step.weekEnd}`}
                     </th>
                     <td data-skeleton class:list={[CELL, border, step.doseMg === null && "text-primary font-bold"]}>
-                      {step.doseMg === null ? "Zakończ" : `${step.doseMg} mg, raz w tygodniu`}
+                      {step.doseMg === null ? "Zakończ" : `${formatPlDecimal(step.doseMg)} mg, raz w tygodniu`}
                     </td>
                   </tr>
                 );
