@@ -68,7 +68,12 @@ const SUMMARY = cn(
               <div class="pt-3">
                 <form method="POST" action="/api/doses/delete">
                   <input type="hidden" name="dose_id" value={dose.id} />
-                  <Button type="submit" variant="destructive" size="touch" className="w-full dark:bg-destructive">
+                  <Button
+                    type="submit"
+                    variant="destructive"
+                    size="touch"
+                    className="w-full whitespace-normal dark:bg-destructive"
+                  >
                     {`${DOSE_DELETE_COPY.confirm}: ${doseRowLabel(dose)}`}
                   </Button>
                 </form>

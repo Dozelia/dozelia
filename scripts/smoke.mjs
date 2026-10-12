@@ -39,10 +39,11 @@ async function request(path, { method = "GET", form } = {}) {
   return { status: response.status, location: response.headers.get("location") ?? "", body: await response.text() };
 }
 
-// The server counts cycle days from the Warsaw calendar date, so derive dose dates from it, not from UTC.
+// The server counts cycle days from the Warsaw calendar date, so derive dose dates from it, not from UTC,
+// and subtract whole calendar days (as cycle.ts addDays does) so a DST change cannot shift the day.
 function warsawDateDaysAgo(days) {
-  const date = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw" }).format(date);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw" }).format(new Date());
+  return new Date(Date.parse(today) - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
 // Delete ids of the history rows, newest first; read by the delete steps below.

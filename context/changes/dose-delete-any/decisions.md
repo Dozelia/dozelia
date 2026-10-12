@@ -72,3 +72,11 @@ Note: the smoke test's new steps (log 2 doses, delete newest, delete last) were 
 FOLLOW-UP: `DoseHistory.astro` edit summary still composes its aria-label inline; could use `doseRowLabel` (identical output).
 FOLLOW-UP: roadmap item S-31 not flipped to in-progress/done here (roadmap.md not staged per lead); orchestrator owns it.
 FOLLOW-UP: a fresh worktree needs `npx astro sync` before `npm run lint` passes (generated `.astro/` types are gitignored).
+
+## Implementation review (2026-10-12)
+
+- impl-review — Proceed option → "Triage findings now" — unattended run; lead asked for triage.
+- impl-review — F1 (WARNING, LOW) smoke `warsawDateDaysAgo` subtracted 24 h multiples from the instant, so a DST change near Warsaw midnight gave a date one day short → Fix now: subtract whole days from the Warsaw date string with UTC date arithmetic. Lead rule: fix LOW-impact warnings.
+- impl-review — F2 (WARNING, LOW) delete confirm button inherits `whitespace-nowrap`; "Usuń dawkę: <drug>, <date>" (~380 px) overflows a ~263 px button at 375 px → Fix now: `whitespace-normal` in `className` (merged by `cn()`). Lead rule: fix LOW-impact warnings. Browser confirmation remains 2.11 (NEEDS HUMAN CHECK).
+- impl-review — Smoke steps were reviewed statically (never executed): regex, update-form count, cycle-day strings, redirects and the duplicate guard checked against the built chunk and the templates; see reviews/impl-review.md. Still NEEDS HUMAN CHECK 2.5.
+- impl-review — Gates after fixes: npm test 215 passed, lint clean, astro check 0 errors, build OK, `node --check scripts/smoke.mjs` OK. Nothing accepted as risk; no OBSERVATIONs, so no lesson recorded.
