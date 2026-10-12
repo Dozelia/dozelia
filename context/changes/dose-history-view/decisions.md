@@ -41,3 +41,9 @@ NEEDS HUMAN CHECK:
 - 2.9 — browser user: open /dashboard with doses at phone width (~375 px) and desktop width, light and dark mode; the history card sits in the left column under the next-dose form, rows readable, no horizontal scroll.
 
 FOLLOW-UP: `.env`/`.dev.vars` were created in the worktree for the preview (both gitignored); delete if unwanted.
+
+## Impl-review (unattended)
+
+- impl-review — Proceed option after report → Triage findings now (all decided by lead's rule) — no human available.
+- impl-review — F1 (query error shows empty state), F2 (ordering guarded by comment only) → SKIPPED — OBSERVATIONs; no same-class entry in lessons.md or other slice reviews; F1 already accepted in plan-review.
+- impl-review — Verdict APPROVED, 0 critical, 0 warnings; npm test / lint / astro check / build re-run green.
