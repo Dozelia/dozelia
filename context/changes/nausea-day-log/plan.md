@@ -210,24 +210,24 @@ New table only, no backfill. It reaches production only by the human `supabase d
 
 #### Automated
 
-- [x] 1.1 Migration applies on a fresh local database and pgTAP passes: `npx supabase db reset && npm run test:db`
-- [x] 1.2 Dropping the primary key (local sanity run) turns the uniqueness assertion red; an open select policy, an open insert check and an open delete policy each turn their own isolation canary red; dropping the cascade seed turns the cascade test red
+- [x] 1.1 Migration applies on a fresh local database and pgTAP passes: `npx supabase db reset && npm run test:db` — 9f93358
+- [x] 1.2 Dropping the primary key (local sanity run) turns the uniqueness assertion red; an open select policy, an open insert check and an open delete policy each turn their own isolation canary red; dropping the cascade seed turns the cascade test red — 9f93358
 
 #### Manual
 
-- [x] 1.3 Migration SQL reviewed: RLS on, three per-operation policies, no policy for `anon`, no update policy
+- [x] 1.3 Migration SQL reviewed: RLS on, three per-operation policies, no policy for `anon`, no update policy — 9f93358
 
 ### Phase 2: Nausea service, copy and API route
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass: `npm test` (toggle rule, today lookup, catalogue keys, Warsaw date boundary)
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Type check passes: `npx astro check`
+- [x] 2.1 Unit tests pass: `npm test` (toggle rule, today lookup, catalogue keys, Warsaw date boundary)
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Type check passes: `npx astro check`
 
 #### Manual
 
-- [ ] 2.4 With the dev server and local Supabase, POST `nausea=1` to `/api/nausea` redirects with `nausea_saved` and one row exists for today; a repeat leaves one row; POST without `nausea` redirects with `nausea_cleared` and the row is gone (curl + database query)
+- [x] 2.4 With the dev server and local Supabase, POST `nausea=1` to `/api/nausea` redirects with `nausea_saved` and one row exists for today; a repeat leaves one row; POST without `nausea` redirects with `nausea_cleared` and the row is gone (curl + database query)
 
 ### Phase 3: Dashboard wiring and smoke
 

@@ -48,6 +48,8 @@ describe("ERROR_MESSAGES", () => {
       weight_required: "Podaj swoją wagę.",
       weight_format: "Podaj liczbę z co najwyżej jedną cyfrą po przecinku.",
       weight_range: "Podaj wartość od 30 do 300 kg.",
+      nausea_invalid: "Nieprawidłowy wpis nudności.",
+      nausea_save_failed: "Nie udało się zapisać nudności. Spróbuj ponownie.",
       email_required: "Podaj adres e-mail.",
       password_required: "Podaj hasło.",
       password_confirm_required: "Powtórz hasło.",
@@ -219,6 +221,8 @@ describe("success messages and dose edit copy", () => {
       weight_saved: "Zapisano pomiar.",
       weight_updated: "Zapisano zmiany w pomiarze.",
       weight_deleted: "Usunięto pomiar.",
+      nausea_saved: "Zapisano nudności na dziś.",
+      nausea_cleared: "Usunięto nudności z dzisiaj.",
     });
     expect(DOSE_EDIT_COPY).toEqual({ toggle: "Popraw tę dawkę", submit: "Zapisz zmiany" });
     expect(DOSE_DELETE_COPY).toEqual({ toggle: "Usuń", confirm: "Usuń dawkę" });
@@ -281,5 +285,9 @@ describe("weight log copy", () => {
     expect(errorMessage("weight_date_in_future")).toBe(ERROR_MESSAGES.weight_date_in_future);
     expect(successMessage("weight_saved")).toBe("Zapisano pomiar.");
     expect(successMessage("weight_deleted")).toBe("Usunięto pomiar.");
+    expect(successMessage("nausea_saved")).toBe("Zapisano nudności na dziś.");
+    expect(successMessage("nausea_cleared")).toBe("Usunięto nudności z dzisiaj.");
+    expect(errorMessage("nausea_invalid")).toBe(ERROR_MESSAGES.nausea_invalid);
+    expect(errorMessage("nausea_save_failed")).toBe(ERROR_MESSAGES.nausea_save_failed);
   });
 });
