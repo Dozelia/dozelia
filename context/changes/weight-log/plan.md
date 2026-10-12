@@ -264,12 +264,12 @@ New table only, no data backfill and no change to existing rows. It reaches prod
 
 #### Automated
 
-- [x] 3.1 Lint, type check and unit tests pass: `npm run lint && npx astro check && npm test`
-- [x] 3.2 Build passes: `npm run build`
-- [x] 3.3 Smoke passes against a running server with local Supabase: `npm run smoke`
-- [x] 3.4 Unauthenticated `curl -i /weight` redirects to `/auth/signin`
+- [x] 3.1 Lint, type check and unit tests pass: `npm run lint && npx astro check && npm test` — 40d798c
+- [x] 3.2 Build passes: `npm run build` — 40d798c
+- [x] 3.3 Smoke passes against a running server with local Supabase: `npm run smoke` — 40d798c
+- [x] 3.4 Unauthenticated `curl -i /weight` redirects to `/auth/signin` — 40d798c
 
 #### Manual
 
-- [x] 3.5 Signed-in `curl` of `/weight` after two entries shows the newer entry first with the signed change, and the older one as "pierwszy wpis"
+- [x] 3.5 Signed-in `curl` of `/weight` after two entries shows the newer entry first with the signed change, and the older one as "pierwszy wpis" — 40d798c
 - [ ] 3.6 Layout, focus outlines and dark mode of the new page look right in a browser
