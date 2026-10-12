@@ -9,7 +9,7 @@ main_goal: quality
 top_blocker: decisions
 milestone_id: small-cleanups
 milestone_seq: 9
-milestone_status: open
+milestone_status: done
 ---
 
 # Roadmap: Dozelia
@@ -20,7 +20,7 @@ milestone_status: open
 
 ## Milestone
 
-**M-9: Small cleanups** — Status: open
+**M-9: Small cleanups** — Status: done
 
 - **Intent:** Close the known wording, dead-code and layout leftovers from M-5 to M-8 in one short, low-risk milestone, without adding product capability. Two items wait on a human decision or on browser checks and stay blocked until that input arrives.
 - **Source materials:** user description (anchors below). No PRD requirement changes.
@@ -42,17 +42,14 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID           | Outcome (user can …)                                                                                                                                        | Prerequisites | PRD refs | Status  |
-| ---- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------- | ------- |
-| S-32 | taper-pl-decimals   | read every dose on the tapering page with a pl-PL decimal comma (e.g. "0,25 mg")                                                                            | —             | MS-01    | done    |
-| S-33 | remove-lib-badge    | rely on the app having no unused UI component, because `LibBadge.astro` is deleted and the build still passes                                               | —             | MS-02    | done    |
-| S-34 | shared-site-header  | move between screens through one shared site header with approved Polish nav wording                                                                        | —             | MS-03    | blocked |
-| S-35 | dose-history-polish | see clearly that the history lists only the newest 52 doses, and (if the browser checks call for it) find doses by month or see which dose a change touched | —             | MS-04    | blocked |
+| ID   | Change ID         | Outcome (user can …)                                                                                          | Prerequisites | PRD refs | Status |
+| ---- | ----------------- | ------------------------------------------------------------------------------------------------------------- | ------------- | -------- | ------ |
+| S-32 | taper-pl-decimals | read every dose on the tapering page with a pl-PL decimal comma (e.g. "0,25 mg")                              | —             | MS-01    | done   |
+| S-33 | remove-lib-badge  | rely on the app having no unused UI component, because `LibBadge.astro` is deleted and the build still passes | —             | MS-02    | done   |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
 - Wave 1: S-32 and S-33 (independent files).
-- Later, once unblocked: S-34 and S-35 (independent of each other; S-35 may touch the dashboard page that S-34's header could also touch, so serialize if their plans edit the same file).
 
 ## Baseline
 
@@ -97,41 +94,12 @@ Nothing below needs re-scaffolding.
 - **Risk:** Confirm nothing imports it (checked 2026-10-12: no import under `src/`) and that no allow-list entry or test refers to it by name.
 - **Status:** done
 
-### S-34: Shared site header
-
-- **Outcome:** user can move between screens through one shared site header with approved Polish nav wording, if the decision is yes.
-- **Change ID:** `shared-site-header`
-- **PRD refs:** MS-03
-- **Prerequisites:** —
-- **Parallel with:** S-35
-- **Blockers:** Approved Polish nav wording (labels for the header links).
-- **Unknowns:**
-  - Is a shared header wanted at all, and what are the approved nav labels? Without constants in the copy catalogue the slice cannot be planned. — Owner: user. Block: yes.
-- **Risk:** The header touches every screen, so it must keep the approved design tokens, both themes and the colour and copy scans green; a "no" decision closes the slice as dropped, not delivered.
-- **Status:** blocked
-
-### S-35: Dose-history polish
-
-- **Outcome:** user can see clearly that the history lists only the newest 52 doses and, if the browser checks call for it, group doses by month or see which dose an edit or delete touched.
-- **Change ID:** `dose-history-polish`
-- **PRD refs:** MS-04
-- **Prerequisites:** —
-- **Parallel with:** S-34
-- **Blockers:** The human browser checks for S-29 to S-31 (card position, light/dark, phone width, both toggles side by side).
-- **Unknowns:**
-  - Do the browser checks show a real problem with the list? The user said to do this only if they do. — Owner: user. Block: yes.
-  - Which addition is wanted: month grouping, a clearer "52 newest" note, or a success message naming the dose? — Owner: user. Block: yes.
-- **Risk:** The cycle day, next-dose-due and meal plan must keep deriving from the latest dose; the history query cap and its note must stay in sync.
-- **Status:** blocked
-
 ## Backlog Handoff
 
-| Roadmap ID | Change ID           | Suggested issue title                              | Ready for `/10x-plan` | Notes                                              |
-| ---------- | ------------------- | -------------------------------------------------- | --------------------- | -------------------------------------------------- |
-| S-32       | taper-pl-decimals   | Show tapering doses with pl-PL decimals            | yes                   | Run `/10x-plan taper-pl-decimals`                  |
-| S-33       | remove-lib-badge    | Delete the unused LibBadge component               | yes                   | Run `/10x-plan remove-lib-badge`                   |
-| S-34       | shared-site-header  | Add a shared site header with approved nav wording | no                    | Needs the user's decision and approved nav wording |
-| S-35       | dose-history-polish | Polish the dose history list                       | no                    | Only if the browser checks show a problem          |
+| Roadmap ID | Change ID         | Suggested issue title                   | Ready for `/10x-plan` | Notes                             |
+| ---------- | ----------------- | --------------------------------------- | --------------------- | --------------------------------- |
+| S-32       | taper-pl-decimals | Show tapering doses with pl-PL decimals | yes                   | Run `/10x-plan taper-pl-decimals` |
+| S-33       | remove-lib-badge  | Delete the unused LibBadge component    | yes                   | Run `/10x-plan remove-lib-badge`  |
 
 This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 
@@ -152,6 +120,8 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 
 ## Parked
 
+- **Shared site header (was S-34, MS-03)** — Why parked: needs the user's yes/no decision and approved Polish nav wording; dropped from M-9 on 2026-10-12. A `Topbar.astro` already exists.
+- **Dose-history polish (was S-35, MS-04)** — Why parked: only worth doing if the browser checks for S-29 to S-31 show a real problem; dropped from M-9 on 2026-10-12. Options when revived: a clearer "newest 52" note, grouping by month, or a success message naming the changed dose.
 - **Przypomnienie o kolejnej dawce (FR-005)** — Why parked: Priority nice-to-have; under the 2026-10-14 deadline, non-must-have work is deferred rather than sequenced late. Also needs Cloudflare Cron Triggers wiring (per `tech-stack.md`). Becomes cheaper once S-07 defines per-drug next-dose-due. (When it is built, its emails and notifications must be Polish.)
 - **Monitoring dostępności leku w aptekach** — Why parked: PRD `## Non-Goals` — requires scraping multiple pharmacy sites with no official API.
 - **Pełna personalizacja diet medycznych / konsultacje dietetyczne** — Why parked: PRD `## Non-Goals` — MVP scope is capped at the basic exclusions in FR-008.
@@ -175,6 +145,7 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 - **M-6: UI redesign** (`ui-redesign`) — closed 2026-10-11. The app has a designed look instead of the generic one: the styles became a usable contract (S-21, with a scan and an agent rule), the user designed and approved a new UI in Claude Design with its tokens and prototype saved in the repo (S-22), and the dashboard (S-23), the sign-in, sign-up, confirm-email and home screens (S-24) and the profile, account-deletion and tapering screens (S-25) were rebuilt in it, with wording proven unchanged by before/after captures. A build-failing scan now covers every screen and component (S-26). Browser checks for S-21 and S-23 to S-25 (look, hover and focus, dark mode with no flash, the nausea skeleton, the account-deletion confirmation) still need a human; the Claude Design system needs a re-sync after the new tokens landed.
 - **M-7: Dose correction** (`dose-correction`) — closed 2026-10-12. A wrong or duplicate dose entry can now be corrected: the database refuses a second dose with the same drug and date and the user sees a Polish message (S-27, a trigger so existing production duplicates are left untouched), and the owner can correct the drug or date of the latest dose with the cycle day and meal plan following (S-28, an owner-only update rule proven by the isolation test with a canary). Only the latest dose is editable; older doses need a dose history. Browser checks and a native-speaker read of the new Polish strings (S-27 rows 2.9–2.10, S-28 rows 2.10–2.11) still need a human, and both migrations (`20261011120000`, `20261012120000`, `20261012130000`) reach production only by a human step, together with a decision on any duplicates already stored there.
 - **M-8: Dose history** (`dose-history`) — closed 2026-10-12. Every saved dose is now reachable: the dashboard lists the newest 52 doses (S-29), and the owner can correct (S-30) or delete (S-31, behind a second tap) any listed dose, with the cycle day, next-dose-due and meal plan still derived from whichever dose is the latest. No migration was needed. The live checks for S-31 (smoke run and curl rows) were skipped, so its new smoke steps have never been executed, and browser and native-speaker checks for S-29 to S-31 still need a human.
+- **M-9: Small cleanups** (`small-cleanups`) — closed 2026-10-12. The tapering page shows doses with a pl-PL decimal comma (S-32) and the unused `LibBadge.astro` is deleted (S-33). The shared site header and the dose-history polish were parked, not delivered, because they wait on the user's decision and browser checks. S-32's browser and curl checks (rows 1.6–1.9) still need a human, and the local smoke test was not run.
 
 ## Done
 
