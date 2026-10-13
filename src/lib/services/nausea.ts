@@ -57,3 +57,47 @@ export function nauseaDaysAfterDose(
   }
   return counts;
 }
+
+// Saved days shown on the doctor summary, newest first; the query fetches one extra row to detect a cut-off.
+export const NAUSEA_SUMMARY_LIMIT = 90;
+
+export function nauseaListQuery(supabase: SupabaseClient) {
+  return supabase
+    .from("nausea_days")
+    .select("day_date")
+    .order("day_date", { ascending: false })
+    .limit(NAUSEA_SUMMARY_LIMIT + 1);
+}
+
+export function nauseaDaysView(rows: { day_date: string }[] | null): { days: string[]; truncated: boolean } {
+  if (!rows) return { days: [], truncated: false };
+  return {
+    days: rows.slice(0, NAUSEA_SUMMARY_LIMIT).map((row) => row.day_date),
+    truncated: rows.length > NAUSEA_SUMMARY_LIMIT,
+  };
+}
+
+// Nausea days per dose for the doctor summary. `doses` is newest first, so the last row is the oldest one shown.
+// Returns null (rows then show no nausea line rather than a false "none") when there are no doses, the lookup
+// failed, or the result may have been cut off at NAUSEA_QUERY_MAX_ROWS.
+export async function loadNauseaCounts(
+  supabase: SupabaseClient,
+  doses: Pick<Dose, "id" | "dose_date">[],
+  todayIso: string,
+): Promise<Map<string, number> | null> {
+  const oldestDose = doses.at(-1);
+  if (!oldestDose) return null;
+  const { data, error } = await nauseaSinceQuery(supabase, oldestDose.dose_date);
+  if (error) {
+    // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the page
+    console.error("nausea history lookup failed", { code: error.code, message: error.message });
+    return null;
+  }
+  if (data.length >= NAUSEA_QUERY_MAX_ROWS) return null;
+  const rows: { day_date: string }[] = data;
+  return nauseaDaysAfterDose(
+    doses,
+    rows.map((row) => row.day_date),
+    todayIso,
+  );
+}
