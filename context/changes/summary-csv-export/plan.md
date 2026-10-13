@@ -208,9 +208,9 @@ None — no schema change.
 
 #### Automated
 
-- [x] 1.1 Unit tests pass: `npm test`
-- [x] 1.2 Lint passes: `npm run lint`
-- [x] 1.3 Type check passes: `npx astro check`
+- [x] 1.1 Unit tests pass: `npm test` — 7688dcc
+- [x] 1.2 Lint passes: `npm run lint` — 7688dcc
+- [x] 1.3 Type check passes: `npx astro check` — 7688dcc
 
 #### Manual
 
@@ -220,17 +220,17 @@ None — no schema change.
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass: `npm test`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Type check passes: `npx astro check`
-- [ ] 2.4 Build passes: `npm run build`
-- [ ] 2.5 Smoke passes against the preview with local Supabase: `npm run smoke`
-- [ ] 2.6 Database tests still pass: `npm run test:db`
-- [ ] 2.7 Anonymous `curl` of `/api/summary/export` prints `302` to `/auth/signin`
+- [x] 2.1 Unit tests pass: `npm test`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Type check passes: `npx astro check`
+- [x] 2.4 Build passes: `npm run build`
+- [x] 2.5 Smoke passes against the preview with local Supabase: `npm run smoke`
+- [x] 2.6 Database tests still pass: `npm run test:db`
+- [x] 2.7 Anonymous `curl` of `/api/summary/export` prints `302` to `/auth/signin`
 
 #### Manual
 
-- [ ] 2.8 Signed-in `curl` with a session cookie: response starts with bytes `EF BB BF`, lines end in CRLF, and all seeded rows appear in date order
+- [x] 2.8 Signed-in `curl` with a session cookie: response starts with bytes `EF BB BF`, lines end in CRLF, and all seeded rows appear in date order
 - [ ] 2.9 With the `nausea_days` table unreachable, the route redirects to `/summary?error=export_failed`, the banner shows and the log has the error code; no CSV is returned
 - [ ] 2.10 The downloaded file opens in a Polish-locale spreadsheet with four columns, correct "ś", dates as dates and weight as a number
 - [ ] 2.11 The "Pobierz CSV" link is visible on `/summary` in light and dark mode and at phone width, and is hidden in print preview

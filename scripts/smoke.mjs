@@ -36,7 +36,13 @@ async function request(path, { method = "GET", form } = {}) {
     body: form ? new URLSearchParams(form).toString() : undefined,
   });
   storeCookies(response);
-  return { status: response.status, location: response.headers.get("location") ?? "", body: await response.text() };
+  return {
+    status: response.status,
+    location: response.headers.get("location") ?? "",
+    contentType: response.headers.get("content-type") ?? "",
+    contentDisposition: response.headers.get("content-disposition") ?? "",
+    body: await response.text(),
+  };
 }
 
 // The server counts cycle days from the Warsaw calendar date, so derive dose dates from it, not from UTC,
@@ -79,6 +85,11 @@ const steps = [
   ["home renders", () => request("/"), { status: 200 }],
   ["dashboard redirects anonymous user", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
   ["summary redirects anonymous user", () => request("/summary"), { status: 302, location: "/auth/signin" }],
+  [
+    "summary export redirects anonymous user",
+    () => request("/api/summary/export"),
+    { status: 302, location: "/auth/signin" },
+  ],
   [
     "signup creates account",
     () => request("/api/auth/signup", { method: "POST", form: { email, password } }),
@@ -172,6 +183,22 @@ const steps = [
     },
   ],
   [
+    "summary export lists doses and the nausea day",
+    () => request("/api/summary/export"),
+    {
+      status: 200,
+      check: (actual) =>
+        actual.contentType.startsWith("text/csv") &&
+        actual.contentDisposition.includes("attachment") &&
+        actual.contentDisposition.includes(".csv") &&
+        actual.body.includes("rodzaj;data;lek;waga_kg") &&
+        actual.body.includes("dawka;") &&
+        actual.body.includes("Mounjaro") &&
+        actual.body.includes("Ozempic") &&
+        actual.body.includes(`nudności;${warsawDateDaysAgo(0)}`),
+    },
+  ],
+  [
     "clear nausea for today",
     () => request("/api/nausea", { method: "POST", form: {} }),
     { status: 302, location: "/dashboard?success=nausea_cleared" },
@@ -259,6 +286,11 @@ const steps = [
     },
   ],
   ["summary lists the weight entry", () => request("/summary"), { status: 200, bodyIncludes: "82,5" }],
+  [
+    "summary export lists the weight entry",
+    () => request("/api/summary/export"),
+    { status: 200, bodyIncludes: `waga;${warsawDateDaysAgo(1)};;82,5` },
+  ],
   [
     "duplicate weight date is refused",
     () => request("/api/weights", { method: "POST", form: { entry_date: warsawDateDaysAgo(1), weight: "81.0" } }),

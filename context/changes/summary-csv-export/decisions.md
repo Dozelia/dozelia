@@ -22,3 +22,20 @@ FOLLOW-UP: PRD has no FR for CSV export (Open Roadmap Question 16); M-11 descrip
 - plan-review — F1 (WARNING) smoke export assertions placed after the weight step cannot see doses/nausea (smoke deletes doses and clears nausea earlier) → Fix in plan: two signed-in export steps (A after "summary lists doses…", B after "summary lists the weight entry") — verified against scripts/smoke.mjs order; only option that makes every assertion satisfiable.
 - plan-review — F2 (OBSERVATION) a thrown error in a page fetch would 500 instead of the no-file redirect → Fix in plan: route wraps reads in try/catch, treated as failed lookup — safer, keeps all-or-nothing.
 - plan-review — Overall verdict SOUND after fixes; grounding paths/symbols OK, Progress↔Phase consistent (1.1–1.4, 2.1–2.11 unchanged), no contract-surfaces file in repo, no schema change.
+
+## implement (autonomous)
+
+- implement — Phase execution mode (delegate or in context) → in context — smallest slice, no subagent hand-off cost.
+- implement — Manual confirmation gate / commit message approval → proceeded with the proposed commit — unattended run; manual rows left unticked unless verified.
+- implement — errors.test.ts pins the whole ERROR_MESSAGES object → added `export_failed` there — required by the new catalogue key, no wording relaxed.
+- implement — Preview setup → ports 4321/4399 were held by other slices' servers; ran this worktree's preview on 4322 with `.env`/`.dev.vars` (gitignored) pointing at the already-running local Supabase; secrets are inlined at build time, so rebuilt after writing `.env`.
+- implement — Verified 2.8 myself: signed-in curl on a throwaway account (deleted afterwards): 200, text/csv, attachment filename dozelia-podsumowanie-2026-10-13.csv, bytes start EF BB BF, CRLF line ends, rows in date order, `82,5`.
+
+### NEEDS HUMAN CHECK
+
+- 1.4 Native speaker reads the new Polish strings: header `rodzaj;data;lek;waga_kg`, kinds `dawka`/`waga`/`nudności`, link "Pobierz CSV", message "Nie udało się przygotować pliku CSV. Spróbuj ponownie."
+- 2.9 Make one lookup fail locally (e.g. in local Supabase `alter table nausea_days rename to nausea_days_x;`, then rename back — it is a shared local DB, so I did not do it), sign in, open `/api/summary/export`: expect redirect to `/summary?error=export_failed`, the red banner, an error code in the server log, no file.
+- 2.10 Open the downloaded CSV in Excel or LibreOffice with pl-PL locale: four columns, "ś" correct in `nudności`, dates as dates, weight as a number.
+- 2.11 On `/summary`, "Pobierz CSV" is visible in light and dark mode and at phone width, and hidden in print preview.
+
+FOLLOW-UP: a stale `astro preview` (pid from another slice) held port 4321 and hung; CI is unaffected.
