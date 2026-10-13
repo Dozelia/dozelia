@@ -85,6 +85,22 @@ export const WEIGHT_LOG_COPY = {
   deleteConfirm: "Usuń pomiar",
 } as const;
 
+export const SUMMARY_COPY = {
+  heading: "Podsumowanie dla lekarza",
+  generatedOn: "Wygenerowano",
+  print: "Drukuj",
+  back: "Wróć do panelu",
+  dosesEmpty: "Nie masz jeszcze zapisanych dawek.",
+  dosesFailed: "Nie udało się wczytać dawek.",
+  weightsHeading: "Pomiary wagi",
+  weightsEmpty: "Nie masz jeszcze zapisanych pomiarów.",
+  weightsFailed: "Nie udało się wczytać pomiarów wagi.",
+  nauseaHeading: "Dni z nudnościami",
+  nauseaEmpty: "Nie masz zapisanych dni z nudnościami.",
+  nauseaFailed: "Nie udało się wczytać dni z nudnościami.",
+  nauseaTruncated: "Pokazujemy 90 najnowszych dni.",
+} as const;
+
 /** Polish text for a success code from the query string; null for missing or unknown codes, never the input. */
 export function successMessage(code: string | null | undefined): string | null {
   if (!code) return null;

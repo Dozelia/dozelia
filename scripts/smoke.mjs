@@ -46,6 +46,10 @@ function warsawDateDaysAgo(days) {
   return new Date(Date.parse(today) - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
+// Required notice on the summary page (MEAL_PLAN_DISCLAIMER in src/lib/services/mealplan.ts); smoke has no TS imports.
+const MEAL_PLAN_DISCLAIMER_HEADING = "Tylko informacyjnie — to nie jest porada medyczna.";
+const MEAL_PLAN_DISCLAIMER_BODY_START = "nie zastępuje porady dietetyka ani lekarza";
+
 // Delete ids of the history rows, newest first; read by the delete steps below.
 let deleteIds = [];
 
@@ -74,6 +78,7 @@ function nauseaCheckbox(body) {
 const steps = [
   ["home renders", () => request("/"), { status: 200 }],
   ["dashboard redirects anonymous user", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
+  ["summary redirects anonymous user", () => request("/summary"), { status: 302, location: "/auth/signin" }],
   [
     "signup creates account",
     () => request("/api/auth/signup", { method: "POST", form: { email, password } }),
@@ -150,6 +155,20 @@ const steps = [
       status: 200,
       bodyIncludes: "Nudności: 1 dzień po dawce",
       check: (actual) => actual.body.includes("Brak zapisanych nudności po dawce"),
+    },
+  ],
+  [
+    "summary lists doses, nausea count and nausea day",
+    () => request("/summary"),
+    {
+      status: 200,
+      bodyIncludes: MEAL_PLAN_DISCLAIMER_HEADING,
+      check: (actual) =>
+        actual.body.includes(MEAL_PLAN_DISCLAIMER_BODY_START) &&
+        actual.body.includes("Mounjaro") &&
+        actual.body.includes("Ozempic") &&
+        actual.body.includes("Nudności: 1 dzień po dawce") &&
+        actual.body.includes(`datetime="${warsawDateDaysAgo(0)}"`),
     },
   ],
   [
@@ -239,6 +258,7 @@ const steps = [
         actual.body.includes("82,5") && actual.body.includes("pierwszy wpis") && weightIds.length === 1,
     },
   ],
+  ["summary lists the weight entry", () => request("/summary"), { status: 200, bodyIncludes: "82,5" }],
   [
     "duplicate weight date is refused",
     () => request("/api/weights", { method: "POST", form: { entry_date: warsawDateDaysAgo(1), weight: "81.0" } }),
