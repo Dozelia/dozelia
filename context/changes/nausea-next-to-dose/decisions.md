@@ -40,7 +40,12 @@ Unattended run: no human answered; the Recommended / least-risk option was picke
 
 - FOLLOW-UP: S-40 doctor summary can reuse `nauseaDaysAfterDose` or read `nausea_days` directly.
 
+## Impl review (autonomous)
+
+- impl-review — Verdict APPROVED, 0 critical / 0 warnings / 2 observations → both SKIPPED — no recurring class in lessons.md or other slices' reviews.
+- impl-review — Row 2.6 ticked by code review, not by a rendered capture: cycle day, next-dose-due and meal plan derive from `dose` (`latestDoseQuery`) via `doseCycleStatus`; the diff touches only the three planned dashboard.astro regions and not doses.ts, cycle.ts or mealplan.ts. Evidence in reviews/impl-review.md.
+- impl-review — Nothing accepted as risk (no external decision pending).
+
 ## NEEDS HUMAN CHECK
 
-- 2.6 — browser user (or reviewer): with the same data, compare the dashboard cycle day, next-dose-due and meal plan section on this branch against master; they should be identical (only the dose history rows gain one line).
 - 2.7 — browser user: open /dashboard with doses and a saved nausea day; check the new muted line under each history row (spacing, dark mode, narrow width, readable contrast).

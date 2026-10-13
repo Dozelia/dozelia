@@ -1,7 +1,7 @@
 ---
 change_id: nausea-next-to-dose
 title: Nausea next to the dose it followed
-status: implemented
+status: impl_reviewed
 created: 2026-10-12
 updated: 2026-10-13
 archived_at: null

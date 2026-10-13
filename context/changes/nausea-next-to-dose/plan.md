@@ -182,5 +182,5 @@ None.
 #### Manual
 
 - [x] 2.5 With a dose logged and nausea saved today, `curl` of `/dashboard` (signed-in session) shows the "Nudności: 1 dzień po dawce" line on the latest dose row and "Brak..." on an older one
-- [ ] 2.6 Cycle day, next-dose-due and the meal plan section render identically to before for the same data
+- [x] 2.6 Cycle day, next-dose-due and the meal plan section render identically to before for the same data (verified by code review, see reviews/impl-review.md)
 - [ ] 2.7 Browser look of the new line (spacing, dark mode, narrow width) — browser user
