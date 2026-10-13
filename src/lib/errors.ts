@@ -62,6 +62,16 @@ export const DOSE_HISTORY_COPY = {
   truncated: "Pokazujemy 52 najnowsze dawki.",
 } as const;
 
+export const DOSE_NAUSEA_COPY = {
+  none: "Brak zapisanych nudności po dawce",
+} as const;
+
+// Polish plural: 1 dzień; 2-4 (not 12-14) dni; everything else dni.
+export function nauseaCountLabel(n: number): string {
+  const noun = n === 1 ? "dzień" : "dni";
+  return `Nudności: ${n} ${noun} po dawce`;
+}
+
 export const WEIGHT_LOG_COPY = {
   heading: "Dziennik wagi",
   empty: "Nie masz jeszcze zapisanych pomiarów.",
