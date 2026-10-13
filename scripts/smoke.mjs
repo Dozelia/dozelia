@@ -46,6 +46,10 @@ function warsawDateDaysAgo(days) {
   return new Date(Date.parse(today) - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
+// Required notice on the summary page (MEAL_PLAN_DISCLAIMER in src/lib/services/mealplan.ts); smoke has no TS imports.
+const MEAL_PLAN_DISCLAIMER_HEADING = "Tylko informacyjnie — to nie jest porada medyczna.";
+const MEAL_PLAN_DISCLAIMER_BODY_START = "nie zastępuje porady dietetyka ani lekarza";
+
 // Delete ids of the history rows, newest first; read by the delete steps below.
 let deleteIds = [];
 
@@ -55,9 +59,26 @@ function captureDeleteIds(body) {
   );
 }
 
+// Delete ids of the weight rows, newest first; read by the weight delete step below.
+let weightIds = [];
+
+function captureWeightIds(body) {
+  weightIds = [
+    ...body.matchAll(/action="\/api\/weights\/delete"[\s\S]*?name="weight_id" value="([0-9a-f-]{36})"/g),
+  ].map((match) => match[1]);
+}
+
+// "checked" / "unchecked" for the dashboard's nausea checkbox, null when it is not rendered (no plan shown).
+function nauseaCheckbox(body) {
+  const input = body.match(/<input[^>]*name="nausea"[^>]*>/)?.[0];
+  if (!input) return null;
+  return /\schecked(\s|=|>|\/)/.test(input) ? "checked" : "unchecked";
+}
+
 const steps = [
   ["home renders", () => request("/"), { status: 200 }],
   ["dashboard redirects anonymous user", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
+  ["summary redirects anonymous user", () => request("/summary"), { status: 302, location: "/auth/signin" }],
   [
     "signup creates account",
     () => request("/api/auth/signup", { method: "POST", form: { email, password } }),
@@ -102,6 +123,67 @@ const steps = [
     "log a newer Ozempic dose",
     () => request("/api/doses", { method: "POST", form: { drug: "ozempic", dose_date: warsawDateDaysAgo(3) } }),
     { status: 302, location: "/dashboard?success=1" },
+  ],
+  [
+    "save the profile weight so the dashboard shows a plan",
+    () => request("/api/profile", { method: "POST", form: { weight: "82.5", goal_weight: "" } }),
+    { status: 302, location: "/profile?success=1" },
+  ],
+  [
+    "nausea checkbox starts unchecked",
+    () => request("/dashboard"),
+    { status: 200, check: (actual) => nauseaCheckbox(actual.body) === "unchecked" },
+  ],
+  [
+    "save nausea for today",
+    () => request("/api/nausea", { method: "POST", form: { nausea: "1" } }),
+    { status: 302, location: "/dashboard?success=nausea_saved" },
+  ],
+  [
+    "dashboard shows the nausea checkbox checked",
+    () => request("/dashboard?success=nausea_saved"),
+    {
+      status: 200,
+      bodyIncludes: "Zapisano nudności na dziś.",
+      check: (actual) => nauseaCheckbox(actual.body) === "checked",
+    },
+  ],
+  [
+    "dose history shows nausea counts per dose",
+    () => request("/dashboard"),
+    {
+      status: 200,
+      bodyIncludes: "Nudności: 1 dzień po dawce",
+      check: (actual) => actual.body.includes("Brak zapisanych nudności po dawce"),
+    },
+  ],
+  [
+    "summary lists doses, nausea count and nausea day",
+    () => request("/summary"),
+    {
+      status: 200,
+      bodyIncludes: MEAL_PLAN_DISCLAIMER_HEADING,
+      check: (actual) =>
+        actual.body.includes(MEAL_PLAN_DISCLAIMER_BODY_START) &&
+        actual.body.includes("Mounjaro") &&
+        actual.body.includes("Ozempic") &&
+        actual.body.includes("Nudności: 1 dzień po dawce") &&
+        actual.body.includes(`datetime="${warsawDateDaysAgo(0)}"`),
+    },
+  ],
+  [
+    "clear nausea for today",
+    () => request("/api/nausea", { method: "POST", form: {} }),
+    { status: 302, location: "/dashboard?success=nausea_cleared" },
+  ],
+  [
+    "dashboard shows the nausea checkbox unchecked again",
+    () => request("/dashboard?success=nausea_cleared"),
+    {
+      status: 200,
+      bodyIncludes: "Usunięto nudności z dzisiaj.",
+      check: (actual) => nauseaCheckbox(actual.body) === "unchecked",
+    },
   ],
   [
     "history rows offer delete and keep their edit forms",
@@ -151,6 +233,46 @@ const steps = [
       bodyIncludes: "Nie masz jeszcze zapisanych dawek.",
       check: (actual) => actual.body.includes("Zapisz dawkę") && !actual.body.includes("Usuń dawkę:"),
     },
+  ],
+  [
+    "weight page renders for signed-in user",
+    () => request("/weight"),
+    { status: 200, bodyIncludes: "Nie masz jeszcze zapisanych pomiarów." },
+  ],
+  [
+    "log a weight entry",
+    () => request("/api/weights", { method: "POST", form: { entry_date: warsawDateDaysAgo(1), weight: "82.5" } }),
+    { status: 302, location: "/weight?success=weight_saved" },
+  ],
+  [
+    "weight page lists the entry",
+    async () => {
+      const actual = await request("/weight?success=weight_saved");
+      captureWeightIds(actual.body);
+      return actual;
+    },
+    {
+      status: 200,
+      bodyIncludes: "Zapisano pomiar.",
+      check: (actual) =>
+        actual.body.includes("82,5") && actual.body.includes("pierwszy wpis") && weightIds.length === 1,
+    },
+  ],
+  ["summary lists the weight entry", () => request("/summary"), { status: 200, bodyIncludes: "82,5" }],
+  [
+    "duplicate weight date is refused",
+    () => request("/api/weights", { method: "POST", form: { entry_date: warsawDateDaysAgo(1), weight: "81.0" } }),
+    { status: 302, location: "/weight?error=weight_duplicate" },
+  ],
+  [
+    "delete the weight entry",
+    () => request("/api/weights/delete", { method: "POST", form: { weight_id: weightIds[0] } }),
+    { status: 302, location: "/weight?success=weight_deleted" },
+  ],
+  [
+    "weight page shows the empty state after delete",
+    () => request("/weight?success=weight_deleted"),
+    { status: 200, bodyIncludes: "Nie masz jeszcze zapisanych pomiarów." },
   ],
   ["signout clears session", () => request("/api/auth/signout", { method: "POST" }), { status: 302, location: "/" }],
   ["dashboard redirects after signout", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],

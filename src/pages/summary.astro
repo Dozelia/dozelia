@@ -1,0 +1,181 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { DRUG_LABELS } from "@/lib/drugs";
+import { DOSE_HISTORY_COPY, DOSE_NAUSEA_COPY, SUMMARY_COPY, WEIGHT_LOG_COPY, nauseaCountLabel } from "@/lib/errors";
+import { todayInWarsaw } from "@/lib/services/cycle";
+import { doseHistoryQuery, doseHistoryView, formatDoseDate } from "@/lib/services/doses";
+import { MEAL_PLAN_DISCLAIMER } from "@/lib/services/mealplan";
+import { loadNauseaCounts, nauseaDaysView, nauseaListQuery } from "@/lib/services/nausea";
+import { formatWeightKg, weightHistoryQuery, weightHistoryView } from "@/lib/services/weights";
+import { createClient } from "@/lib/supabase";
+import { ArrowLeft } from "lucide-react";
+
+const { user } = Astro.locals;
+const supabase = createClient(Astro.request.headers, Astro.cookies);
+const todayIso = todayInWarsaw(new Date());
+
+let doseView = doseHistoryView(null);
+let weightView = weightHistoryView(null);
+let nauseaView = nauseaDaysView(null);
+let nauseaCounts: Map<string, number> | null = null;
+let dosesFailed = false;
+let weightsFailed = false;
+let nauseaFailed = false;
+
+// A failed lookup is logged and its section says it could not be loaded, never "none".
+function logLookup(what: string, error: { code?: string; message: string }) {
+  // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the page
+  console.error(`summary ${what} lookup failed`, { code: error.code, message: error.message });
+}
+
+if (supabase && user) {
+  const [dosesResult, weightsResult, nauseaResult] = await Promise.all([
+    doseHistoryQuery(supabase),
+    weightHistoryQuery(supabase),
+    nauseaListQuery(supabase),
+  ]);
+  if (dosesResult.error) {
+    dosesFailed = true;
+    logLookup("doses", dosesResult.error);
+  } else {
+    doseView = doseHistoryView(dosesResult.data);
+  }
+  if (weightsResult.error) {
+    weightsFailed = true;
+    logLookup("weights", weightsResult.error);
+  } else {
+    weightView = weightHistoryView(weightsResult.data);
+  }
+  if (nauseaResult.error) {
+    nauseaFailed = true;
+    logLookup("nausea", nauseaResult.error);
+  } else {
+    nauseaView = nauseaDaysView(nauseaResult.data);
+  }
+  if (!dosesFailed) nauseaCounts = await loadNauseaCounts(supabase, doseView.doses, todayIso);
+} else {
+  dosesFailed = weightsFailed = nauseaFailed = true;
+}
+
+const FOCUS =
+  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring";
+const BACK = `text-primary hover:text-foreground inline-flex min-h-11 items-center gap-2 rounded-md font-semibold print:hidden ${FOCUS}`;
+const EMPTY = "border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]";
+const LIST = "divide-border flex flex-col divide-y";
+const ROW = "py-2 text-[15px] first:pt-0 last:pb-0";
+---
+
+<Layout title={SUMMARY_COPY.heading} colorScheme="system">
+  <div class="bg-background text-foreground font-sans min-h-screen text-[17px] leading-relaxed">
+    <main class="mx-auto grid w-full max-w-[720px] gap-5 px-4 py-6 md:px-8 md:py-10">
+      <a href="/dashboard" class:list={BACK}>
+        <ArrowLeft aria-hidden="true" className="size-5" />
+        {SUMMARY_COPY.back}
+      </a>
+      <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">{SUMMARY_COPY.heading}</h1>
+
+      <Alert variant="info" role="note">
+        <AlertDescription>
+          <p>
+            <strong>{MEAL_PLAN_DISCLAIMER.heading}</strong> {MEAL_PLAN_DISCLAIMER.body}
+          </p>
+        </AlertDescription>
+      </Alert>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-muted-foreground text-[15px]">
+          {SUMMARY_COPY.generatedOn}: <time datetime={todayIso}>{formatDoseDate(todayIso)}</time>
+        </p>
+        <Button id="print-summary" type="button" variant="outline" size="touch" className="print:hidden">
+          {SUMMARY_COPY.print}
+        </Button>
+      </div>
+
+      <Card className="rounded-xl p-5 shadow-none">
+        <h2 class="text-foreground mb-3 text-[15px] font-semibold">{DOSE_HISTORY_COPY.heading}</h2>
+        {dosesFailed ? (
+          <p class:list={EMPTY}>{SUMMARY_COPY.dosesFailed}</p>
+        ) : doseView.doses.length === 0 ? (
+          <p class:list={EMPTY}>{SUMMARY_COPY.dosesEmpty}</p>
+        ) : (
+          <ol class:list={LIST}>
+            {doseView.doses.map((dose) => (
+              <li class:list={ROW}>
+                <div class="flex items-baseline justify-between gap-3">
+                  <span class="text-foreground font-medium">{DRUG_LABELS[dose.drug]}</span>
+                  <time datetime={dose.dose_date} class="text-muted-foreground">
+                    {formatDoseDate(dose.dose_date)}
+                  </time>
+                </div>
+                {nauseaCounts ? (
+                  <p class="text-muted-foreground">
+                    {(nauseaCounts.get(dose.id) ?? 0) > 0
+                      ? nauseaCountLabel(nauseaCounts.get(dose.id) ?? 0)
+                      : DOSE_NAUSEA_COPY.none}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ol>
+        )}
+        {doseView.truncated && !dosesFailed ? (
+          <p class="text-muted-foreground mt-3 text-sm">{DOSE_HISTORY_COPY.truncated}</p>
+        ) : null}
+      </Card>
+
+      <Card className="rounded-xl p-5 shadow-none">
+        <h2 class="text-foreground mb-3 text-[15px] font-semibold">{SUMMARY_COPY.weightsHeading}</h2>
+        {weightsFailed ? (
+          <p class:list={EMPTY}>{SUMMARY_COPY.weightsFailed}</p>
+        ) : weightView.entries.length === 0 ? (
+          <p class:list={EMPTY}>{SUMMARY_COPY.weightsEmpty}</p>
+        ) : (
+          <ol class:list={LIST}>
+            {weightView.entries.map((entry) => (
+              <li class:list={ROW}>
+                <div class="flex items-baseline justify-between gap-3">
+                  <span class="text-foreground font-medium tabular-nums">{formatWeightKg(entry.weight_kg)}</span>
+                  <time datetime={entry.entry_date} class="text-muted-foreground">
+                    {formatDoseDate(entry.entry_date)}
+                  </time>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+        {weightView.truncated && !weightsFailed ? (
+          <p class="text-muted-foreground mt-3 text-sm">{WEIGHT_LOG_COPY.truncated}</p>
+        ) : null}
+      </Card>
+
+      <Card className="rounded-xl p-5 shadow-none">
+        <h2 class="text-foreground mb-3 text-[15px] font-semibold">{SUMMARY_COPY.nauseaHeading}</h2>
+        {nauseaFailed ? (
+          <p class:list={EMPTY}>{SUMMARY_COPY.nauseaFailed}</p>
+        ) : nauseaView.days.length === 0 ? (
+          <p class:list={EMPTY}>{SUMMARY_COPY.nauseaEmpty}</p>
+        ) : (
+          <ol class:list={LIST}>
+            {nauseaView.days.map((day) => (
+              <li class:list={ROW}>
+                <time datetime={day} class="text-foreground">
+                  {formatDoseDate(day)}
+                </time>
+              </li>
+            ))}
+          </ol>
+        )}
+        {nauseaView.truncated && !nauseaFailed ? (
+          <p class="text-muted-foreground mt-3 text-sm">{SUMMARY_COPY.nauseaTruncated}</p>
+        ) : null}
+      </Card>
+    </main>
+  </div>
+</Layout>
+
+<script>
+  document.getElementById("print-summary")?.addEventListener("click", () => window.print());
+</script>

@@ -64,3 +64,10 @@
 - **Problem**: Assertions and canaries pass for a reason other than the rule they claim to prove, so the rule could be removed with the suite still green. rls-isolation-proof plan-review F1 (one canary covered only the select detector), account-deletion-cascade-proof impl-review F3 (vacuous empty check), dose-edit plan-review F1 (WITH CHECK canary vacuous next to an open-update canary) and dose-edit impl-review F2 (the 42501 re-assignment assertion stays green with `with check (true)` because `doses_select_own` also rejects the moved row).
 - **Rule**: For every new pgTAP assertion that guards a policy clause, trigger or constraint, weaken only that rule (canary or a recorded local sanity run) and confirm the assertion turns red; if another policy also blocks the case, say so in a test comment instead of claiming the assertion proves the clause.
 - **Applies to**: plan, implement, impl-review
+
+## Log the error of every lookup whose null result changes behaviour
+
+- **Context**: Supabase reads in `src/pages/dashboard.astro` and `src/pages/api/` that destructure only `{ data }` (e.g. `latestDoseQuery`, `latestWeightQuery`) where `null` selects a fallback or an error code.
+- **Problem**: A network or database failure becomes `null` and the user sees a fallback or a misleading message, with nothing logged. dose-edit impl-review F1: a failed latest-dose lookup showed `dose_invalid`. protein-target-from-log impl-review F1: a failed latest-weight lookup silently used the profile weight for the protein target.
+- **Rule**: Destructure `error` from every such lookup and log its code and message; when the fallback feeds a clinical figure, state in the plan that the fallback is deliberate.
+- **Applies to**: plan, implement, impl-review

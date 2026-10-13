@@ -18,9 +18,15 @@ export const ERROR_MESSAGES = {
   date_invalid: "Podaj prawidłową datę.",
   date_in_future: "Data dawki nie może być w przyszłości.",
   dose_invalid: "Nieprawidłowy wpis dawki.",
+  weight_date_in_future: "Data pomiaru nie może być w przyszłości.",
+  weight_duplicate: "Pomiar z tą datą jest już zapisany.",
+  weight_invalid: "Nieprawidłowy wpis wagi.",
+  weight_delete_failed: "Nie udało się usunąć pomiaru. Spróbuj ponownie.",
   weight_required: "Podaj swoją wagę.",
   weight_format: "Podaj liczbę z co najwyżej jedną cyfrą po przecinku.",
   weight_range: "Podaj wartość od 30 do 300 kg.",
+  nausea_invalid: "Nieprawidłowy wpis nudności.",
+  nausea_save_failed: "Nie udało się zapisać nudności. Spróbuj ponownie.",
   email_required: "Podaj adres e-mail.",
   password_required: "Podaj hasło.",
   password_confirm_required: "Powtórz hasło.",
@@ -33,6 +39,11 @@ export const SUCCESS_MESSAGES = {
   "1": "Zapisano.",
   dose_updated: "Zapisano zmiany w dawce.",
   dose_deleted: "Usunięto dawkę.",
+  weight_saved: "Zapisano pomiar.",
+  weight_updated: "Zapisano zmiany w pomiarze.",
+  weight_deleted: "Usunięto pomiar.",
+  nausea_saved: "Zapisano nudności na dziś.",
+  nausea_cleared: "Usunięto nudności z dzisiaj.",
 } as const;
 
 export const DOSE_EDIT_COPY = {
@@ -49,6 +60,45 @@ export const DOSE_HISTORY_COPY = {
   heading: "Historia dawek",
   empty: "Nie masz jeszcze zapisanych dawek.",
   truncated: "Pokazujemy 52 najnowsze dawki.",
+} as const;
+
+export const DOSE_NAUSEA_COPY = {
+  none: "Brak zapisanych nudności po dawce",
+} as const;
+
+// Polish plural: 1 dzień; 2-4 (not 12-14) dni; everything else dni.
+export function nauseaCountLabel(n: number): string {
+  const noun = n === 1 ? "dzień" : "dni";
+  return `Nudności: ${n} ${noun} po dawce`;
+}
+
+export const WEIGHT_LOG_COPY = {
+  heading: "Dziennik wagi",
+  empty: "Nie masz jeszcze zapisanych pomiarów.",
+  first: "pierwszy wpis",
+  change: "Zmiana",
+  truncated: "Pokazujemy 90 najnowszych pomiarów.",
+  submit: "Zapisz pomiar",
+  edit: "Popraw ten pomiar",
+  editSubmit: "Zapisz zmiany",
+  delete: "Usuń",
+  deleteConfirm: "Usuń pomiar",
+} as const;
+
+export const SUMMARY_COPY = {
+  heading: "Podsumowanie dla lekarza",
+  generatedOn: "Wygenerowano",
+  print: "Drukuj",
+  back: "Wróć do panelu",
+  dosesEmpty: "Nie masz jeszcze zapisanych dawek.",
+  dosesFailed: "Nie udało się wczytać dawek.",
+  weightsHeading: "Pomiary wagi",
+  weightsEmpty: "Nie masz jeszcze zapisanych pomiarów.",
+  weightsFailed: "Nie udało się wczytać pomiarów wagi.",
+  nauseaHeading: "Dni z nudnościami",
+  nauseaEmpty: "Nie masz zapisanych dni z nudnościami.",
+  nauseaFailed: "Nie udało się wczytać dni z nudnościami.",
+  nauseaTruncated: "Pokazujemy 90 najnowszych dni.",
 } as const;
 
 /** Polish text for a success code from the query string; null for missing or unknown codes, never the input. */
@@ -116,4 +166,8 @@ export function passwordCharsMissing(n: number): string {
 
 export function doseSaveErrorCode(error: { code?: string } | null | undefined): ErrorCode {
   return error?.code === "23505" ? "dose_duplicate" : "save_failed";
+}
+
+export function weightSaveErrorCode(error: { code?: string } | null | undefined): ErrorCode {
+  return error?.code === "23505" ? "weight_duplicate" : "save_failed";
 }

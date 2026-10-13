@@ -3,7 +3,7 @@ import DoseLogForm from "@/components/DoseLogForm.astro";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DRUG_LABELS } from "@/lib/drugs";
-import { DOSE_DELETE_COPY, DOSE_EDIT_COPY, DOSE_HISTORY_COPY } from "@/lib/errors";
+import { DOSE_DELETE_COPY, DOSE_EDIT_COPY, DOSE_HISTORY_COPY, DOSE_NAUSEA_COPY, nauseaCountLabel } from "@/lib/errors";
 import { doseRowLabel, formatDoseDate } from "@/lib/services/doses";
 import { cn } from "@/lib/utils";
 import type { Dose } from "@/types";
@@ -12,9 +12,10 @@ interface Props {
   doses: Dose[];
   truncated: boolean;
   todayIso: string;
+  nauseaCounts?: Map<string, number> | null;
 }
 
-const { doses, truncated, todayIso } = Astro.props;
+const { doses, truncated, todayIso, nauseaCounts = null } = Astro.props;
 
 const rowPrefix = (id: string) => `edit-${id}-`;
 const FOCUS =
@@ -41,6 +42,13 @@ const SUMMARY = cn(
               {formatDoseDate(dose.dose_date)}
             </time>
           </div>
+          {nauseaCounts ? (
+            <p class="text-muted-foreground text-sm">
+              {(nauseaCounts.get(dose.id) ?? 0) > 0
+                ? nauseaCountLabel(nauseaCounts.get(dose.id) ?? 0)
+                : DOSE_NAUSEA_COPY.none}
+            </p>
+          ) : null}
           <div class="flex flex-wrap items-start gap-x-4">
             <details class="open:basis-full">
               <summary

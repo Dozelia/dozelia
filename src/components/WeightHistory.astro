@@ -1,0 +1,90 @@
+---
+import WeightLogForm from "@/components/WeightLogForm.astro";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { WEIGHT_LOG_COPY } from "@/lib/errors";
+import { formatDoseDate } from "@/lib/services/doses";
+import { formatWeightChange, formatWeightKg, type WeightHistoryRow } from "@/lib/services/weights";
+import { cn } from "@/lib/utils";
+
+interface Props {
+  entries: WeightHistoryRow[];
+  truncated: boolean;
+  todayIso: string;
+}
+
+const { entries, truncated, todayIso } = Astro.props;
+
+const rowPrefix = (id: string) => `edit-${id}-`;
+const rowLabel = (entry: WeightHistoryRow) => `${formatWeightKg(entry.weight_kg)}, ${formatDoseDate(entry.entry_date)}`;
+const FOCUS =
+  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring";
+const SUMMARY = cn(
+  "text-primary hover:text-foreground flex min-h-11 cursor-pointer items-center rounded-md font-semibold",
+  FOCUS,
+);
+---
+
+<Card className="rounded-xl p-5 shadow-none">
+  <h2 class="text-foreground mb-3 text-[15px] font-semibold">{WEIGHT_LOG_COPY.heading}</h2>
+  {entries.length === 0 ? (
+    <p class="border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]">
+      {WEIGHT_LOG_COPY.empty}
+    </p>
+  ) : (
+    <ol class="divide-border flex flex-col divide-y">
+      {entries.map((entry) => (
+        <li class="py-2 text-[15px] first:pt-0 last:pb-0">
+          <div class="flex items-baseline justify-between gap-3">
+            <span class="text-foreground font-medium tabular-nums">{formatWeightKg(entry.weight_kg)}</span>
+            <time datetime={entry.entry_date} class="text-muted-foreground">
+              {formatDoseDate(entry.entry_date)}
+            </time>
+          </div>
+          <p class="text-muted-foreground tabular-nums">
+            {entry.change === null
+              ? WEIGHT_LOG_COPY.first
+              : `${WEIGHT_LOG_COPY.change}: ${formatWeightChange(entry.change)}`}
+          </p>
+          <div class="flex flex-wrap items-start gap-x-4">
+            <details class="open:basis-full">
+              <summary aria-label={`${WEIGHT_LOG_COPY.edit}: ${rowLabel(entry)}`} class:list={SUMMARY}>
+                {WEIGHT_LOG_COPY.edit}
+              </summary>
+              <div class="pt-3">
+                <WeightLogForm
+                  todayIso={todayIso}
+                  action="/api/weights/update"
+                  weightId={entry.id}
+                  defaultDate={entry.entry_date}
+                  defaultWeight={entry.weight_kg}
+                  idPrefix={rowPrefix(entry.id)}
+                  submitLabel={WEIGHT_LOG_COPY.editSubmit}
+                />
+              </div>
+            </details>
+            <details class="open:basis-full">
+              <summary aria-label={`${WEIGHT_LOG_COPY.delete}: ${rowLabel(entry)}`} class:list={SUMMARY}>
+                {WEIGHT_LOG_COPY.delete}
+              </summary>
+              <div class="pt-3">
+                <form method="POST" action="/api/weights/delete">
+                  <input type="hidden" name="weight_id" value={entry.id} />
+                  <Button
+                    type="submit"
+                    variant="destructive"
+                    size="touch"
+                    className="w-full whitespace-normal dark:bg-destructive"
+                  >
+                    {`${WEIGHT_LOG_COPY.deleteConfirm}: ${rowLabel(entry)}`}
+                  </Button>
+                </form>
+              </div>
+            </details>
+          </div>
+        </li>
+      ))}
+    </ol>
+  )}
+  {truncated ? <p class="text-muted-foreground mt-3 text-sm">{WEIGHT_LOG_COPY.truncated}</p> : null}
+</Card>

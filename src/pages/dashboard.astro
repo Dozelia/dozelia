@@ -1,10 +1,19 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import { DOSE_EDIT_COPY, errorMessage, successMessage } from "@/lib/errors";
+import { DOSE_EDIT_COPY, SUMMARY_COPY, WEIGHT_LOG_COPY, errorMessage, successMessage } from "@/lib/errors";
 import { doseHistoryQuery, doseHistoryView, latestDoseQuery } from "@/lib/services/doses";
 import { createClient } from "@/lib/supabase";
+import { effectiveWeight, latestWeightQuery } from "@/lib/services/weights";
+import {
+  NAUSEA_QUERY_MAX_ROWS,
+  isNauseaToday,
+  nauseaDaysAfterDose,
+  nauseaSinceQuery,
+  nauseaTodayQuery,
+} from "@/lib/services/nausea";
 import { filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS, MEAL_PLAN_DISCLAIMER } from "@/lib/services/mealplan";
 import {
+  proteinBasisText,
   proteinTargetForProfile,
   PROTEIN_CARD_NOTES,
   PROTEIN_GUARD,
@@ -33,15 +42,26 @@ interface ProfileRow {
 }
 
 let weight: number | null = null;
+let weightEntryDate: string | null = null;
 let dietaryExclusions: DietaryExclusion[] = [];
 let doctorAdvisedDifferentProtein = false;
 let dose: Dose | null = null;
 let meals: Meal[] = [];
 let doseHistory: Dose[] = [];
 let historyTruncated = false;
+let nausea = false;
+let nauseaCounts: Map<string, number> | null = null;
+const todayIso = todayInWarsaw(new Date());
 
 if (supabase && user) {
-  const [{ data: profileData }, { data: doseData }, { data: mealsData }, { data: historyData }] = await Promise.all([
+  const [
+    { data: profileData },
+    { data: doseData },
+    { data: mealsData },
+    { data: historyData },
+    { data: nauseaData },
+    { data: latestWeightData },
+  ] = await Promise.all([
     supabase
       .from("profiles")
       .select("weight, goal_weight, dietary_exclusions, doctor_advised_different_protein")
@@ -50,6 +70,8 @@ if (supabase && user) {
     latestDoseQuery(supabase),
     supabase.from("meals").select("id, name, protein_g, description, dietary_tags, nausea_friendly"),
     doseHistoryQuery(supabase),
+    nauseaTodayQuery(supabase, todayIso),
+    latestWeightQuery(supabase),
   ]);
 
   const profileRow: ProfileRow | null = profileData;
@@ -58,19 +80,40 @@ if (supabase && user) {
     dietaryExclusions = profileRow.dietary_exclusions;
     doctorAdvisedDifferentProtein = profileRow.doctor_advised_different_protein;
   }
+  // A failed lookup (table not migrated yet) is null: the profile weight is used.
+  const effective = effectiveWeight(weight, latestWeightData);
+  weight = effective?.weightKg ?? null;
+  weightEntryDate = effective?.entryDate ?? null;
   dose = doseData;
   meals = mealsData ?? [];
   ({ doses: doseHistory, truncated: historyTruncated } = doseHistoryView(historyData));
+  // The history is newest first, so the last row is the oldest shown dose. A failed or possibly cut-off
+  // lookup leaves nauseaCounts null: the rows then show no nausea line rather than a false "none".
+  const oldestDose = doseHistory.at(-1);
+  if (oldestDose) {
+    const { data: sinceData, error: sinceError } = await nauseaSinceQuery(supabase, oldestDose.dose_date);
+    if (sinceError) {
+      // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the page
+      console.error("nausea history lookup failed", { code: sinceError.code, message: sinceError.message });
+    } else if (sinceData.length < NAUSEA_QUERY_MAX_ROWS) {
+      const sinceRows: { day_date: string }[] = sinceData;
+      nauseaCounts = nauseaDaysAfterDose(
+        doseHistory,
+        sinceRows.map((row) => row.day_date),
+        todayIso,
+      );
+    }
+  }
+  // A failed or empty lookup means "not saved": the checkbox stays unticked and the plan unchanged.
+  nausea = isNauseaToday(nauseaData);
 }
 
-const nausea = Astro.url.searchParams.get("nausea") === "1";
 const success = successMessage(Astro.url.searchParams.get("success"));
 const error = errorMessage(Astro.url.searchParams.get("error"));
 
 const showWeightPrompt = weight === null;
 const showPlan = dose !== null && weight !== null;
 
-const todayIso = todayInWarsaw(new Date());
 const cycle = dose ? doseCycleStatus(dose, todayIso) : null;
 
 let proteinTarget: ProteinTarget | null = null;
@@ -105,10 +148,7 @@ const mutedOnPlan = nausea ? "text-secondary-foreground" : "text-muted-foregroun
 
 const DAYS_FORMS = { one: "dzień", few: "dni", many: "dni" };
 const formatNumber = (value: number): string => value.toLocaleString("pl-PL");
-const proteinRuleText =
-  weight === null
-    ? ""
-    : `${formatNumber(PROTEIN_RULE.gramsPerKg)} g białka na kg Twojej masy ciała (${formatNumber(weight)} kg).`;
+const proteinRuleText = weight === null ? "" : proteinBasisText(weight, weightEntryDate, todayIso);
 ---
 
 <Layout title="Panel" colorScheme="system">
@@ -301,7 +341,7 @@ const proteinRuleText =
                 <p class:list={cn("text-muted-foreground", NOTE)}>{PROTEIN_CARD_NOTES.notReviewed}</p>
               </div>
 
-              <form method="GET" action="/dashboard" data-nausea-form>
+              <form method="POST" action="/api/nausea" data-nausea-form>
                 <label
                   class:list={`border-input bg-card text-foreground hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-secondary has-[:checked]:text-secondary-foreground flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border-2 px-4 py-3 text-[17px] font-medium has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-ring`}
                 >
@@ -360,7 +400,7 @@ const proteinRuleText =
       <div class:list={["flex min-w-0 flex-col gap-4 md:gap-6", showPlan && "md:col-start-1 md:row-start-2"]}>
         {dose ? <DoseLogForm todayIso={todayIso} defaultDrug={dose.drug} submitLabel="Zapisz kolejną dawkę" /> : null}
 
-        <DoseHistory doses={doseHistory} truncated={historyTruncated} todayIso={todayIso} />
+        <DoseHistory doses={doseHistory} truncated={historyTruncated} todayIso={todayIso} nauseaCounts={nauseaCounts} />
 
         <div class="flex flex-col items-start gap-1">
           <a href="/profile" class:list={NAV_LINK}>
@@ -368,6 +408,12 @@ const proteinRuleText =
           </a>
           <a href="/taper" class:list={NAV_LINK}>
             Plan zakończenia terapii
+          </a>
+          <a href="/weight" class:list={NAV_LINK}>
+            {WEIGHT_LOG_COPY.heading}
+          </a>
+          <a href="/summary" class:list={NAV_LINK}>
+            {SUMMARY_COPY.heading}
           </a>
         </div>
         <form method="POST" action="/api/auth/signout">
