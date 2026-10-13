@@ -43,3 +43,9 @@ Unattended run. Every question below was auto-answered with the roadmap's Recomm
 - 2.10 — anyone with an account: dashboard cycle day, next-dose-due and meal plan text identical on master vs this branch for the same account. Not compared against a master build; code evidence only (dashboard diff is import + nav link, cycle.ts/mealplan.ts untouched).
 - 2.11 — browser user: open /timeline in light and dark theme and at 320–375 px width; legible, no horizontal scroll.
 - 2.12 — screen-reader user: day headings (h3) and items read in order; chart skipped (svg aria-hidden), figcaption read.
+
+## Implementation review
+
+- impl-review — How to proceed after the saved review? → Triage findings now — no option labelled Recommended; smallest scope that completes the run.
+- impl-review — F1 (OBSERVATION, chart too-few sentence under a cut-off) → Skip — triage rule: observations are skipped unless the class is in lessons.md or another slice's review; it is in neither.
+- impl-review — data scope verified: two throwaway accounts on `astro preview` + local Supabase; A's dose visible only to A, B saw the empty sentence; accounts deleted from local auth.users afterwards. Smoke re-run: all steps passed.
