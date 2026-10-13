@@ -10,6 +10,7 @@ export const ERROR_MESSAGES = {
   service_unavailable: "Usługa jest chwilowo niedostępna. Spróbuj ponownie później.",
   not_signed_in: "Zaloguj się, aby kontynuować.",
   save_failed: "Nie udało się zapisać zmian. Spróbuj ponownie.",
+  export_failed: "Nie udało się przygotować pliku CSV. Spróbuj ponownie.",
   dose_duplicate: "Dawka tego leku z tą datą jest już zapisana.",
   dose_delete_failed: "Nie udało się usunąć wpisu. Spróbuj ponownie.",
   account_delete_failed: "Nie udało się usunąć konta. Spróbuj ponownie.",
@@ -89,6 +90,7 @@ export const SUMMARY_COPY = {
   heading: "Podsumowanie dla lekarza",
   generatedOn: "Wygenerowano",
   print: "Drukuj",
+  download: "Pobierz CSV",
   back: "Wróć do panelu",
   dosesEmpty: "Nie masz jeszcze zapisanych dawek.",
   dosesFailed: "Nie udało się wczytać dawek.",
@@ -99,6 +101,14 @@ export const SUMMARY_COPY = {
   nauseaEmpty: "Nie masz zapisanych dni z nudnościami.",
   nauseaFailed: "Nie udało się wczytać dni z nudnościami.",
   nauseaTruncated: "Pokazujemy 90 najnowszych dni.",
+} as const;
+
+// Column names and kind values of the summary CSV; the file is read by a Polish doctor.
+export const SUMMARY_CSV_COPY = {
+  header: ["rodzaj", "data", "lek", "waga_kg"],
+  dose: "dawka",
+  weight: "waga",
+  nausea: "nudności",
 } as const;
 
 /** Polish text for a success code from the query string; null for missing or unknown codes, never the input. */

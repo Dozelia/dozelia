@@ -35,6 +35,7 @@ describe("ERROR_MESSAGES", () => {
       service_unavailable: "Usługa jest chwilowo niedostępna. Spróbuj ponownie później.",
       not_signed_in: "Zaloguj się, aby kontynuować.",
       save_failed: "Nie udało się zapisać zmian. Spróbuj ponownie.",
+      export_failed: "Nie udało się przygotować pliku CSV. Spróbuj ponownie.",
       dose_duplicate: "Dawka tego leku z tą datą jest już zapisana.",
       dose_delete_failed: "Nie udało się usunąć wpisu. Spróbuj ponownie.",
       account_delete_failed: "Nie udało się usunąć konta. Spróbuj ponownie.",
