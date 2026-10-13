@@ -210,25 +210,25 @@ None — no schema or data change.
 
 #### Automated
 
-- [x] 1.1 Unit tests pass, including the new geometry, caption and token tests: `npm test`
-- [x] 1.2 Lint passes: `npm run lint`
-- [x] 1.3 Type check passes: `npx astro check`
+- [x] 1.1 Unit tests pass, including the new geometry, caption and token tests: `npm test` — 205b41a
+- [x] 1.2 Lint passes: `npm run lint` — 205b41a
+- [x] 1.3 Type check passes: `npx astro check` — 205b41a
 
 #### Manual
 
-- [x] 1.4 `--chart-line` contrast against `--card` is at least 3:1 in light and dark, with the computed ratios recorded in `decisions.md`
+- [x] 1.4 `--chart-line` contrast against `--card` is at least 3:1 in light and dark, with the computed ratios recorded in `decisions.md` — 205b41a
 
 ### Phase 2: Chart card on the weight page
 
 #### Automated
 
-- [ ] 2.1 Colour scan and copy scan pass for the new component: `npm test`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Type check passes: `npx astro check`
-- [ ] 2.4 Production build passes: `npm run build`
-- [ ] 2.5 With `npm run dev` and a local Supabase account: curl of `/weight` with 0 entries shows `Waga w czasie` and the `tooFew` sentence and no `<svg` inside the chart card
-- [ ] 2.6 Same with 1 entry: `tooFew` sentence, no chart SVG
-- [ ] 2.7 Same with 3 entries on uneven dates: chart SVG present with `aria-hidden="true"`, `stroke-chart-line`, two marker circles, and a figcaption equal to `weightChartCaption` for the oldest and newest entry with count 3
+- [x] 2.1 Colour scan and copy scan pass for the new component: `npm test`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Type check passes: `npx astro check`
+- [x] 2.4 Production build passes: `npm run build`
+- [x] 2.5 With `npm run dev` and a local Supabase account: curl of `/weight` with 0 entries shows `Waga w czasie` and the `tooFew` sentence and no `<svg` inside the chart card
+- [x] 2.6 Same with 1 entry: `tooFew` sentence, no chart SVG
+- [x] 2.7 Same with 3 entries on uneven dates: chart SVG present with `aria-hidden="true"`, `stroke-chart-line`, two marker circles, and a figcaption equal to `weightChartCaption` for the oldest and newest entry with count 3
 
 #### Manual
 

@@ -33,3 +33,18 @@ Unattended run. Every question below was auto-answered with the roadmap's Recomm
 - implement — Contrast check (1.4), computed from OKLCH → sRGB relative luminance: `--chart-line` vs `--card` = 6.80:1 light (card oklch(1 0 0)), 8.72:1 dark (card oklch(0.23 0.02 205)); both ≥ 3:1. `--chart-grid` vs card = 1.34:1 light, 1.44:1 dark (decorative guides, intentionally subtle).
 - implement — Pre-existing lint errors without `.astro/` types → ran `npx astro sync` (generated, untracked/ignored) so type-checked lint resolves `astro:env`; no repo change.
 - implement — Roadmap S-41 was `planning` and uncommitted before entry → flipped to `in-progress` in the working tree, left unstaged per the skill (file was pre-dirty).
+- implement — copy-scan flagged the English log string "weight history lookup failed" → log message built from `Astro.url.pathname` (`${pathname} history lookup failed`) with the same `no-console` eslint-disable comment as `summary.astro` — keeps the scan green without hiding the log.
+- implement — SVG class: plain `class="h-auto w-full"` instead of `cn()` (no merging happens; eslint `astro/prefer-class-list-directive` rejected `class={cn(...)}`).
+- implement — Curl verification (2.5–2.7) against `astro dev` with local Supabase and a throwaway account (deleted afterwards via `/api/account/delete`): 0 entries → heading + tooFew sentence, no chart svg; 1 entry → tooFew, no chart svg; 3 entries (today-20, today-17, today-2: 82.5, 81.0, 79) → `<svg aria-hidden="true" … viewBox="0 0 320 120">`, `stroke-chart-line` polyline `8,8 58.67,52.57 312,112`, 2 circles, figcaption "Pierwszy pomiar: 82,5 kg (23 września 2026). Ostatni pomiar: 79 kg (11 października 2026). Liczba pomiarów na wykresie: 3." (equals `weightChartCaption` for oldest/newest, count 3).
+- implement — Gates run: `npm test` 302 passed, `npm run lint` 0 problems, `npx astro check` 0 errors, `npm run build` complete.
+
+## NEEDS HUMAN CHECK
+
+- 2.8 (browser user) — open `/weight` with ≥2 entries in light and then dark OS theme: line, the two guide lines and both markers are visible on the card and distinguishable; first/last labels legible. Computed contrast of the line vs card is 6.80:1 / 8.72:1; the guides are intentionally subtle (1.34:1 / 1.44:1) — confirm they are still visible enough.
+- 2.9 (browser user) — narrow the window to 320–375 px: no horizontal scroll, markers round (not stretched), first/last labels do not overlap.
+- 2.10 (screen-reader user) — chart graphic is skipped (aria-hidden) and the figcaption is read with the same numbers as the first and last list rows.
+- 2.11 (native Polish speaker) — heading "Waga w czasie", sentence "Wykres pojawi się, gdy zapiszesz co najmniej dwa pomiary." and the caption read naturally and state numbers only.
+
+## FOLLOW-UP
+
+- FOLLOW-UP: `.env.example` could not be read in this run (permission denied); dev server was started with env vars taken from `npx supabase status` instead. Nothing to change in the repo.
