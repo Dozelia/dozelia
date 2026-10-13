@@ -1,10 +1,10 @@
 ---
 change_id: combined-timeline
 title: Combined timeline of dose events and weight (roadmap S-43)
-status: impl_reviewed
+status: archived
 created: 2026-10-13
 updated: 2026-10-13
-archived_at: null
+archived_at: 2026-10-13T20:10:36Z
 ---
 
 ## Notes
