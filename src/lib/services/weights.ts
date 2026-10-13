@@ -42,6 +42,31 @@ export function weightHistoryQuery(supabase: SupabaseClient) {
     .limit(WEIGHT_HISTORY_LIMIT + 1);
 }
 
+// The log is the source of truth for the protein target; the profile weight is only the fallback.
+export function latestWeightQuery(supabase: SupabaseClient) {
+  return supabase
+    .from("weight_entries")
+    .select("entry_date, weight_kg")
+    .order("entry_date", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+}
+
+export interface EffectiveWeight {
+  weightKg: number;
+  source: "log" | "profile";
+  entryDate: string | null;
+}
+
+export function effectiveWeight(
+  profileWeight: number | null,
+  latest: { entry_date: string; weight_kg: number } | null,
+): EffectiveWeight | null {
+  if (latest) return { weightKg: latest.weight_kg, source: "log", entryDate: latest.entry_date };
+  if (profileWeight !== null) return { weightKg: profileWeight, source: "profile", entryDate: null };
+  return null;
+}
+
 export interface WeightHistoryRow extends WeightEntry {
   /** Difference to the next-older entry in kg; null for the user's oldest entry overall. */
   change: number | null;

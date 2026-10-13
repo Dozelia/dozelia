@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WeightEntry } from "@/types";
+import { proteinTargetForProfile } from "./protein";
 import {
   WEIGHT_HISTORY_LIMIT,
   WeightFieldsSchema,
   WeightKgSchema,
+  effectiveWeight,
   formatWeightChange,
   formatWeightKg,
   weightHistoryView,
@@ -130,5 +132,57 @@ describe("formatting", () => {
   it("formats a weight with the decimal comma", () => {
     expect(formatWeightKg(82.5)).toBe("82,5 kg");
     expect(formatWeightKg(80)).toBe("80 kg");
+  });
+});
+
+describe("effectiveWeight", () => {
+  const latest = { entry_date: "2026-10-12", weight_kg: 70 };
+
+  it("prefers the latest log entry over a different profile weight", () => {
+    expect(effectiveWeight(80, latest)).toEqual({ weightKg: 70, source: "log", entryDate: "2026-10-12" });
+  });
+
+  it("falls back to the profile weight without entries", () => {
+    expect(effectiveWeight(80, null)).toEqual({ weightKg: 80, source: "profile", entryDate: null });
+  });
+
+  it("is null with neither", () => {
+    expect(effectiveWeight(null, null)).toBeNull();
+  });
+
+  it("uses the log entry when the profile weight is null", () => {
+    expect(effectiveWeight(null, latest)?.weightKg).toBe(70);
+  });
+});
+
+describe("protein target from the effective weight", () => {
+  const target = (profile: number | null, latest: { entry_date: string; weight_kg: number } | null, optOut = false) => {
+    const eff = effectiveWeight(profile, latest);
+    if (!eff) throw new Error("no weight");
+    return proteinTargetForProfile({ weightKg: eff.weightKg, doctorAdvisedDifferentProtein: optOut });
+  };
+
+  it("withholds at 49.9 kg from the log even when the profile says 80", () => {
+    expect(target(80, { entry_date: "2026-10-12", weight_kg: 49.9 })).toMatchObject({
+      kind: "withheld",
+      reason: "low_weight",
+    });
+  });
+
+  it("gives 60 g at 50 kg from the log", () => {
+    expect(target(80, { entry_date: "2026-10-12", weight_kg: 50 })).toEqual({ kind: "goal", grams: 60, capped: false });
+  });
+
+  it("gives 144 g at 120 kg from the log, not capped", () => {
+    expect(target(70, { entry_date: "2026-10-12", weight_kg: 120 })).toEqual({
+      kind: "goal",
+      grams: 144,
+      capped: false,
+    });
+  });
+
+  it("withholds for the opt-out regardless of source", () => {
+    expect(target(80, { entry_date: "2026-10-12", weight_kg: 70 }, true)).toMatchObject({ reason: "doctor_advised" });
+    expect(target(80, null, true)).toMatchObject({ reason: "doctor_advised" });
   });
 });

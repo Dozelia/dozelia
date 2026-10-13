@@ -3,9 +3,11 @@ import Layout from "@/layouts/Layout.astro";
 import { DOSE_EDIT_COPY, WEIGHT_LOG_COPY, errorMessage, successMessage } from "@/lib/errors";
 import { doseHistoryQuery, doseHistoryView, latestDoseQuery } from "@/lib/services/doses";
 import { createClient } from "@/lib/supabase";
+import { effectiveWeight, latestWeightQuery } from "@/lib/services/weights";
 import { isNauseaToday, nauseaTodayQuery } from "@/lib/services/nausea";
 import { filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS, MEAL_PLAN_DISCLAIMER } from "@/lib/services/mealplan";
 import {
+  proteinBasisText,
   proteinTargetForProfile,
   PROTEIN_CARD_NOTES,
   PROTEIN_GUARD,
@@ -34,6 +36,7 @@ interface ProfileRow {
 }
 
 let weight: number | null = null;
+let weightEntryDate: string | null = null;
 let dietaryExclusions: DietaryExclusion[] = [];
 let doctorAdvisedDifferentProtein = false;
 let dose: Dose | null = null;
@@ -44,18 +47,25 @@ let nausea = false;
 const todayIso = todayInWarsaw(new Date());
 
 if (supabase && user) {
-  const [{ data: profileData }, { data: doseData }, { data: mealsData }, { data: historyData }, { data: nauseaData }] =
-    await Promise.all([
-      supabase
-        .from("profiles")
-        .select("weight, goal_weight, dietary_exclusions, doctor_advised_different_protein")
-        .eq("id", user.id)
-        .single(),
-      latestDoseQuery(supabase),
-      supabase.from("meals").select("id, name, protein_g, description, dietary_tags, nausea_friendly"),
-      doseHistoryQuery(supabase),
-      nauseaTodayQuery(supabase, todayIso),
-    ]);
+  const [
+    { data: profileData },
+    { data: doseData },
+    { data: mealsData },
+    { data: historyData },
+    { data: nauseaData },
+    { data: latestWeightData },
+  ] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("weight, goal_weight, dietary_exclusions, doctor_advised_different_protein")
+      .eq("id", user.id)
+      .single(),
+    latestDoseQuery(supabase),
+    supabase.from("meals").select("id, name, protein_g, description, dietary_tags, nausea_friendly"),
+    doseHistoryQuery(supabase),
+    nauseaTodayQuery(supabase, todayIso),
+    latestWeightQuery(supabase),
+  ]);
 
   const profileRow: ProfileRow | null = profileData;
   if (profileRow) {
@@ -63,6 +73,10 @@ if (supabase && user) {
     dietaryExclusions = profileRow.dietary_exclusions;
     doctorAdvisedDifferentProtein = profileRow.doctor_advised_different_protein;
   }
+  // A failed lookup (table not migrated yet) is null: the profile weight is used.
+  const effective = effectiveWeight(weight, latestWeightData);
+  weight = effective?.weightKg ?? null;
+  weightEntryDate = effective?.entryDate ?? null;
   dose = doseData;
   meals = mealsData ?? [];
   ({ doses: doseHistory, truncated: historyTruncated } = doseHistoryView(historyData));
@@ -110,10 +124,7 @@ const mutedOnPlan = nausea ? "text-secondary-foreground" : "text-muted-foregroun
 
 const DAYS_FORMS = { one: "dzień", few: "dni", many: "dni" };
 const formatNumber = (value: number): string => value.toLocaleString("pl-PL");
-const proteinRuleText =
-  weight === null
-    ? ""
-    : `${formatNumber(PROTEIN_RULE.gramsPerKg)} g białka na kg Twojej masy ciała (${formatNumber(weight)} kg).`;
+const proteinRuleText = weight === null ? "" : proteinBasisText(weight, weightEntryDate, todayIso);
 ---
 
 <Layout title="Panel" colorScheme="system">

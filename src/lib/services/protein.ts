@@ -75,3 +75,17 @@ export function proteinTargetForProfile(
   }
   return proteinTargetForWeight(input.weightKg, gramsPerKg);
 }
+
+// Basis line under the goal. With a log weight it names the entry date (and the year when it is not the current one).
+export function proteinBasisText(weightKg: number, entryDate: string | null, todayIso: string): string {
+  const base = `${PROTEIN_RULE.gramsPerKg.toLocaleString("pl-PL")} g białka na kg Twojej masy ciała (${weightKg.toLocaleString("pl-PL")} kg`;
+  if (entryDate === null) return `${base}).`;
+  const sameYear = entryDate.slice(0, 4) === todayIso.slice(0, 4);
+  const date = new Date(Date.parse(entryDate)).toLocaleDateString("pl-PL", {
+    day: "numeric",
+    month: "long",
+    ...(sameYear ? {} : { year: "numeric" }),
+    timeZone: "UTC",
+  });
+  return `${base}, wpis z ${date}).`;
+}
