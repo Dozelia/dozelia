@@ -35,6 +35,8 @@ Unattended run: no human answered; the Recommended / least-risk option was picke
 
 ## NEEDS HUMAN CHECK
 
+- Disclaimer wording (product owner / clinician): `MEAL_PLAN_DISCLAIMER.body` says "Ten plan posiłków…" but the summary page has no meal plan. Decide whether the summary needs its own notice text and supply the wording; nothing was invented here (roadmap Open Question 9).
+
 - 2.7 (browser user): open `/summary` signed in with some data, use print preview. Check that the back link and the Print button are hidden, the three sections fit on paper, and the page stays legible in dark mode and at phone width (a dark theme may print a dark background; tokens-only rule forbids forcing white, see plan-review F4).
 - 2.8 (browser user): click "Drukuj" on `/summary`; the browser print dialog must open. (The dashboard link "Podsumowanie dla lekarza" is the only nav link; there is none on the page to hide beyond the back link.)
 
@@ -44,3 +46,9 @@ Unattended run: no human answered; the Recommended / least-risk option was picke
 - implement p1 — ADAPT: `src/lib/summary.repo.test.ts` reads `src/pages/summary.astro`, which only exists in Phase 2; it is committed with Phase 2 so Phase 1 stays green.
 - implement p1 — 1.4 verified: changed `loadNauseaCounts` to skip the `>= NAUSEA_QUERY_MAX_ROWS` guard → "returns null when the result may have been cut off" went red; restored via `git checkout`.
 - implement p1 — Note: `npm run lint` fails on unrelated files until `npx astro check` has generated the Astro types; it passed after that.
+
+## Impl review (autonomous)
+
+- impl-review — Triage mode (Triage now / later / Done) → Done; 0 CRITICAL, 0 WARNING, 3 OBSERVATIONs, all skipped by the triage rule — nothing to fix; none repeats a lessons.md class, so no /10x-lesson.
+- impl-review — F1 disclaimer body names a meal plan → accepted, depends on an external decision (product owner supplies wording); see NEEDS HUMAN CHECK.
+- impl-review — Gates re-run: npm test 291 passed, astro check 0 errors, lint clean, build ok. Smoke/curl not re-run (no servers allowed).
