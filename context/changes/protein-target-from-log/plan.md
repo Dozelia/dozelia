@@ -165,22 +165,22 @@ None. Where the `weight_entries` migration is not yet applied in production the 
 
 #### Automated
 
-- [x] 1.1 Unit tests pass: `npm test`
-- [x] 1.2 Lint passes: `npm run lint`
-- [x] 1.3 Existing protein guard tests unchanged: protein.ts diff only adds `proteinBasisText`, protein.test.ts only adds cases
+- [x] 1.1 Unit tests pass: `npm test` — c5b2e2d
+- [x] 1.2 Lint passes: `npm run lint` — c5b2e2d
+- [x] 1.3 Existing protein guard tests unchanged: protein.ts diff only adds `proteinBasisText`, protein.test.ts only adds cases — c5b2e2d
 
 ### Phase 2: Dashboard wiring
 
 #### Automated
 
-- [x] 2.1 Type check passes: `npx astro check`
-- [x] 2.2 Lint and unit tests pass: `npm run lint && npm test`
-- [x] 2.3 Build passes: `npm run build`
-- [x] 2.4 Colour and copy scans stay green (part of `npm test`)
-- [x] 2.5 `git diff -U0 src/pages/dashboard.astro` hunks fall only in the three listed regions
+- [x] 2.1 Type check passes: `npx astro check` — c5b2e2d
+- [x] 2.2 Lint and unit tests pass: `npm run lint && npm test` — c5b2e2d
+- [x] 2.3 Build passes: `npm run build` — c5b2e2d
+- [x] 2.4 Colour and copy scans stay green (part of `npm test`) — c5b2e2d
+- [x] 2.5 `git diff -U0 src/pages/dashboard.astro` hunks fall only in the three listed regions — c5b2e2d
 
 #### Manual
 
-- [x] 2.6 Profile 80 kg + log 70 kg shows 84 g with "(70 kg, wpis z …)"; deleting the entry returns 96 g with "(80 kg)"
-- [x] 2.7 Log entry 49.9 kg hides the target with the low-weight message; opt-out still hides it
+- [x] 2.6 Profile 80 kg + log 70 kg shows 84 g with "(70 kg, wpis z …)"; deleting the entry returns 96 g with "(80 kg)" — c5b2e2d
+- [x] 2.7 Log entry 49.9 kg hides the target with the low-weight message; opt-out still hides it — c5b2e2d
 - [ ] 2.8 Visual check of the protein card line wrapping in a browser

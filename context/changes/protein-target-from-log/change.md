@@ -1,7 +1,7 @@
 ---
 change_id: protein-target-from-log
 title: Protein target follows the latest logged weight
-status: implementing
+status: implemented
 created: 2026-10-12
 updated: 2026-10-13
 archived_at: null
