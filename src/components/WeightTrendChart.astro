@@ -1,0 +1,67 @@
+---
+import { Card } from "@/components/ui/card";
+import { WEIGHT_CHART_COPY, WEIGHT_LOG_COPY, weightChartCaption } from "@/lib/errors";
+import { formatDoseDate } from "@/lib/services/doses";
+import { trendChart } from "@/lib/services/trend-chart";
+import { formatWeightKg, weightTrendPoints, type WeightHistoryRow } from "@/lib/services/weights";
+
+interface Props {
+  entries: WeightHistoryRow[];
+  truncated: boolean;
+}
+
+const { entries, truncated } = Astro.props;
+
+const WIDTH = 320;
+const HEIGHT = 120;
+const PAD = 8;
+const chart = trendChart(weightTrendPoints(entries), { width: WIDTH, height: HEIGHT, pad: PAD });
+const caption = chart ? weightChartCaption(chart.first, chart.last, chart.count) : "";
+---
+
+<Card className="rounded-xl p-5 shadow-none">
+  <h2 class="text-foreground mb-3 text-[15px] font-semibold">{WEIGHT_CHART_COPY.heading}</h2>
+  {chart === null ? (
+    <p class="border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]">
+      {WEIGHT_CHART_COPY.tooFew}
+    </p>
+  ) : (
+    <figure class="grid gap-3">
+      <svg aria-hidden="true" focusable="false" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} class="h-auto w-full">
+        <line x1={PAD} y1={PAD} x2={WIDTH - PAD} y2={PAD} class="stroke-chart-grid" stroke-width="1" />
+        <line
+          x1={PAD}
+          y1={HEIGHT - PAD}
+          x2={WIDTH - PAD}
+          y2={HEIGHT - PAD}
+          class="stroke-chart-grid"
+          stroke-width="1"
+        />
+        <polyline
+          points={chart.points}
+          class="stroke-chart-line fill-none"
+          stroke-width="2"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          vector-effect="non-scaling-stroke"
+        />
+        <circle cx={chart.first.x} cy={chart.first.y} r="4" class="fill-chart-line" />
+        <circle cx={chart.last.x} cy={chart.last.y} r="4" class="fill-chart-line" />
+      </svg>
+      <div class="text-foreground flex justify-between gap-3 text-[15px] tabular-nums">
+        <p>
+          <span class="font-semibold">{formatWeightKg(chart.first.value)}</span>
+          <br />
+          <span class="text-muted-foreground">{formatDoseDate(chart.first.date)}</span>
+        </p>
+        <p class="text-right">
+          <span class="font-semibold">{formatWeightKg(chart.last.value)}</span>
+          <br />
+          <span class="text-muted-foreground">{formatDoseDate(chart.last.date)}</span>
+        </p>
+      </div>
+      <figcaption class="text-muted-foreground text-sm">{caption}</figcaption>
+    </figure>
+  )}
+  {truncated ? <p class="text-muted-foreground mt-3 text-sm">{WEIGHT_LOG_COPY.truncated}</p> : null}
+</Card>

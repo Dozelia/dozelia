@@ -7,157 +7,160 @@ updated: 2026-10-13
 prd_version: 1
 main_goal: quality
 top_blocker: decisions
-milestone_id: weight-and-symptom-log
-milestone_seq: 10
-milestone_status: done
+milestone_id: trends-and-sharing
+milestone_seq: 11
+milestone_status: open
 ---
 
 # Roadmap: Dozelia
 
-> Derived from the user's M-10 description (anchors below) + a codebase baseline re-checked against the profile weight field, the nausea toggle and the dose history list.
+> Derived from the user's M-11 description (anchors below) + a codebase baseline re-checked against `/weight`, `/summary`, the colour tokens and the middleware.
 > Edit-in-place; archive when superseded.
 > Slices below are listed in dependency order. The "At a glance" table is the index.
 
 ## Milestone
 
-**M-10: Weight and symptom log** — Status: done
+**M-11: Trends and sharing** — Status: open
 
-- **Intent:** Connect the dose journal to outcomes: the user keeps a weight history with a trend, the protein target follows the current weight, nausea days are saved and shown next to the doses they followed, and all of it can be taken to a doctor as a printable summary.
-- **Source materials:** user description (anchors below). The PRD has no requirement for a weight history, a saved symptom log or an export (see Open Roadmap Questions 13 and 15); FR-007 and FR-009 are the nearest existing requirements and the PRD guardrail already names a "dziennik nudności" (nausea log).
+- **Intent:** Make the data M-10 collected easier to read and easier to take to a doctor: the weight history gets a trend chart, doses, weight and nausea days can be seen together, and the user can export or share them without printing.
+- **Source materials:** user description (anchors below). The PRD has no requirement for any of these (see Open Roadmap Questions 13 and 16); the nearest are FR-007, FR-009 and the M-10 `/summary` page.
 - **Done when:** every S-NN below is `done`.
-- **Scope anchors** (user description, verbatim: "Weight log over time. Weight is only a profile field today. A small history with a trend would connect the dose journal to outcomes. It would also make the protein target follow the weight, and it reuses the history list pattern. 6. Side-effect and nausea log per dose. The nausea toggle already exists on the meal plan. Saving it per day, and showing it next to the dose it followed, would give users something to take to their doctor. 7. Export for the doctor. A printable or CSV view of doses, weight and symptoms. It's low effort once 5 and 6 exist."):
-  - MS-01: Keep a weight history over time with a small trend, and make the protein target follow the current weight.
-  - MS-02: Save the nausea toggle per day and show it next to the dose it followed.
-  - MS-03: Offer a printable or CSV view of doses, weight and symptoms for a doctor.
-- **Starting point (checked 2026-10-12):** weight and goal weight are two numeric columns on the profile and drive the protein target (FR-009). The nausea toggle is a plain URL parameter (`?nausea=1`) on the dashboard; nothing is stored, so a reload on another day forgets it. The dose history list (newest 52 doses, edit and delete per row) is the pattern to reuse. No table for weight entries or nausea days exists. Both new tables must be covered by the owner-only isolation test and the account-deletion cascade test, which read the table list from the database catalog.
+- **Scope anchors** (user description, verbatim: "Weight trend chart. /weight is only a list. A small sparkline or line chart (it needs its own colour tokens) would show the trend at a glance. Keep the wording neutral, as Open Question 14 requires. - Dose, weight and nausea timeline. One view of all three, so a user can see, for example, nausea clustering in the days after a dose increase. - CSV export. It's parked, but now cheap, because /summary already holds the queries. It's also useful to doctors who paste the data into their own systems. - PDF or shareable summary link. A time-limited, read-only link a doctor can open without printing. This needs care because it's health data."):
+  - MS-01: Show the weight history as a small trend chart with its own colour tokens and neutral wording.
+  - MS-02: Show doses, weight and nausea days together in one timeline.
+  - MS-03: Offer a CSV download of doses, weight and nausea days.
+  - MS-04: Offer a time-limited, read-only link to the summary that a doctor can open without printing or signing in.
+- **Starting point (checked 2026-10-13):** `/weight` and `/summary` are lists. The only chart colours are the stock `--chart-1..5` tokens in `global.css`, which are not part of the Dozelia palette, and the colour scan allows only tokens. `/summary` loads doses, weight entries and nausea days with owner-only queries and an existing `nauseaDaysAfterDose` helper. Doses store only a drug and a date (no strength), so a "dose increase" cannot be derived from the data today. Every page except the auth pages is behind sign-in in the middleware, so a link a doctor opens without an account has no precedent. Two M-10 migrations still reach production only by a human step.
 
 ## Vision recap
 
-People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetite suppression, muscle-mass loss risk and recurring nausea days, and have no dedicated Polish-language tool linking a dose journal to therapy-aware meal planning. Today the app remembers doses but not how the user responded to them; this milestone adds the response (weight and nausea) next to the dose.
+People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetite suppression, muscle-mass loss risk and recurring nausea days, and have no dedicated Polish-language tool linking a dose journal to therapy-aware meal planning. M-10 made the app remember how the user responded (weight and nausea) next to each dose; this milestone makes that record readable at a glance and portable to a doctor.
 
 ## North star
 
-**S-36: Weight log with a trend** — it is the first slice that links the journal to an outcome the user cares about, and the other four build on its data or its list pattern. (North star here means the smallest end-to-end slice whose delivery proves the milestone works, placed first because everything else only matters if it works.)
+**S-41: Weight trend chart** — it is the smallest slice that proves the milestone's two new ingredients: chart colour tokens that pass the colour scan, and neutral wording for a trend. (North star here means the smallest end-to-end slice whose delivery proves the milestone works, placed first because everything else only matters if it works.)
 
 ## At a glance
 
-| ID   | Change ID               | Outcome (user can …)                                                                                            | Prerequisites | PRD refs      | Status |
-| ---- | ----------------------- | --------------------------------------------------------------------------------------------------------------- | ------------- | ------------- | ------ |
-| S-36 | weight-log              | log their weight on a date and see their weight history, newest first, with the change since the previous entry | —             | MS-01, FR-009 | done   |
-| S-37 | protein-target-from-log | see the daily protein target follow their latest logged weight, with the existing weight limits still applied   | S-36          | MS-01, FR-009 | done   |
-| S-38 | nausea-day-log          | save "nausea today" for a day, so it stays on and is remembered instead of being a one-off page toggle          | —             | MS-02, FR-007 | done   |
-| S-39 | nausea-next-to-dose     | see, next to each dose in the history, whether nausea was logged in the days after it                           | S-38          | MS-02, FR-003 | done   |
-| S-40 | doctor-summary          | open a printable summary of their doses, weight entries and nausea days to take to a doctor                     | S-36, S-38    | MS-03         | done   |
+| ID   | Change ID            | Outcome (user can …)                                                                             | Prerequisites | PRD refs      | Status   |
+| ---- | -------------------- | ------------------------------------------------------------------------------------------------ | ------------- | ------------- | -------- |
+| S-41 | weight-trend-chart   | see their weight history as a small trend chart on the weight page, in neutral wording           | —             | MS-01, FR-009 | done     |
+| S-42 | summary-csv-export   | download their doses, weight entries and nausea days as a CSV file                               | —             | MS-03         | done     |
+| S-43 | combined-timeline    | see doses, weight entries and nausea days together in one date-ordered timeline                  | S-41          | MS-02, FR-007 | done     |
+| S-44 | summary-share-link   | create a time-limited, read-only link to their summary that a doctor can open without an account | —             | MS-04         | blocked  |
+| S-45 | summary-share-revoke | see their active share links and end one before it expires                                       | S-44          | MS-04         | proposed |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
-- Wave 1: S-36 and S-38. Both add a database migration, so the orchestrator must serialize them.
-- Wave 2: S-37 and S-39 (independent of each other; both may edit the dashboard page, so serialize if their accepted plans touch the same file).
-- Wave 3: S-40.
+- Wave 1: S-41 and S-42 (no shared files; S-44 joins this wave once its blocking decision is made, but it adds a migration, so serialize it with any other migration).
+- Wave 2: S-43 (needs S-41's chart tokens and component) and S-45 (needs S-44).
 
 ## Streams
 
 Navigation aid — groups items that share a Prerequisites chain. Canonical ordering still lives in the dependency graph below.
 
-| Stream | Theme  | Chain                    | Note                                                                           |
-| ------ | ------ | ------------------------ | ------------------------------------------------------------------------------ |
-| A      | Weight | `S-36` → `S-37` → `S-40` | Quality first: the protein limits are re-proved before export; joins B at S-38 |
-| B      | Nausea | `S-38` → `S-39`          | Independent of weight until the export                                         |
+| Stream | Theme   | Chain           | Note                                                                          |
+| ------ | ------- | --------------- | ----------------------------------------------------------------------------- |
+| A      | Trends  | `S-41` → `S-43` | Quality first: wording and colour rules are proved on one chart before reuse  |
+| B      | Export  | `S-42`          | Standalone; reads the same queries as `/summary`                              |
+| C      | Sharing | `S-44` → `S-45` | Gated by a privacy decision; the only slice that exposes data outside sign-in |
 
 ## Baseline
 
-What's already in place in the codebase as of `2026-10-12` (carried from M-9, re-checked for this milestone).
+What's already in place in the codebase as of `2026-10-13` (carried from M-10, re-checked for this milestone).
 Nothing below needs re-scaffolding.
 
-- **Frontend:** present — Astro SSR with React islands, Tailwind 4, shadcn/ui; the dashboard dose history list and its edit and delete forms are the list pattern to reuse; a colour scan and a Polish copy scan cover every screen.
-- **Backend / API:** present — zod-validated routes for doses and profile; error codes mapped to Polish text from one catalogue.
-- **Data:** partial — Postgres with owner-only RLS for doses and profiles, but weight is a single profile column and nausea is not stored; weight entries and nausea days need new tables, introduced in the first slice that uses each.
-- **Auth:** present — Supabase SSR auth, protected routes in middleware.
-- **Deploy / infra:** present — live on Cloudflare Workers; CI runs lint, unit tests, type check, build, database tests and smoke test. Migrations reach production only by a human step (several are still not applied there).
+- **Frontend:** present — Astro SSR with React islands, Tailwind 4, shadcn/ui; `/weight` and `/summary` are the list pages to extend; the colour scan fails the build on any non-token colour. No chart component exists and the chart tokens are unthemed defaults.
+- **Backend / API:** present — zod-validated routes for doses, weights, nausea and profile; the `/summary` queries and `nauseaDaysAfterDose` are reusable. No file-download route exists.
+- **Data:** present — owner-only RLS for doses, profiles, weight entries and nausea days. A share-link table does not exist and would be new (it must be covered by the isolation and deletion-cascade tests).
+- **Auth:** present — Supabase SSR auth; middleware sends every protected route to sign-in, and no route is readable without an account except the auth pages.
+- **Deploy / infra:** present — live on Cloudflare Workers; CI runs lint, unit tests, type check, build, database tests and smoke test. Migrations reach production only by a human step.
 - **Observability:** partial — platform request logs only.
-- **Tests:** partial — unit tests, three database test files (isolation, deletion cascade, update rule) and a smoke test; no end-to-end browser tests.
+- **Tests:** partial — unit tests, database tests and a smoke test; no end-to-end browser tests.
 
 ## Foundations
 
-(None. Each new table is introduced inside the first slice that uses it: weight entries in S-36, nausea days in S-38.)
+(None. The chart tokens are introduced in S-41, the first slice that draws a chart; the share-link table in S-44.)
 
 ## Slices
 
-### S-36: Weight log with a trend
+### S-41: Weight trend chart
 
-- **Outcome:** user can log their weight on a date and see their weight history, newest first, with the change since the previous entry, because weight entries are now stored as a history and not only as one profile field.
-- **Change ID:** `weight-log`
+- **Outcome:** user can see their weight history as a small trend chart on the weight page, in neutral wording, because the existing entries are now also drawn over time.
+- **Change ID:** `weight-trend-chart`
 - **PRD refs:** MS-01, FR-009
 - **Prerequisites:** —
-- **Parallel with:** S-38 (serialize: both add a migration)
+- **Parallel with:** S-42, S-44
 - **Blockers:** —
 - **Unknowns:**
-  - Does a logged weight replace the profile weight field, or do both stay (profile weight as the starting value)? The slice should pick the smallest option and say so in the plan. — Owner: TBD. Block: no.
-  - The wording of the trend (heading, empty state, "change since previous entry") has no approved Polish constants; it must be added to the copy catalogue and stay a neutral statement of numbers, with no advice. — Owner: TBD. Block: no.
-- **Risk:** Weight is health data: entries must be visible only to their owner and removed with the account, proved by the isolation and cascade tests (new table must fail the build if it lacks either). A wrong or duplicate entry needs a correction path, as doses have.
+  - Sparkline or a line chart with axes and the goal weight line? Recommended: a small line chart with first and last values labelled, goal weight left out. — Owner: user. Block: no.
+  - The wording (heading, empty state, text alternative for the chart) has no approved Polish constants; it must go in the copy catalogue and state numbers only, with no advice (Open Roadmap Question 14). — Owner: TBD. Block: no.
+- **Risk:** The chart needs its own colour tokens, and the colour scan allows only tokens, so the tokens must exist in both themes before any chart code uses them. The chart must also work without sight of colour (a text alternative with the same numbers) and with one or zero entries.
 - **Status:** done
 
-### S-37: Protein target follows the logged weight
+### S-42: CSV export of the summary data
 
-- **Outcome:** user can see the daily protein target follow their latest logged weight, with the existing limits still applied (no target below 50 kg, never above 2.0 g/kg, hidden when the user opted out), because the target reads the latest weight entry.
-- **Change ID:** `protein-target-from-log`
-- **PRD refs:** MS-01, FR-009
-- **Prerequisites:** S-36
-- **Parallel with:** S-39
-- **Blockers:** —
-- **Unknowns:**
-  - What if the profile weight and the latest log entry disagree? The plan should settle one source of truth. — Owner: TBD. Block: no.
-- **Risk:** The protein limits are clinical thresholds set by the orchestrator, not clinician-reviewed; this slice must not change them, only the weight they read, and the existing guard tests must stay green.
-- **Status:** done
-
-### S-38: Save the nausea day
-
-- **Outcome:** user can save "nausea today" for a day, so the choice is remembered for that day and the meal plan variant follows it, because nausea is stored per day and not only in the page address.
-- **Change ID:** `nausea-day-log`
-- **PRD refs:** MS-02, FR-007
-- **Prerequisites:** —
-- **Parallel with:** S-36 (serialize: both add a migration)
-- **Blockers:** —
-- **Unknowns:**
-  - Should a saved nausea day pre-select the light meal plan when the user returns the same day? A UI choice, recommended yes. — Owner: TBD. Block: no.
-- **Risk:** "Today" must use the Warsaw date helper, never `new Date()`, or a day near midnight lands on the wrong day (a recorded lesson). The toggle must keep working for a user with no saved days, and for someone not signed in nothing changes.
-- **Status:** done
-
-### S-39: Nausea next to the dose it followed
-
-- **Outcome:** user can see, next to each dose in the history, whether nausea was logged in the days after it, because the history list reads the saved nausea days.
-- **Change ID:** `nausea-next-to-dose`
-- **PRD refs:** MS-02, FR-003
-- **Prerequisites:** S-38
-- **Parallel with:** S-37
-- **Blockers:** —
-- **Unknowns:**
-  - What counts as "the days after a dose"? Recommended: from the dose date until the next dose, with a short cap, shown as plain counts. — Owner: TBD. Block: no.
-- **Risk:** The list stays capped at the newest 52 doses; the nausea lookup must not slow the dashboard or change the cycle day, next-dose-due or meal plan, which keep deriving from the latest dose.
-- **Status:** done
-
-### S-40: Printable doctor summary
-
-- **Outcome:** user can open a printable summary of their doses, weight entries and nausea days to take to a doctor, because one page now collects all three in date order.
-- **Change ID:** `doctor-summary`
+- **Outcome:** user can download their doses, weight entries and nausea days as a CSV file, because the summary queries now also feed a download.
+- **Change ID:** `summary-csv-export`
 - **PRD refs:** MS-03
-- **Prerequisites:** S-36, S-38
-- **Parallel with:** —
+- **Prerequisites:** —
+- **Parallel with:** S-41, S-44
 - **Blockers:** —
 - **Unknowns:**
-  - Printable page, CSV download, or both? The description says "or"; recommended: the printable page first, CSV parked. — Owner: user. Block: no.
-- **Risk:** The summary shows only the signed-in user's own data and must carry the same "does not replace a doctor" notice as the meal plan; it states facts and gives no interpretation.
+  - One file with a row per event, or one file per kind? Recommended: one file, one row per event, with a kind column, because a doctor pastes it into one sheet. — Owner: user. Block: no.
+  - Which separator and encoding make it open correctly in Polish-locale spreadsheets (semicolon, byte-order mark)? — Owner: TBD. Block: no.
+- **Risk:** It is a new download route, so it must return only the signed-in user's rows (RLS) and require sign-in like `/summary`. Dates use the Warsaw helper, numbers keep a stable machine format, and a failed lookup must fail the download, not produce a file that looks complete.
 - **Status:** done
+
+### S-43: Dose, weight and nausea timeline
+
+- **Outcome:** user can see doses, weight entries and nausea days together in one date-ordered timeline, because the three existing lists are merged on one view.
+- **Change ID:** `combined-timeline`
+- **PRD refs:** MS-02, FR-007
+- **Prerequisites:** S-41
+- **Parallel with:** S-45
+- **Blockers:** —
+- **Unknowns:**
+  - The anchor's example is "nausea clustering after a dose increase", but doses store no strength, so an increase cannot be shown. Show dose events only, or add a strength field first (a separate, unanchored change)? Recommended: dose events only. — Owner: user. Block: no.
+  - List grouped by day, or a chart with markers (reusing S-41's tokens)? Recommended: a day-grouped list with the S-41 chart above it. — Owner: user. Block: no.
+- **Risk:** It must state facts and imply no cause ("nausea after a dose" is a count, not a claim). Reading three tables must stay within the page's current speed, and the cycle day, next-dose-due and meal plan must not change.
+- **Status:** done
+
+### S-44: Time-limited share link for the summary
+
+- **Outcome:** user can create a time-limited, read-only link to their summary that a doctor can open without an account, because the summary can now be read through a token instead of a session.
+- **Change ID:** `summary-share-link`
+- **PRD refs:** MS-04
+- **Prerequisites:** —
+- **Parallel with:** S-41, S-42
+- **Blockers:** A privacy decision on exposing health data through a link (Open Roadmap Question 8 is already open and unreviewed).
+- **Unknowns:**
+  - May the app expose health data through a link at all, with what lifetime and wording, and does it need legal review first? — Owner: user. Block: yes.
+  - PDF as well? Recommended: no, the print page already saves as PDF from the browser; PDF stays parked. — Owner: user. Block: no.
+- **Risk:** This is the only slice that opens data outside sign-in. The token must be unguessable, stored hashed, expire on the server, expose only the summary content, and be removed with the account; the new table must pass the owner-only isolation test and the deletion-cascade test, and the public route must be read-only and carry the same "does not replace a doctor" notice.
+- **Status:** blocked
+
+### S-45: End a share link early
+
+- **Outcome:** user can see their active share links and end one before it expires, because links are now listed and can be revoked.
+- **Change ID:** `summary-share-revoke`
+- **PRD refs:** MS-04
+- **Prerequisites:** S-44
+- **Parallel with:** S-43
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** A revoked link must stop working immediately, including for a page already cached, and another account must not be able to list or revoke it.
+- **Status:** proposed
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID               | Suggested issue title                                   | Ready for `/10x-plan` | Notes                          |
-| ---------- | ----------------------- | ------------------------------------------------------- | --------------------- | ------------------------------ |
-| S-36       | weight-log              | Add a weight history with a trend                       | yes                   | Run `/10x-plan weight-log`     |
-| S-37       | protein-target-from-log | Make the protein target follow the latest logged weight | no                    | Needs S-36                     |
-| S-38       | nausea-day-log          | Save the nausea toggle per day                          | yes                   | Run `/10x-plan nausea-day-log` |
-| S-39       | nausea-next-to-dose     | Show nausea next to each dose in the history            | no                    | Needs S-38                     |
-| S-40       | doctor-summary          | Add a printable summary for the doctor                  | no                    | Needs S-36 and S-38            |
+| Roadmap ID | Change ID            | Suggested issue title                                   | Ready for `/10x-plan` | Notes                              |
+| ---------- | -------------------- | ------------------------------------------------------- | --------------------- | ---------------------------------- |
+| S-41       | weight-trend-chart   | Add a weight trend chart with its own colour tokens     | yes                   | Run `/10x-plan weight-trend-chart` |
+| S-42       | summary-csv-export   | Add a CSV download of doses, weight and nausea days     | yes                   | Run `/10x-plan summary-csv-export` |
+| S-43       | combined-timeline    | Add a combined dose, weight and nausea timeline         | no                    | Needs S-41                         |
+| S-44       | summary-share-link   | Add a time-limited read-only share link for the summary | no                    | Blocked on the privacy decision    |
+| S-45       | summary-share-revoke | Let the user see and end active share links             | no                    | Needs S-44                         |
 
 This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 
@@ -170,7 +173,7 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 5. **The per-phase meal rule shipped in M-2 (S-09) is an unreviewed placeholder: should a dietitian review become its own slice?** — Owner: user. Block: no.
 6. **Is the 4-week step-down tapering rule (placeholder, FR-010) acceptable, or does a clinician need to confirm or replace it? The Wegovy dose ladder is also still unverified against the primary label.** — Owner: user. Block: no (the schedule ships behind a disclaimer).
 7. **PRD's `## Access Control` describes an Admin role (account review/disable) but no FR covers delivering that capability — add an FR before implementing, or explicitly defer it as a non-goal?** — Owner: user. Block: roadmap-wide. (If an admin role is ever built, it must be added to the isolation test.)
-8. **A privacy notice and any data-protection assessment for the health data the app stores still need human legal review.** — Owner: user. Block: no.
+8. **A privacy notice and any data-protection assessment for the health data the app stores still need human legal review (this now also covers sharing it through a link).** — Owner: user. Block: S-44.
 9. **Medical and clinical wording (the safety notice, the protein rule's sources, the tapering disclaimer) is Polish today but has not been read by a Polish-speaking clinician.** — Owner: user. Block: no.
 10. **Pending human checks from M-5: native-speaker read of the Polish messages and browser checks (S-18 rows 1.3, 2.9, 3.6–3.9), and running `npm run emails:apply` so production sends Polish emails (S-19).** — Owner: user. Block: no.
 11. **(Resolved 2026-10-12.)** Yes: M-8 (`dose-history`) adds a dose history and lets the user edit and delete older doses. — Owner: user. Block: no.
@@ -178,10 +181,12 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 13. **The PRD has no requirement for a weight history, a saved nausea log or a doctor export — add FRs (a PRD update) before or alongside M-10, or accept the user's M-10 description as the source of record?** — Owner: user. Block: no.
 14. **Is neutral wording of the weight trend (numbers only, no advice) acceptable, or must a clinician review any wording that interprets a trend?** — Owner: user. Block: no.
 15. **Which symptoms besides nausea should be loggable, and with what wording? This needs a clinician-approved list, so it is not invented here.** — Owner: user. Block: no (parked).
+16. **The PRD has no requirement for a trend chart, a combined timeline, a CSV export or a share link — add FRs (a PRD update) or accept the M-11 description as the source of record? A share link also changes the PRD's Access Control (data readable without an account).** — Owner: user. Block: S-44.
+17. **Should doses store a strength (mg) so a timeline can show a dose increase? Today only drug and date are saved; adding it is a separate change with its own migration, not part of M-11.** — Owner: user. Block: no.
 
 ## Parked
 
-- **CSV download of doses, weight and nausea days (from M-10 item 7)** — Why parked: the user wrote "printable or CSV"; the printable summary (S-40) ships first. Revive if a CSV is wanted.
+- **PDF file of the summary** — Why parked: the printable `/summary` already saves as PDF from the browser print dialog; a server-made PDF waits on S-44 and a real need (M-11 anchor MS-04 says "PDF or shareable link"; the link ships).
 - **Side effects other than nausea** — Why parked: the M-10 description names a "side-effect log" but only describes nausea; a list of other symptoms needs clinician-approved vocabulary (Open Roadmap Question 15).
 - **Shared site header (was S-34, MS-03)** — Why parked: needs the user's yes/no decision and approved Polish nav wording; dropped from M-9 on 2026-10-12. A `Topbar.astro` already exists.
 - **Dose-history polish (was S-35, MS-04)** — Why parked: only worth doing if the browser checks for S-29 to S-31 show a real problem; dropped from M-9 on 2026-10-12. Options when revived: a clearer "newest 52" note, grouping by month, or a success message naming the changed dose.
@@ -250,3 +255,6 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 - **S-37: user can see the daily protein target follow their latest logged weight, with the existing limits still applied** — Archived 2026-10-13 → `context/archive/2026-10-12-protein-target-from-log/`. Lesson: log the error of every lookup whose null result changes behaviour (`context/foundation/lessons.md`). Note: the latest log entry (newest date) wins and the profile weight is only the fallback when there are no entries; `PROTEIN_RULE`, `PROTEIN_GUARD` and the target functions are unchanged and their tests stay green. Manual row 2.8 (browser: protein card line wrapping, best checked at phone width with an entry from a previous year) still needs a human. Follow-up: the profile weight label could say it only matters until the first log entry (wording change).
 - **S-39: user can see, next to each dose in the history, whether nausea was logged in the days after it** — Archived 2026-10-13 → `context/archive/2026-10-12-nausea-next-to-dose/`. Lesson: —. Note: the window is the dose date up to the day before the next later dose, capped at 7 days and at today, shown as plain counts; a failed or cut-off (1000 rows) lookup shows no nausea line instead of a false "none". Row 2.6 (cycle day, next-dose-due and meal plan unchanged) was covered by code review of the diff, not a live before/after capture. Manual row 2.7 (browser: spacing, dark mode, narrow width of the new line) still needs a human. Follow-up: S-40 can reuse `nauseaDaysAfterDose`.
 - **S-40: user can open a printable summary of their doses, weight entries and nausea days to take to a doctor** — Archived 2026-10-13 → `context/archive/2026-10-13-doctor-summary/`. Lesson: —. Note: `/summary` is a protected, read-only page that reuses the existing queries (owner-only through RLS), shows facts only (no weight change column), and renders the existing `MEAL_PLAN_DISCLAIMER` constant; CSV stays parked. Manual rows 2.7 (browser: print preview hides nav, back link and button, fits on paper, legible in dark mode and at phone width) and 2.8 (browser: the Print button opens the print dialog) still need a human. Decision for the product owner: the disclaimer body says "Ten plan posiłków…" and so names a meal plan that is not on this page; a summary-specific, clinician-reviewed constant is needed (Open Roadmap Question 9). Follow-up: the dashboard keeps its own copy of the nausea-count lookup that `loadNauseaCounts` could replace.
+- **S-41: user can see their weight history as a small trend chart on the weight page, in neutral wording** — Archived 2026-10-13 → `context/archive/2026-10-13-weight-trend-chart/`. Lesson: —. Note: new `--chart-line` and `--chart-grid` tokens in both themes; the chart states first value, last value and entry count only (no direction word, Open Question 14); fewer than two entries shows one sentence. Manual rows 2.8 (light/dark), 2.9 (320–375 px), 2.10 (screen reader) and 2.11 (native Polish speaker) still need a human. On a failed weight lookup the chart card shows the "fewer than two entries" sentence (plan choice; the error is now logged). Follow-up: S-43 can reuse the tokens.
+- **S-42: user can download their doses, weight entries and nausea days as a CSV file** — Archived 2026-10-13 → `context/archive/2026-10-13-summary-csv-export/`. Lesson: —. Note: `GET /api/summary/export` returns one file with a row per event (`rodzaj;data;lek;waga_kg`, semicolon, UTF-8 with BOM, weight with a decimal comma), reads every row in pages, filters by `user_id` on top of row-level security (added by the impl review), and sends no file when any lookup fails. Manual rows 1.4 (native speaker reads the new Polish strings), 2.9 (a broken lookup gives the error banner and no file), 2.10 (the file opens correctly in a Polish-locale spreadsheet) and 2.11 (the "Pobierz CSV" link in light/dark, phone width, print preview) still need a human. The PRD has no requirement for it (Open Roadmap Question 16).
+- **S-43: user can see doses, weight entries and nausea days together in one date-ordered timeline** — Archived 2026-10-13 → `context/archive/2026-10-13-combined-timeline/`. Lesson: —. Note: a new protected page `/timeline` (linked from the dashboard) shows the S-41 weight chart above a day-grouped list, newest first, of dose events (drug and date only, no strength), weights and nausea days, stating facts and no cause. When a list is cut off, days older than the oldest shown date of every cut-off list are left out and a note says from which date; a failed lookup shows one sentence instead of a partial view. The dashboard diff is only the nav link and import. Manual rows 1.4 (native speaker reads the new Polish strings), 2.10 (dashboard cycle day, next-dose-due and meal plan text identical before and after, compared against a master build), 2.11 (light/dark, 320–375 px) and 2.12 (screen reader) still need a human. Dose strength is not stored, so a "dose increase" cannot be shown (Open Roadmap Question 17).

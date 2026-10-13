@@ -1,3 +1,6 @@
+import { formatDoseDate } from "@/lib/services/doses";
+import { formatWeightKg } from "@/lib/services/weights";
+
 export const ERROR_MESSAGES = {
   invalid_credentials: "Nieprawidłowy adres e-mail lub hasło.",
   email_taken: "Konto z tym adresem e-mail już istnieje.",
@@ -10,6 +13,7 @@ export const ERROR_MESSAGES = {
   service_unavailable: "Usługa jest chwilowo niedostępna. Spróbuj ponownie później.",
   not_signed_in: "Zaloguj się, aby kontynuować.",
   save_failed: "Nie udało się zapisać zmian. Spróbuj ponownie.",
+  export_failed: "Nie udało się przygotować pliku CSV. Spróbuj ponownie.",
   dose_duplicate: "Dawka tego leku z tą datą jest już zapisana.",
   dose_delete_failed: "Nie udało się usunąć wpisu. Spróbuj ponownie.",
   account_delete_failed: "Nie udało się usunąć konta. Spróbuj ponownie.",
@@ -85,10 +89,29 @@ export const WEIGHT_LOG_COPY = {
   deleteConfirm: "Usuń pomiar",
 } as const;
 
+export const WEIGHT_CHART_COPY = {
+  heading: "Waga w czasie",
+  tooFew: "Wykres pojawi się, gdy zapiszesz co najmniej dwa pomiary.",
+  first: "Pierwszy pomiar",
+  last: "Ostatni pomiar",
+  count: "Liczba pomiarów na wykresie",
+} as const;
+
+export function weightChartCaption(
+  first: { value: number; date: string },
+  last: { value: number; date: string },
+  count: number,
+): string {
+  const part = (label: string, point: { value: number; date: string }) =>
+    `${label}: ${formatWeightKg(point.value)} (${formatDoseDate(point.date)}).`;
+  return `${part(WEIGHT_CHART_COPY.first, first)} ${part(WEIGHT_CHART_COPY.last, last)} ${WEIGHT_CHART_COPY.count}: ${count}.`;
+}
+
 export const SUMMARY_COPY = {
   heading: "Podsumowanie dla lekarza",
   generatedOn: "Wygenerowano",
   print: "Drukuj",
+  download: "Pobierz CSV",
   back: "Wróć do panelu",
   dosesEmpty: "Nie masz jeszcze zapisanych dawek.",
   dosesFailed: "Nie udało się wczytać dawek.",
@@ -99,6 +122,14 @@ export const SUMMARY_COPY = {
   nauseaEmpty: "Nie masz zapisanych dni z nudnościami.",
   nauseaFailed: "Nie udało się wczytać dni z nudnościami.",
   nauseaTruncated: "Pokazujemy 90 najnowszych dni.",
+} as const;
+
+// Column names and kind values of the summary CSV; the file is read by a Polish doctor.
+export const SUMMARY_CSV_COPY = {
+  header: ["rodzaj", "data", "lek", "waga_kg"],
+  dose: "dawka",
+  weight: "waga",
+  nausea: "nudności",
 } as const;
 
 /** Polish text for a success code from the query string; null for missing or unknown codes, never the input. */
@@ -170,4 +201,19 @@ export function doseSaveErrorCode(error: { code?: string } | null | undefined): 
 
 export function weightSaveErrorCode(error: { code?: string } | null | undefined): ErrorCode {
   return error?.code === "23505" ? "weight_duplicate" : "save_failed";
+}
+
+export const TIMELINE_COPY = {
+  heading: "Oś czasu",
+  back: "Wróć do panelu",
+  listHeading: "Wpisy dzień po dniu",
+  empty: "Nie masz jeszcze żadnych wpisów.",
+  failed: "Nie udało się wczytać osi czasu.",
+  dose: "Dawka",
+  weight: "Waga",
+  nausea: "Dzień z nudnościami",
+} as const;
+
+export function timelineSinceNote(dateIso: string): string {
+  return `Pokazujemy wpisy od ${formatDoseDate(dateIso)}.`;
 }

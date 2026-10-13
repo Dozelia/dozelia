@@ -83,6 +83,10 @@ export function weightHistoryView(rows: WeightEntry[] | null): { entries: Weight
   return { entries, truncated: rows.length > WEIGHT_HISTORY_LIMIT };
 }
 
+export function weightTrendPoints(entries: WeightHistoryRow[]): { date: string; value: number }[] {
+  return entries.map((entry) => ({ date: entry.entry_date, value: entry.weight_kg }));
+}
+
 export function formatWeightKg(kg: number): string {
   return `${formatPlDecimal(kg)} kg`;
 }

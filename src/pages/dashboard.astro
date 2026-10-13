@@ -1,6 +1,13 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import { DOSE_EDIT_COPY, SUMMARY_COPY, WEIGHT_LOG_COPY, errorMessage, successMessage } from "@/lib/errors";
+import {
+  DOSE_EDIT_COPY,
+  SUMMARY_COPY,
+  TIMELINE_COPY,
+  WEIGHT_LOG_COPY,
+  errorMessage,
+  successMessage,
+} from "@/lib/errors";
 import { doseHistoryQuery, doseHistoryView, latestDoseQuery } from "@/lib/services/doses";
 import { createClient } from "@/lib/supabase";
 import { effectiveWeight, latestWeightQuery } from "@/lib/services/weights";
@@ -414,6 +421,9 @@ const proteinRuleText = weight === null ? "" : proteinBasisText(weight, weightEn
           </a>
           <a href="/summary" class:list={NAV_LINK}>
             {SUMMARY_COPY.heading}
+          </a>
+          <a href="/timeline" class:list={NAV_LINK}>
+            {TIMELINE_COPY.heading}
           </a>
         </div>
         <form method="POST" action="/api/auth/signout">

@@ -10,14 +10,18 @@ import {
   DOSE_NAUSEA_COPY,
   ERROR_MESSAGES,
   SUCCESS_MESSAGES,
+  TIMELINE_COPY,
   authErrorCode,
   doseSaveErrorCode,
   errorMessage,
   nauseaCountLabel,
   passwordCharsMissing,
   successMessage,
+  timelineSinceNote,
   validationErrorCode,
+  WEIGHT_CHART_COPY,
   WEIGHT_LOG_COPY,
+  weightChartCaption,
   weightSaveErrorCode,
 } from "./errors";
 
@@ -35,6 +39,7 @@ describe("ERROR_MESSAGES", () => {
       service_unavailable: "Usługa jest chwilowo niedostępna. Spróbuj ponownie później.",
       not_signed_in: "Zaloguj się, aby kontynuować.",
       save_failed: "Nie udało się zapisać zmian. Spróbuj ponownie.",
+      export_failed: "Nie udało się przygotować pliku CSV. Spróbuj ponownie.",
       dose_duplicate: "Dawka tego leku z tą datą jest już zapisana.",
       dose_delete_failed: "Nie udało się usunąć wpisu. Spróbuj ponownie.",
       account_delete_failed: "Nie udało się usunąć konta. Spróbuj ponownie.",
@@ -294,6 +299,24 @@ describe("weight log copy", () => {
   });
 });
 
+describe("weight chart copy", () => {
+  it("pins the Polish wording", () => {
+    expect(WEIGHT_CHART_COPY).toEqual({
+      heading: "Waga w czasie",
+      tooFew: "Wykres pojawi się, gdy zapiszesz co najmniej dwa pomiary.",
+      first: "Pierwszy pomiar",
+      last: "Ostatni pomiar",
+      count: "Liczba pomiarów na wykresie",
+    });
+  });
+
+  it("pins the caption with pl-PL decimals and long dates", () => {
+    expect(weightChartCaption({ value: 82.5, date: "2026-09-01" }, { value: 79, date: "2026-10-12" }, 12)).toBe(
+      "Pierwszy pomiar: 82,5 kg (1 września 2026). Ostatni pomiar: 79 kg (12 października 2026). Liczba pomiarów na wykresie: 12.",
+    );
+  });
+});
+
 describe("nauseaCountLabel", () => {
   it.each([
     [1, "Nudności: 1 dzień po dawce"],
@@ -307,5 +330,24 @@ describe("nauseaCountLabel", () => {
 
   it("pins the none text", () => {
     expect(DOSE_NAUSEA_COPY.none).toBe("Brak zapisanych nudności po dawce");
+  });
+});
+
+describe("timeline copy", () => {
+  it("pins the Polish wording", () => {
+    expect(TIMELINE_COPY).toEqual({
+      heading: "Oś czasu",
+      back: "Wróć do panelu",
+      listHeading: "Wpisy dzień po dniu",
+      empty: "Nie masz jeszcze żadnych wpisów.",
+      failed: "Nie udało się wczytać osi czasu.",
+      dose: "Dawka",
+      weight: "Waga",
+      nausea: "Dzień z nudnościami",
+    });
+  });
+
+  it("formats the since note", () => {
+    expect(timelineSinceNote("2026-09-23")).toBe("Pokazujemy wpisy od 23 września 2026.");
   });
 });
