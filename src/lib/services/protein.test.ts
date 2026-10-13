@@ -4,6 +4,7 @@ import {
   PROTEIN_GUARD,
   PROTEIN_OPT_OUT,
   PROTEIN_RULE,
+  proteinBasisText,
   proteinGoalForWeight,
   proteinTargetForProfile,
   proteinTargetForWeight,
@@ -129,6 +130,24 @@ describe("proteinTargetForProfile", () => {
   it("equals proteinTargetForWeight with a cap-triggering rate when the flag is off", () => {
     expect(proteinTargetForProfile({ weightKg: 80, doctorAdvisedDifferentProtein: false }, 2.5)).toEqual(
       proteinTargetForWeight(80, 2.5),
+    );
+  });
+});
+
+describe("proteinBasisText", () => {
+  it("keeps the profile wording without an entry date", () => {
+    expect(proteinBasisText(82.5, null, "2026-10-12")).toBe("1,2 g białka na kg Twojej masy ciała (82,5 kg).");
+  });
+
+  it("adds the entry date for a log weight in the current year", () => {
+    expect(proteinBasisText(82.5, "2026-10-12", "2026-10-13")).toBe(
+      "1,2 g białka na kg Twojej masy ciała (82,5 kg, wpis z 12 października).",
+    );
+  });
+
+  it("adds the year for an entry from a previous year", () => {
+    expect(proteinBasisText(82.5, "2025-10-12", "2026-01-05")).toBe(
+      "1,2 g białka na kg Twojej masy ciała (82,5 kg, wpis z 12 października 2025).",
     );
   });
 });
