@@ -29,17 +29,22 @@ export const GET: APIRoute = async (context) => {
     return context.redirect("/summary?error=service_unavailable");
   }
 
-  if (!context.locals.user) {
+  const { user } = context.locals;
+  if (!user) {
     return context.redirect("/auth/signin");
   }
 
   // RLS keeps every read owner-only; all-or-nothing: one failed lookup means no file.
   const [doses, weights, nausea] = await Promise.all([
-    guarded(() => fetchAllRows<Pick<Dose, "dose_date" | "drug">>((from, to) => exportDosesPage(supabase, from, to))),
     guarded(() =>
-      fetchAllRows<Pick<WeightEntry, "entry_date" | "weight_kg">>((from, to) => exportWeightsPage(supabase, from, to)),
+      fetchAllRows<Pick<Dose, "dose_date" | "drug">>((from, to) => exportDosesPage(supabase, user.id, from, to)),
     ),
-    guarded(() => fetchAllRows<{ day_date: string }>((from, to) => exportNauseaPage(supabase, from, to))),
+    guarded(() =>
+      fetchAllRows<Pick<WeightEntry, "entry_date" | "weight_kg">>((from, to) =>
+        exportWeightsPage(supabase, user.id, from, to),
+      ),
+    ),
+    guarded(() => fetchAllRows<{ day_date: string }>((from, to) => exportNauseaPage(supabase, user.id, from, to))),
   ]);
 
   if (doses.error || weights.error || nausea.error) {

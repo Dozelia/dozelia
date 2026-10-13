@@ -32,6 +32,11 @@ describe("buildSummaryCsv", () => {
     ]);
   });
 
+  it("quotes fields containing a separator, quote or line break and doubles quotes (RFC 4180)", () => {
+    const csv = buildSummaryCsv([], [], ["a;b", 'say "hi"', "x\ny"]);
+    expect(csv.split("\r\n").slice(1, 4)).toEqual(['nudności;"a;b";;', 'nudności;"say ""hi""";;', 'nudności;"x\ny";;']);
+  });
+
   it("returns only BOM and header for empty input", () => {
     expect(buildSummaryCsv([], [], [])).toBe("﻿rodzaj;data;lek;waga_kg\r\n");
   });

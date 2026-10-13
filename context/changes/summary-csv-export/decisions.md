@@ -39,3 +39,14 @@ FOLLOW-UP: PRD has no FR for CSV export (Open Roadmap Question 16); M-11 descrip
 - 2.11 On `/summary`, "Pobierz CSV" is visible in light and dark mode and at phone width, and hidden in print preview.
 
 FOLLOW-UP: a stale `astro preview` (pid from another slice) held port 4321 and hung; CI is unaffected.
+
+## impl-review (autonomous)
+
+- impl-review — Proceed option after saving the report → Triage findings now — unattended run; lead's triage rule applies.
+- impl-review — F1 (WARNING, LOW) export page queries rely on RLS alone → Fix now: explicit `.eq("user_id", user.id)` on all three page queries — lead rule: fix WARNING with LOW impact; matches `api/nausea.ts` / `api/doses/update.ts`; same class raised in first-dose-to-mealplan impl-review.
+- impl-review — F2 (WARNING, LOW) planned RFC 4180 quoting test missing → Fix now: added builder test for `;`, `"` and newline — lead rule: fix WARNING with LOW impact.
+- impl-review — F3 (OBSERVATION) no formula neutralisation in csvField → Skip — no user text reaches any cell; class not in lessons.md or other reviews.
+- impl-review — F4 (OBSERVATION) offset paging not snapshot-consistent → Skip — negligible; class not in lessons.md or other reviews.
+- impl-review — Re-verification → npm test (301 passed), lint, astro check (0 errors) and build all green after fixes. Smoke not re-run: the shell call to check the local preview/Supabase was denied, and smoke was not in the lead's required re-run list. The user_id filter is covered by unit-free reasoning only until the next smoke run.
+
+FOLLOW-UP: re-run `npm run smoke` against a preview of this branch to exercise the added `user_id` filters end to end.

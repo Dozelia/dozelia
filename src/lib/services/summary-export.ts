@@ -79,25 +79,33 @@ export async function fetchAllRows<T>(
 }
 
 // Ascending, with a total unique order so pages neither overlap nor skip.
-export function exportDosesPage(supabase: SupabaseClient, from: number, to: number) {
+// The explicit user_id filter backs up owner-only RLS: this route exports every row.
+export function exportDosesPage(supabase: SupabaseClient, userId: string, from: number, to: number) {
   return supabase
     .from("doses")
     .select("dose_date, drug")
+    .eq("user_id", userId)
     .order("dose_date", { ascending: true })
     .order("created_at", { ascending: true })
     .order("id", { ascending: true })
     .range(from, to);
 }
 
-export function exportWeightsPage(supabase: SupabaseClient, from: number, to: number) {
+export function exportWeightsPage(supabase: SupabaseClient, userId: string, from: number, to: number) {
   return supabase
     .from("weight_entries")
     .select("entry_date, weight_kg")
+    .eq("user_id", userId)
     .order("entry_date", { ascending: true })
     .order("id", { ascending: true })
     .range(from, to);
 }
 
-export function exportNauseaPage(supabase: SupabaseClient, from: number, to: number) {
-  return supabase.from("nausea_days").select("day_date").order("day_date", { ascending: true }).range(from, to);
+export function exportNauseaPage(supabase: SupabaseClient, userId: string, from: number, to: number) {
+  return supabase
+    .from("nausea_days")
+    .select("day_date")
+    .eq("user_id", userId)
+    .order("day_date", { ascending: true })
+    .range(from, to);
 }
