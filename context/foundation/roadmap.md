@@ -3,7 +3,7 @@ project: "Dozelia"
 version: 1
 status: draft
 created: 2026-09-23
-updated: 2026-10-12
+updated: 2026-10-13
 prd_version: 1
 main_goal: quality
 top_blocker: decisions
@@ -44,7 +44,7 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 | ID   | Change ID               | Outcome (user can …)                                                                                            | Prerequisites | PRD refs      | Status   |
 | ---- | ----------------------- | --------------------------------------------------------------------------------------------------------------- | ------------- | ------------- | -------- |
 | S-36 | weight-log              | log their weight on a date and see their weight history, newest first, with the change since the previous entry | —             | MS-01, FR-009 | done     |
-| S-37 | protein-target-from-log | see the daily protein target follow their latest logged weight, with the existing weight limits still applied   | S-36          | MS-01, FR-009 | proposed |
+| S-37 | protein-target-from-log | see the daily protein target follow their latest logged weight, with the existing weight limits still applied   | S-36          | MS-01, FR-009 | done     |
 | S-38 | nausea-day-log          | save "nausea today" for a day, so it stays on and is remembered instead of being a one-off page toggle          | —             | MS-02, FR-007 | done     |
 | S-39 | nausea-next-to-dose     | see, next to each dose in the history, whether nausea was logged in the days after it                           | S-38          | MS-02, FR-003 | proposed |
 | S-40 | doctor-summary          | open a printable summary of their doses, weight entries and nausea days to take to a doctor                     | S-36, S-38    | MS-03         | proposed |
@@ -108,7 +108,7 @@ Nothing below needs re-scaffolding.
 - **Unknowns:**
   - What if the profile weight and the latest log entry disagree? The plan should settle one source of truth. — Owner: TBD. Block: no.
 - **Risk:** The protein limits are clinical thresholds set by the orchestrator, not clinician-reviewed; this slice must not change them, only the weight they read, and the existing guard tests must stay green.
-- **Status:** proposed
+- **Status:** done
 
 ### S-38: Save the nausea day
 
@@ -246,3 +246,4 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 - **S-32: user can read every dose on the tapering page with a pl-PL decimal comma** — Archived 2026-10-12 → `context/archive/2026-10-12-taper-pl-decimals/`. Lesson: —. Note: manual rows 1.6–1.9 (signed-in curl or browser checks that `/taper` shows "0,25 mg", "12,5 mg" etc. with option `value` still in dot form, a before/after text capture of wegovy 2.4, and submitting the dose form) were NOT run — the user chose to skip curl checks — and still need a human. Follow-up: `dashboard.astro` has its own `formatNumber` duplicating `formatPlDecimal`.
 - **S-36: user can log their weight on a date and see their weight history, newest first, with the change since the previous entry** — Archived 2026-10-12 → `context/archive/2026-10-12-weight-log/`. Lesson: —. Note: manual row 3.6 (browser: `/weight` layout, focus outlines, edit toggle and dark mode) still needs a human; the migration `20261012140000_create_weight_entries` reaches production only by a human step.
 - **S-38: user can save "nausea today" for a day, so the choice is remembered for that day and the meal plan variant follows it** — Archived 2026-10-12 → `context/archive/2026-10-12-nausea-day-log/`. Lesson: —. Note: manual row 3.6 (browser: dashboard nausea checkbox look, focus outline, dark mode, reload keeps it ticked) still needs a human; the migration `20261012150000_create_nausea_days` reaches production only by a human step. The `?nausea=1` address toggle is no longer read.
+- **S-37: user can see the daily protein target follow their latest logged weight, with the existing limits still applied** — Archived 2026-10-13 → `context/archive/2026-10-12-protein-target-from-log/`. Lesson: log the error of every lookup whose null result changes behaviour (`context/foundation/lessons.md`). Note: the latest log entry (newest date) wins and the profile weight is only the fallback when there are no entries; `PROTEIN_RULE`, `PROTEIN_GUARD` and the target functions are unchanged and their tests stay green. Manual row 2.8 (browser: protein card line wrapping, best checked at phone width with an entry from a previous year) still needs a human. Follow-up: the profile weight label could say it only matters until the first log entry (wording change).
