@@ -1,0 +1,46 @@
+---
+import { Card } from "@/components/ui/card";
+import { DRUG_LABELS } from "@/lib/drugs";
+import { TIMELINE_COPY } from "@/lib/errors";
+import { formatDoseDate } from "@/lib/services/doses";
+import type { TimelineDay } from "@/lib/services/timeline";
+import { formatWeightKg } from "@/lib/services/weights";
+
+interface Props {
+  days: TimelineDay[];
+}
+
+const { days } = Astro.props;
+---
+
+<Card className="rounded-xl p-5 shadow-none">
+  <h2 class="text-foreground mb-3 text-[15px] font-semibold">{TIMELINE_COPY.listHeading}</h2>
+  {days.length === 0 ? (
+    <p class="border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]">
+      {TIMELINE_COPY.empty}
+    </p>
+  ) : (
+    <ol class="divide-border flex flex-col divide-y">
+      {days.map((day) => (
+        <li class="py-3 first:pt-0 last:pb-0">
+          <h3 class="text-foreground text-[15px] font-semibold">
+            <time datetime={day.date}>{formatDoseDate(day.date)}</time>
+          </h3>
+          <ul class="text-muted-foreground mt-1 text-[15px]">
+            {day.doses.map((dose) => (
+              <li>
+                {TIMELINE_COPY.dose}: {DRUG_LABELS[dose.drug]}
+              </li>
+            ))}
+            {day.weightKg !== null ? (
+              <li class="tabular-nums">
+                {TIMELINE_COPY.weight}: {formatWeightKg(day.weightKg)}
+              </li>
+            ) : null}
+            {day.nausea ? <li>{TIMELINE_COPY.nausea}</li> : null}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  )}
+</Card>

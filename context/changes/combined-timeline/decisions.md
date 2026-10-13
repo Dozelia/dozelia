@@ -29,7 +29,17 @@ Unattended run. Every question below was auto-answered with the roadmap's Recomm
 - implement — Phase 1 commit message approval → approved as proposed — Recommended.
 - implement — Dirty paths prompt (roadmap.md pre-existing) → continue, stage only planned set — Recommended.
 - note — `npx astro sync` was needed for lint (generated .astro types absent in fresh worktree); not a code change.
+- implement — Phase 2 verification: npm test 313 pass, lint clean, astro check 0 errors, build ok, smoke "All smoke steps passed" (preview on :4395 against local Supabase). Diff vs merge-base of cycle.ts/mealplan.ts/summary.astro empty; dashboard diff = TIMELINE_COPY import (prettier wrapped it multi-line) + one nav link.
+- implement — 2.7 ticked: curl as throwaway user (3 weights, 3 doses incl. two on one date, nausea today) showed chart (svg + figcaption) and days 13 Oct (nausea) / 10 Oct (Wegovy, Ozempic, Waga 82,1 kg) / 8 Oct (82,5) / 3 Oct (83) / 23 Sep (Mounjaro), newest first, doses → weight → nausea.
+- implement — 2.8 ticked: new user got "Nie masz jeszcze żadnych wpisów." and "Wykres pojawi się, gdy zapiszesz co najmniej dwa pomiary."
+- implement — 2.9 ticked: average of 5 requests, /timeline 25.8 ms vs /summary 29.7 ms, same account.
+- implement — Phase 2 commit message approval and next-phase prompts → Recommended options.
+- implement — Temporary gitignored `.env` (local Supabase keys) left in worktree on orchestrator instruction; removed with the worktree.
+- FOLLOW-UP: fresh worktrees need `npx astro sync` before lint; the preview smoke run needs a `.env` written before build (CI already does this).
 
 ## NEEDS HUMAN CHECK
 
 - 1.4 — native Polish speaker: read TIMELINE_COPY in src/lib/errors.ts ("Oś czasu", "Wpisy dzień po dniu", "Nie masz jeszcze żadnych wpisów.", "Nie udało się wczytać osi czasu.", "Dawka", "Waga", "Dzień z nudnościami", "Pokazujemy wpisy od <date>.") — natural and facts-only.
+- 2.10 — anyone with an account: dashboard cycle day, next-dose-due and meal plan text identical on master vs this branch for the same account. Not compared against a master build; code evidence only (dashboard diff is import + nav link, cycle.ts/mealplan.ts untouched).
+- 2.11 — browser user: open /timeline in light and dark theme and at 320–375 px width; legible, no horizontal scroll.
+- 2.12 — screen-reader user: day headings (h3) and items read in order; chart skipped (svg aria-hidden), figcaption read.

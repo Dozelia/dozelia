@@ -1,0 +1,94 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import TimelineList from "@/components/TimelineList.astro";
+import WeightTrendChart from "@/components/WeightTrendChart.astro";
+import { TIMELINE_COPY, timelineSinceNote } from "@/lib/errors";
+import { doseHistoryQuery, doseHistoryView } from "@/lib/services/doses";
+import { nauseaDaysView, nauseaListQuery } from "@/lib/services/nausea";
+import { buildTimeline } from "@/lib/services/timeline";
+import { weightHistoryQuery, weightHistoryView } from "@/lib/services/weights";
+import { createClient } from "@/lib/supabase";
+import { ArrowLeft } from "lucide-react";
+
+const { user } = Astro.locals;
+const supabase = createClient(Astro.request.headers, Astro.cookies);
+
+let failed = false;
+let timeline = buildTimeline({
+  doses: [],
+  dosesTruncated: false,
+  weights: [],
+  weightsTruncated: false,
+  nauseaDays: [],
+  nauseaTruncated: false,
+});
+let chartEntries = weightHistoryView(null).entries;
+
+// A failed lookup is logged; the page then says it could not load rather than show a timeline missing one kind.
+function logLookup(what: string, error: { code?: string; message: string }) {
+  // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the page
+  console.error(`${Astro.url.pathname} ${what} lookup failed`, { code: error.code, message: error.message });
+}
+
+if (supabase && user) {
+  const [dosesResult, weightsResult, nauseaResult] = await Promise.all([
+    doseHistoryQuery(supabase),
+    weightHistoryQuery(supabase),
+    nauseaListQuery(supabase),
+  ]);
+  if (dosesResult.error) logLookup("doses", dosesResult.error);
+  if (weightsResult.error) logLookup("weights", weightsResult.error);
+  if (nauseaResult.error) logLookup("nausea", nauseaResult.error);
+  if (dosesResult.error || weightsResult.error || nauseaResult.error) {
+    failed = true;
+  } else {
+    const doseView = doseHistoryView(dosesResult.data);
+    const weightView = weightHistoryView(weightsResult.data);
+    const nauseaView = nauseaDaysView(nauseaResult.data);
+    timeline = buildTimeline({
+      doses: doseView.doses,
+      dosesTruncated: doseView.truncated,
+      weights: weightView.entries,
+      weightsTruncated: weightView.truncated,
+      nauseaDays: nauseaView.days,
+      nauseaTruncated: nauseaView.truncated,
+    });
+    const { since } = timeline;
+    chartEntries = weightView.entries.filter((entry) => since === null || entry.entry_date > since);
+  }
+} else {
+  failed = true;
+}
+
+const oldestShown = timeline.days.at(-1)?.date;
+
+const FOCUS =
+  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring";
+const BACK = `text-primary hover:text-foreground inline-flex min-h-11 items-center gap-2 rounded-md font-semibold ${FOCUS}`;
+---
+
+<Layout title={TIMELINE_COPY.heading} colorScheme="system">
+  <div class="bg-background text-foreground font-sans min-h-screen text-[17px] leading-relaxed">
+    <main class="mx-auto grid w-full max-w-[720px] gap-5 px-4 py-6 md:px-8 md:py-10">
+      <a href="/dashboard" class:list={BACK}>
+        <ArrowLeft aria-hidden="true" className="size-5" />
+        {TIMELINE_COPY.back}
+      </a>
+      <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">{TIMELINE_COPY.heading}</h1>
+
+      {failed ? (
+        <p class="border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]">
+          {TIMELINE_COPY.failed}
+        </p>
+      ) : (
+        <>
+          {timeline.since !== null && oldestShown ? (
+            <p class="text-muted-foreground text-sm">{timelineSinceNote(oldestShown)}</p>
+          ) : null}
+          <WeightTrendChart entries={chartEntries} truncated={false} />
+          <TimelineList days={timeline.days} />
+        </>
+      )}
+    </main>
+  </div>
+</Layout>

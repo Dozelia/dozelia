@@ -184,9 +184,9 @@ None.
 
 #### Automated
 
-- [x] 1.1 Timeline and copy unit tests pass: `npm test`
-- [x] 1.2 Lint passes: `npm run lint`
-- [x] 1.3 Copy and colour scans stay green (part of `npm test`)
+- [x] 1.1 Timeline and copy unit tests pass: `npm test` — d32bb99
+- [x] 1.2 Lint passes: `npm run lint` — d32bb99
+- [x] 1.3 Copy and colour scans stay green (part of `npm test`) — d32bb99
 
 #### Manual
 
@@ -196,18 +196,18 @@ None.
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass: `npm test`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Type check passes: `npx astro check`
-- [ ] 2.4 Build passes: `npm run build`
-- [ ] 2.5 Dashboard diff is only the nav link and import, and cycle/meal-plan/summary code is unchanged: `git diff $(git merge-base master HEAD) -- src/lib/services/cycle.ts src/lib/services/mealplan.ts src/pages/summary.astro` is empty, and the dashboard diff shows only the `TIMELINE_COPY` import and the one nav link
-- [ ] 2.6 Smoke test passes against a running server: `npm run smoke`
+- [x] 2.1 Unit tests pass: `npm test`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Type check passes: `npx astro check`
+- [x] 2.4 Build passes: `npm run build`
+- [x] 2.5 Dashboard diff is only the nav link and import, and cycle/meal-plan/summary code is unchanged: `git diff $(git merge-base master HEAD) -- src/lib/services/cycle.ts src/lib/services/mealplan.ts src/pages/summary.astro` is empty, and the dashboard diff shows only the `TIMELINE_COPY` import and the one nav link
+- [x] 2.6 Smoke test passes against a running server: `npm run smoke`
 
 #### Manual
 
-- [ ] 2.7 curl as a signed-in test user with doses, weights and a nausea day shows the chart, day groups newest first and the right item order
-- [ ] 2.8 curl as a new user shows the empty sentence and the chart's too-few sentence
-- [ ] 2.9 `/timeline` response time measured with curl stays within `/summary`'s for the same account
+- [x] 2.7 curl as a signed-in test user with doses, weights and a nausea day shows the chart, day groups newest first and the right item order
+- [x] 2.8 curl as a new user shows the empty sentence and the chart's too-few sentence
+- [x] 2.9 `/timeline` response time measured with curl stays within `/summary`'s for the same account
 - [ ] 2.10 Dashboard cycle day, next-dose-due and meal plan text is identical before and after the change for the same account
 - [ ] 2.11 Browser: page legible in light and dark theme and at 320–375 px width with no horizontal scroll
 - [ ] 2.12 Screen reader: day headings and items read in order; chart skipped, figcaption read
