@@ -1,21 +1,30 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DRUG_LABELS } from "@/lib/drugs";
-import { DOSE_HISTORY_COPY, DOSE_NAUSEA_COPY, SUMMARY_COPY, WEIGHT_LOG_COPY, nauseaCountLabel } from "@/lib/errors";
+import {
+  DOSE_HISTORY_COPY,
+  DOSE_NAUSEA_COPY,
+  SUMMARY_COPY,
+  WEIGHT_LOG_COPY,
+  errorMessage,
+  nauseaCountLabel,
+} from "@/lib/errors";
 import { todayInWarsaw } from "@/lib/services/cycle";
 import { doseHistoryQuery, doseHistoryView, formatDoseDate } from "@/lib/services/doses";
 import { MEAL_PLAN_DISCLAIMER } from "@/lib/services/mealplan";
 import { loadNauseaCounts, nauseaDaysView, nauseaListQuery } from "@/lib/services/nausea";
 import { formatWeightKg, weightHistoryQuery, weightHistoryView } from "@/lib/services/weights";
 import { createClient } from "@/lib/supabase";
+import { cn } from "@/lib/utils";
 import { ArrowLeft } from "lucide-react";
 
 const { user } = Astro.locals;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 const todayIso = todayInWarsaw(new Date());
+const error = errorMessage(Astro.url.searchParams.get("error"));
 
 let doseView = doseHistoryView(null);
 let weightView = weightHistoryView(null);
@@ -77,6 +86,12 @@ const ROW = "py-2 text-[15px] first:pt-0 last:pb-0";
       </a>
       <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">{SUMMARY_COPY.heading}</h1>
 
+      {error ? (
+        <Alert variant="destructive" role={undefined}>
+          <AlertDescription className="text-card-foreground">{error}</AlertDescription>
+        </Alert>
+      ) : null}
+
       <Alert variant="info" role="note">
         <AlertDescription>
           <p>
@@ -89,9 +104,17 @@ const ROW = "py-2 text-[15px] first:pt-0 last:pb-0";
         <p class="text-muted-foreground text-[15px]">
           {SUMMARY_COPY.generatedOn}: <time datetime={todayIso}>{formatDoseDate(todayIso)}</time>
         </p>
-        <Button id="print-summary" type="button" variant="outline" size="touch" className="print:hidden">
-          {SUMMARY_COPY.print}
-        </Button>
+        <div class="flex flex-wrap gap-3">
+          <a
+            href="/api/summary/export"
+            class:list={cn(buttonVariants({ variant: "outline", size: "touch" }), "print:hidden")}
+          >
+            {SUMMARY_COPY.download}
+          </a>
+          <Button id="print-summary" type="button" variant="outline" size="touch" className="print:hidden">
+            {SUMMARY_COPY.print}
+          </Button>
+        </div>
       </div>
 
       <Card className="rounded-xl p-5 shadow-none">
