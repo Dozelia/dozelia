@@ -27,6 +27,12 @@ Unattended run: the interview was replaced by the Recommended / least-risk optio
 - FOLLOW-UP: the profile page "Weight" field now only matters until the first log entry; its label could say so (wording change, separate user-approved slice).
 - FOLLOW-UP: `weight_entries` migration reaches production only by a human step; until then the dashboard falls back to the profile weight (the new query fails softly).
 
+- impl-review — Next step after the report (triage now / later / done) → triage now, autonomous — contract.
+- impl-review — F1 (OBSERVATION, dropped lookup error) → recorded as a lesson, code unchanged — same class as dose-edit impl-review F1; the observation rule says record when the class repeats, and the plan's fail-soft fallback is deliberate.
+- impl-review — Record as lesson → "Fix the code too?" → No, lesson only — smallest scope; OBSERVATION.
+- impl-review — Clinical limits verified byte-unchanged by diff and 270 passing tests (see reviews/impl-review.md). No finding needed an external-decision risk acceptance.
+- impl-review — Leftover from the implement run: gitignored `.env`/`.dev.vars` were not present in `git status`; the preview server on port 4391 was not touched (no servers started or stopped in this run). If it still runs, the orchestrator should stop it.
+
 ## NEEDS HUMAN CHECK
 
-- 2.8 — Visual check of the protein card line wrapping in a browser (the basis line is longer with "wpis z 12 października 2025"; check at phone width) — browser user.
+- 2.8 — Protein card line wrapping. Who: browser user. Steps: run the app with local Supabase, sign in with a user that has a dose, a profile weight, and a weight log entry dated in a previous year (e.g. via `/weight`). Open `/dashboard` at about 360 px width (devtools device mode) and at desktop width. Expect the basis line "1,2 g białka na kg Twojej masy ciała (82,5 kg, wpis z 12 października 2025)." to wrap inside the card with no overflow or clipping, in light and dark mode.
