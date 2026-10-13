@@ -174,10 +174,10 @@ None.
 
 #### Automated
 
-- [x] 2.1 Unit tests pass: `npm test`
-- [x] 2.2 Colour and copy scans pass (part of `npm test`)
-- [x] 2.3 Lint, type check and build pass: `npm run lint`, `npx astro check`, `npm run build`
-- [x] 2.4 Smoke test passes against a local server and Supabase: `npm run smoke`
+- [x] 2.1 Unit tests pass: `npm test` — 76f5c8d
+- [x] 2.2 Colour and copy scans pass (part of `npm test`) — 76f5c8d
+- [x] 2.3 Lint, type check and build pass: `npm run lint`, `npx astro check`, `npm run build` — 76f5c8d
+- [x] 2.4 Smoke test passes against a local server and Supabase: `npm run smoke` — 76f5c8d
 
 #### Manual
 
