@@ -196,18 +196,18 @@ None.
 
 #### Automated
 
-- [x] 2.1 Unit tests pass: `npm test`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Type check passes: `npx astro check`
-- [x] 2.4 Build passes: `npm run build`
-- [x] 2.5 Dashboard diff is only the nav link and import, and cycle/meal-plan/summary code is unchanged: `git diff $(git merge-base master HEAD) -- src/lib/services/cycle.ts src/lib/services/mealplan.ts src/pages/summary.astro` is empty, and the dashboard diff shows only the `TIMELINE_COPY` import and the one nav link
-- [x] 2.6 Smoke test passes against a running server: `npm run smoke`
+- [x] 2.1 Unit tests pass: `npm test` — f41cdcb
+- [x] 2.2 Lint passes: `npm run lint` — f41cdcb
+- [x] 2.3 Type check passes: `npx astro check` — f41cdcb
+- [x] 2.4 Build passes: `npm run build` — f41cdcb
+- [x] 2.5 Dashboard diff is only the nav link and import, and cycle/meal-plan/summary code is unchanged: `git diff $(git merge-base master HEAD) -- src/lib/services/cycle.ts src/lib/services/mealplan.ts src/pages/summary.astro` is empty, and the dashboard diff shows only the `TIMELINE_COPY` import and the one nav link — f41cdcb
+- [x] 2.6 Smoke test passes against a running server: `npm run smoke` — f41cdcb
 
 #### Manual
 
-- [x] 2.7 curl as a signed-in test user with doses, weights and a nausea day shows the chart, day groups newest first and the right item order
-- [x] 2.8 curl as a new user shows the empty sentence and the chart's too-few sentence
-- [x] 2.9 `/timeline` response time measured with curl stays within `/summary`'s for the same account
+- [x] 2.7 curl as a signed-in test user with doses, weights and a nausea day shows the chart, day groups newest first and the right item order — f41cdcb
+- [x] 2.8 curl as a new user shows the empty sentence and the chart's too-few sentence — f41cdcb
+- [x] 2.9 `/timeline` response time measured with curl stays within `/summary`'s for the same account — f41cdcb
 - [ ] 2.10 Dashboard cycle day, next-dose-due and meal plan text is identical before and after the change for the same account
 - [ ] 2.11 Browser: page legible in light and dark theme and at 320–375 px width with no horizontal scroll
 - [ ] 2.12 Screen reader: day headings and items read in order; chart skipped, figcaption read
