@@ -10,12 +10,14 @@ import {
   DOSE_NAUSEA_COPY,
   ERROR_MESSAGES,
   SUCCESS_MESSAGES,
+  TIMELINE_COPY,
   authErrorCode,
   doseSaveErrorCode,
   errorMessage,
   nauseaCountLabel,
   passwordCharsMissing,
   successMessage,
+  timelineSinceNote,
   validationErrorCode,
   WEIGHT_CHART_COPY,
   WEIGHT_LOG_COPY,
@@ -328,5 +330,24 @@ describe("nauseaCountLabel", () => {
 
   it("pins the none text", () => {
     expect(DOSE_NAUSEA_COPY.none).toBe("Brak zapisanych nudności po dawce");
+  });
+});
+
+describe("timeline copy", () => {
+  it("pins the Polish wording", () => {
+    expect(TIMELINE_COPY).toEqual({
+      heading: "Oś czasu",
+      back: "Wróć do panelu",
+      listHeading: "Wpisy dzień po dniu",
+      empty: "Nie masz jeszcze żadnych wpisów.",
+      failed: "Nie udało się wczytać osi czasu.",
+      dose: "Dawka",
+      weight: "Waga",
+      nausea: "Dzień z nudnościami",
+    });
+  });
+
+  it("formats the since note", () => {
+    expect(timelineSinceNote("2026-09-23")).toBe("Pokazujemy wpisy od 23 września 2026.");
   });
 });

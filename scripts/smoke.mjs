@@ -85,6 +85,7 @@ const steps = [
   ["home renders", () => request("/"), { status: 200 }],
   ["dashboard redirects anonymous user", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
   ["summary redirects anonymous user", () => request("/summary"), { status: 302, location: "/auth/signin" }],
+  ["timeline redirects anonymous user", () => request("/timeline"), { status: 302, location: "/auth/signin" }],
   [
     "summary export redirects anonymous user",
     () => request("/api/summary/export"),
@@ -199,6 +200,18 @@ const steps = [
     },
   ],
   [
+    "timeline lists doses and the nausea day",
+    () => request("/timeline"),
+    {
+      status: 200,
+      bodyIncludes: "Oś czasu",
+      check: (actual) =>
+        actual.body.includes("Dawka: Mounjaro") &&
+        actual.body.includes("Dzień z nudnościami") &&
+        actual.body.includes(`datetime="${warsawDateDaysAgo(0)}"`),
+    },
+  ],
+  [
     "clear nausea for today",
     () => request("/api/nausea", { method: "POST", form: {} }),
     { status: 302, location: "/dashboard?success=nausea_cleared" },
@@ -286,6 +299,7 @@ const steps = [
     },
   ],
   ["summary lists the weight entry", () => request("/summary"), { status: 200, bodyIncludes: "82,5" }],
+  ["timeline lists the weight entry", () => request("/timeline"), { status: 200, bodyIncludes: "Waga: 82,5 kg" }],
   [
     "summary export lists the weight entry",
     () => request("/api/summary/export"),

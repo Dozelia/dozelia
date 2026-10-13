@@ -202,3 +202,18 @@ export function doseSaveErrorCode(error: { code?: string } | null | undefined): 
 export function weightSaveErrorCode(error: { code?: string } | null | undefined): ErrorCode {
   return error?.code === "23505" ? "weight_duplicate" : "save_failed";
 }
+
+export const TIMELINE_COPY = {
+  heading: "Oś czasu",
+  back: "Wróć do panelu",
+  listHeading: "Wpisy dzień po dniu",
+  empty: "Nie masz jeszcze żadnych wpisów.",
+  failed: "Nie udało się wczytać osi czasu.",
+  dose: "Dawka",
+  weight: "Waga",
+  nausea: "Dzień z nudnościami",
+} as const;
+
+export function timelineSinceNote(dateIso: string): string {
+  return `Pokazujemy wpisy od ${formatDoseDate(dateIso)}.`;
+}
