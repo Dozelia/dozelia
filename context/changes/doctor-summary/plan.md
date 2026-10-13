@@ -191,14 +191,14 @@ None: no schema change. Production still needs the earlier human-applied migrati
 
 #### Automated
 
-- [x] 2.1 Unit and scan tests pass (colour and English-copy scans include the new page): `npm test`
-- [x] 2.2 Lint, type check and build pass: `npm run lint && npx astro check && npm run build`
-- [x] 2.3 Smoke passes against a running server with local Supabase: `npm run smoke`
+- [x] 2.1 Unit and scan tests pass (colour and English-copy scans include the new page): `npm test` — 82dea66
+- [x] 2.2 Lint, type check and build pass: `npm run lint && npx astro check && npm run build` — 82dea66
+- [x] 2.3 Smoke passes against a running server with local Supabase: `npm run smoke` — 82dea66
 - [x] 2.4 Anonymous `/summary` redirects to `/auth/signin` with 302
 
 #### Manual
 
-- [x] 2.5 Signed in, `/summary` shows the notice, all three sections with logged data and no weight change column
-- [x] 2.6 A second account sees none of the first account's rows
+- [x] 2.5 Signed in, `/summary` shows the notice, all three sections with logged data and no weight change column — 82dea66
+- [x] 2.6 A second account sees none of the first account's rows — 82dea66
 - [ ] 2.7 Browser: print preview hides nav link, back link and button, fits on paper, legible in dark mode and at phone width (NEEDS HUMAN CHECK)
 - [ ] 2.8 Browser: Print button opens the print dialog (NEEDS HUMAN CHECK)
