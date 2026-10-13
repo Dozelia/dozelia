@@ -222,13 +222,13 @@ None — no schema or data change.
 
 #### Automated
 
-- [x] 2.1 Colour scan and copy scan pass for the new component: `npm test`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Type check passes: `npx astro check`
-- [x] 2.4 Production build passes: `npm run build`
-- [x] 2.5 With `npm run dev` and a local Supabase account: curl of `/weight` with 0 entries shows `Waga w czasie` and the `tooFew` sentence and no `<svg` inside the chart card
-- [x] 2.6 Same with 1 entry: `tooFew` sentence, no chart SVG
-- [x] 2.7 Same with 3 entries on uneven dates: chart SVG present with `aria-hidden="true"`, `stroke-chart-line`, two marker circles, and a figcaption equal to `weightChartCaption` for the oldest and newest entry with count 3
+- [x] 2.1 Colour scan and copy scan pass for the new component: `npm test` — 1ef2c39
+- [x] 2.2 Lint passes: `npm run lint` — 1ef2c39
+- [x] 2.3 Type check passes: `npx astro check` — 1ef2c39
+- [x] 2.4 Production build passes: `npm run build` — 1ef2c39
+- [x] 2.5 With `npm run dev` and a local Supabase account: curl of `/weight` with 0 entries shows `Waga w czasie` and the `tooFew` sentence and no `<svg` inside the chart card — 1ef2c39
+- [x] 2.6 Same with 1 entry: `tooFew` sentence, no chart SVG — 1ef2c39
+- [x] 2.7 Same with 3 entries on uneven dates: chart SVG present with `aria-hidden="true"`, `stroke-chart-line`, two marker circles, and a figcaption equal to `weightChartCaption` for the oldest and newest entry with count 3 — 1ef2c39
 
 #### Manual
 

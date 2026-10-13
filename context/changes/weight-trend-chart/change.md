@@ -1,7 +1,7 @@
 ---
 change_id: weight-trend-chart
 title: Weight trend chart on the weight page
-status: implementing
+status: implemented
 created: 2026-10-13
 updated: 2026-10-13
 archived_at: null
