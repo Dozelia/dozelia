@@ -1,10 +1,10 @@
 ---
 change_id: summary-csv-export
 title: CSV export of the summary data (doses, weight entries, nausea days)
-status: impl_reviewed
+status: archived
 created: 2026-10-13
 updated: 2026-10-13
-archived_at: null
+archived_at: 2026-10-13T20:06:58Z
 ---
 
 ## Notes
