@@ -17,7 +17,9 @@ import {
   passwordCharsMissing,
   successMessage,
   validationErrorCode,
+  WEIGHT_CHART_COPY,
   WEIGHT_LOG_COPY,
+  weightChartCaption,
   weightSaveErrorCode,
 } from "./errors";
 
@@ -291,6 +293,24 @@ describe("weight log copy", () => {
     expect(successMessage("nausea_cleared")).toBe("Usunięto nudności z dzisiaj.");
     expect(errorMessage("nausea_invalid")).toBe(ERROR_MESSAGES.nausea_invalid);
     expect(errorMessage("nausea_save_failed")).toBe(ERROR_MESSAGES.nausea_save_failed);
+  });
+});
+
+describe("weight chart copy", () => {
+  it("pins the Polish wording", () => {
+    expect(WEIGHT_CHART_COPY).toEqual({
+      heading: "Waga w czasie",
+      tooFew: "Wykres pojawi się, gdy zapiszesz co najmniej dwa pomiary.",
+      first: "Pierwszy pomiar",
+      last: "Ostatni pomiar",
+      count: "Liczba pomiarów na wykresie",
+    });
+  });
+
+  it("pins the caption with pl-PL decimals and long dates", () => {
+    expect(weightChartCaption({ value: 82.5, date: "2026-09-01" }, { value: 79, date: "2026-10-12" }, 12)).toBe(
+      "Pierwszy pomiar: 82,5 kg (1 września 2026). Ostatni pomiar: 79 kg (12 października 2026). Liczba pomiarów na wykresie: 12.",
+    );
   });
 });
 

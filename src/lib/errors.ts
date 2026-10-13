@@ -1,3 +1,6 @@
+import { formatDoseDate } from "@/lib/services/doses";
+import { formatWeightKg } from "@/lib/services/weights";
+
 export const ERROR_MESSAGES = {
   invalid_credentials: "Nieprawidłowy adres e-mail lub hasło.",
   email_taken: "Konto z tym adresem e-mail już istnieje.",
@@ -84,6 +87,24 @@ export const WEIGHT_LOG_COPY = {
   delete: "Usuń",
   deleteConfirm: "Usuń pomiar",
 } as const;
+
+export const WEIGHT_CHART_COPY = {
+  heading: "Waga w czasie",
+  tooFew: "Wykres pojawi się, gdy zapiszesz co najmniej dwa pomiary.",
+  first: "Pierwszy pomiar",
+  last: "Ostatni pomiar",
+  count: "Liczba pomiarów na wykresie",
+} as const;
+
+export function weightChartCaption(
+  first: { value: number; date: string },
+  last: { value: number; date: string },
+  count: number,
+): string {
+  const part = (label: string, point: { value: number; date: string }) =>
+    `${label}: ${formatWeightKg(point.value)} (${formatDoseDate(point.date)}).`;
+  return `${part(WEIGHT_CHART_COPY.first, first)} ${part(WEIGHT_CHART_COPY.last, last)} ${WEIGHT_CHART_COPY.count}: ${count}.`;
+}
 
 export const SUMMARY_COPY = {
   heading: "Podsumowanie dla lekarza",
