@@ -41,13 +41,13 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID               | Outcome (user can …)                                                                                            | Prerequisites | PRD refs      | Status   |
-| ---- | ----------------------- | --------------------------------------------------------------------------------------------------------------- | ------------- | ------------- | -------- |
-| S-36 | weight-log              | log their weight on a date and see their weight history, newest first, with the change since the previous entry | —             | MS-01, FR-009 | done     |
-| S-37 | protein-target-from-log | see the daily protein target follow their latest logged weight, with the existing weight limits still applied   | S-36          | MS-01, FR-009 | done     |
-| S-38 | nausea-day-log          | save "nausea today" for a day, so it stays on and is remembered instead of being a one-off page toggle          | —             | MS-02, FR-007 | done     |
-| S-39 | nausea-next-to-dose     | see, next to each dose in the history, whether nausea was logged in the days after it                           | S-38          | MS-02, FR-003 | proposed |
-| S-40 | doctor-summary          | open a printable summary of their doses, weight entries and nausea days to take to a doctor                     | S-36, S-38    | MS-03         | proposed |
+| ID   | Change ID               | Outcome (user can …)                                                                                            | Prerequisites | PRD refs      | Status      |
+| ---- | ----------------------- | --------------------------------------------------------------------------------------------------------------- | ------------- | ------------- | ----------- |
+| S-36 | weight-log              | log their weight on a date and see their weight history, newest first, with the change since the previous entry | —             | MS-01, FR-009 | done        |
+| S-37 | protein-target-from-log | see the daily protein target follow their latest logged weight, with the existing weight limits still applied   | S-36          | MS-01, FR-009 | done        |
+| S-38 | nausea-day-log          | save "nausea today" for a day, so it stays on and is remembered instead of being a one-off page toggle          | —             | MS-02, FR-007 | done        |
+| S-39 | nausea-next-to-dose     | see, next to each dose in the history, whether nausea was logged in the days after it                           | S-38          | MS-02, FR-003 | in-progress |
+| S-40 | doctor-summary          | open a printable summary of their doses, weight entries and nausea days to take to a doctor                     | S-36, S-38    | MS-03         | proposed    |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
@@ -134,7 +134,7 @@ Nothing below needs re-scaffolding.
 - **Unknowns:**
   - What counts as "the days after a dose"? Recommended: from the dose date until the next dose, with a short cap, shown as plain counts. — Owner: TBD. Block: no.
 - **Risk:** The list stays capped at the newest 52 doses; the nausea lookup must not slow the dashboard or change the cycle day, next-dose-due or meal plan, which keep deriving from the latest dose.
-- **Status:** proposed
+- **Status:** in-progress
 
 ### S-40: Printable doctor summary
 

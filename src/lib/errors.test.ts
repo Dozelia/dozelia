@@ -7,11 +7,13 @@ import {
   DOSE_DELETE_COPY,
   DOSE_EDIT_COPY,
   DOSE_HISTORY_COPY,
+  DOSE_NAUSEA_COPY,
   ERROR_MESSAGES,
   SUCCESS_MESSAGES,
   authErrorCode,
   doseSaveErrorCode,
   errorMessage,
+  nauseaCountLabel,
   passwordCharsMissing,
   successMessage,
   validationErrorCode,
@@ -289,5 +291,21 @@ describe("weight log copy", () => {
     expect(successMessage("nausea_cleared")).toBe("Usunięto nudności z dzisiaj.");
     expect(errorMessage("nausea_invalid")).toBe(ERROR_MESSAGES.nausea_invalid);
     expect(errorMessage("nausea_save_failed")).toBe(ERROR_MESSAGES.nausea_save_failed);
+  });
+});
+
+describe("nauseaCountLabel", () => {
+  it.each([
+    [1, "Nudności: 1 dzień po dawce"],
+    [2, "Nudności: 2 dni po dawce"],
+    [5, "Nudności: 5 dni po dawce"],
+    [12, "Nudności: 12 dni po dawce"],
+    [22, "Nudności: 22 dni po dawce"],
+  ])("formats %i", (n, label) => {
+    expect(nauseaCountLabel(n)).toBe(label);
+  });
+
+  it("pins the none text", () => {
+    expect(DOSE_NAUSEA_COPY.none).toBe("Brak zapisanych nudności po dawce");
   });
 });
