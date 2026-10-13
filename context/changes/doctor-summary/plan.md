@@ -179,26 +179,26 @@ None: no schema change. Production still needs the earlier human-applied migrati
 
 #### Automated
 
-- [x] 1.1 Unit tests pass: `npm test`
-- [x] 1.2 Lint passes: `npm run lint`
-- [x] 1.3 Type check passes: `npx astro check`
+- [x] 1.1 Unit tests pass: `npm test` — 96bb3e1
+- [x] 1.2 Lint passes: `npm run lint` — 96bb3e1
+- [x] 1.3 Type check passes: `npx astro check` — 96bb3e1
 
 #### Manual
 
-- [x] 1.4 Deliberately dropping the error log in `loadNauseaCounts` (or the cut-off guard) turns its test red, then restored
+- [x] 1.4 Deliberately dropping the error log in `loadNauseaCounts` (or the cut-off guard) turns its test red, then restored — 96bb3e1
 
 ### Phase 2: Summary page, navigation and smoke test
 
 #### Automated
 
-- [ ] 2.1 Unit and scan tests pass (colour and English-copy scans include the new page): `npm test`
-- [ ] 2.2 Lint, type check and build pass: `npm run lint && npx astro check && npm run build`
-- [ ] 2.3 Smoke passes against a running server with local Supabase: `npm run smoke`
-- [ ] 2.4 Anonymous `/summary` redirects to `/auth/signin` with 302
+- [x] 2.1 Unit and scan tests pass (colour and English-copy scans include the new page): `npm test`
+- [x] 2.2 Lint, type check and build pass: `npm run lint && npx astro check && npm run build`
+- [x] 2.3 Smoke passes against a running server with local Supabase: `npm run smoke`
+- [x] 2.4 Anonymous `/summary` redirects to `/auth/signin` with 302
 
 #### Manual
 
-- [ ] 2.5 Signed in, `/summary` shows the notice, all three sections with logged data and no weight change column
-- [ ] 2.6 A second account sees none of the first account's rows
+- [x] 2.5 Signed in, `/summary` shows the notice, all three sections with logged data and no weight change column
+- [x] 2.6 A second account sees none of the first account's rows
 - [ ] 2.7 Browser: print preview hides nav link, back link and button, fits on paper, legible in dark mode and at phone width (NEEDS HUMAN CHECK)
 - [ ] 2.8 Browser: Print button opens the print dialog (NEEDS HUMAN CHECK)

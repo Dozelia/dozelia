@@ -26,9 +26,17 @@ Unattended run: no human answered; the Recommended / least-risk option was picke
 - FOLLOW-UP: `MEAL_PLAN_DISCLAIMER.body` says "Ten plan posiłków…", so on the summary page it names a meal plan that is not on the page. The wording is clinical (roadmap Open Question 9), so it is rendered unchanged; a clinician/user should decide on a summary-specific constant.
 - FOLLOW-UP: `dashboard.astro` keeps its own copy of the nausea-count lookup block; once the shared helper exists it could call it (not done here: dashboard is out of scope).
 
+- implement p2 — ADAPT: `scripts/smoke.mjs` has no TS imports, so the disclaimer heading and a body fragment are repeated there as literals (the repo test pins the page to the constant).
+- implement p2 — ADAPT: log labels in `summary.astro` avoid English marker words ("dose", "weight", "days") because the English-copy scan reads string literals.
+- implement p2 — dev server run on port 4517 with local Supabase (env passed inline), stopped afterwards; `npm run smoke` passed all steps including the three new ones.
+- implement p2 — 2.4 verified: `curl /summary` anonymous → `302 http://localhost:4517/auth/signin`.
+- implement p2 — 2.5 verified by throwaway script (account deleted afterwards): `/summary` shows the notice, Ozempic dose with "Nudności: 1 dzień po dawce", weight "83,7", today's nausea day; no "Zmiana" / "pierwszy wpis" (no change column).
+- implement p2 — 2.6 verified with two sessions: second account's `/summary` has none of the first account's rows and shows all three empty lines; its only `datetime` for today is the generated-on date.
+
 ## NEEDS HUMAN CHECK
 
-(filled in at implement time)
+- 2.7 (browser user): open `/summary` signed in with some data, use print preview. Check that the back link and the Print button are hidden, the three sections fit on paper, and the page stays legible in dark mode and at phone width (a dark theme may print a dark background; tokens-only rule forbids forcing white, see plan-review F4).
+- 2.8 (browser user): click "Drukuj" on `/summary`; the browser print dialog must open. (The dashboard link "Podsumowanie dla lekarza" is the only nav link; there is none on the page to hide beyond the back link.)
 
 ## Implement (autonomous)
 
