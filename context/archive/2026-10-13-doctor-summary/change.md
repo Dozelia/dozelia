@@ -1,10 +1,10 @@
 ---
 change_id: doctor-summary
 title: Printable doctor summary of doses, weight entries and nausea days
-status: impl_reviewed
+status: archived
 created: 2026-10-13
 updated: 2026-10-13
-archived_at: null
+archived_at: 2026-10-13T12:15:58Z
 ---
 
 ## Notes

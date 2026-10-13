@@ -41,13 +41,13 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID               | Outcome (user can …)                                                                                            | Prerequisites | PRD refs      | Status   |
-| ---- | ----------------------- | --------------------------------------------------------------------------------------------------------------- | ------------- | ------------- | -------- |
-| S-36 | weight-log              | log their weight on a date and see their weight history, newest first, with the change since the previous entry | —             | MS-01, FR-009 | done     |
-| S-37 | protein-target-from-log | see the daily protein target follow their latest logged weight, with the existing weight limits still applied   | S-36          | MS-01, FR-009 | done     |
-| S-38 | nausea-day-log          | save "nausea today" for a day, so it stays on and is remembered instead of being a one-off page toggle          | —             | MS-02, FR-007 | done     |
-| S-39 | nausea-next-to-dose     | see, next to each dose in the history, whether nausea was logged in the days after it                           | S-38          | MS-02, FR-003 | done     |
-| S-40 | doctor-summary          | open a printable summary of their doses, weight entries and nausea days to take to a doctor                     | S-36, S-38    | MS-03         | proposed |
+| ID   | Change ID               | Outcome (user can …)                                                                                            | Prerequisites | PRD refs      | Status |
+| ---- | ----------------------- | --------------------------------------------------------------------------------------------------------------- | ------------- | ------------- | ------ |
+| S-36 | weight-log              | log their weight on a date and see their weight history, newest first, with the change since the previous entry | —             | MS-01, FR-009 | done   |
+| S-37 | protein-target-from-log | see the daily protein target follow their latest logged weight, with the existing weight limits still applied   | S-36          | MS-01, FR-009 | done   |
+| S-38 | nausea-day-log          | save "nausea today" for a day, so it stays on and is remembered instead of being a one-off page toggle          | —             | MS-02, FR-007 | done   |
+| S-39 | nausea-next-to-dose     | see, next to each dose in the history, whether nausea was logged in the days after it                           | S-38          | MS-02, FR-003 | done   |
+| S-40 | doctor-summary          | open a printable summary of their doses, weight entries and nausea days to take to a doctor                     | S-36, S-38    | MS-03         | done   |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
@@ -147,7 +147,7 @@ Nothing below needs re-scaffolding.
 - **Unknowns:**
   - Printable page, CSV download, or both? The description says "or"; recommended: the printable page first, CSV parked. — Owner: user. Block: no.
 - **Risk:** The summary shows only the signed-in user's own data and must carry the same "does not replace a doctor" notice as the meal plan; it states facts and gives no interpretation.
-- **Status:** proposed
+- **Status:** done
 
 ## Backlog Handoff
 
@@ -248,3 +248,4 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 - **S-38: user can save "nausea today" for a day, so the choice is remembered for that day and the meal plan variant follows it** — Archived 2026-10-12 → `context/archive/2026-10-12-nausea-day-log/`. Lesson: —. Note: manual row 3.6 (browser: dashboard nausea checkbox look, focus outline, dark mode, reload keeps it ticked) still needs a human; the migration `20261012150000_create_nausea_days` reaches production only by a human step. The `?nausea=1` address toggle is no longer read.
 - **S-37: user can see the daily protein target follow their latest logged weight, with the existing limits still applied** — Archived 2026-10-13 → `context/archive/2026-10-12-protein-target-from-log/`. Lesson: log the error of every lookup whose null result changes behaviour (`context/foundation/lessons.md`). Note: the latest log entry (newest date) wins and the profile weight is only the fallback when there are no entries; `PROTEIN_RULE`, `PROTEIN_GUARD` and the target functions are unchanged and their tests stay green. Manual row 2.8 (browser: protein card line wrapping, best checked at phone width with an entry from a previous year) still needs a human. Follow-up: the profile weight label could say it only matters until the first log entry (wording change).
 - **S-39: user can see, next to each dose in the history, whether nausea was logged in the days after it** — Archived 2026-10-13 → `context/archive/2026-10-12-nausea-next-to-dose/`. Lesson: —. Note: the window is the dose date up to the day before the next later dose, capped at 7 days and at today, shown as plain counts; a failed or cut-off (1000 rows) lookup shows no nausea line instead of a false "none". Row 2.6 (cycle day, next-dose-due and meal plan unchanged) was covered by code review of the diff, not a live before/after capture. Manual row 2.7 (browser: spacing, dark mode, narrow width of the new line) still needs a human. Follow-up: S-40 can reuse `nauseaDaysAfterDose`.
+- **S-40: user can open a printable summary of their doses, weight entries and nausea days to take to a doctor** — Archived 2026-10-13 → `context/archive/2026-10-13-doctor-summary/`. Lesson: —. Note: `/summary` is a protected, read-only page that reuses the existing queries (owner-only through RLS), shows facts only (no weight change column), and renders the existing `MEAL_PLAN_DISCLAIMER` constant; CSV stays parked. Manual rows 2.7 (browser: print preview hides nav, back link and button, fits on paper, legible in dark mode and at phone width) and 2.8 (browser: the Print button opens the print dialog) still need a human. Decision for the product owner: the disclaimer body says "Ten plan posiłków…" and so names a meal plan that is not on this page; a summary-specific, clinician-reviewed constant is needed (Open Roadmap Question 9). Follow-up: the dashboard keeps its own copy of the nausea-count lookup that `loadNauseaCounts` could replace.
