@@ -48,3 +48,10 @@ Unattended run. Every question below was auto-answered with the roadmap's Recomm
 ## FOLLOW-UP
 
 - FOLLOW-UP: `.env.example` could not be read in this run (permission denied); dev server was started with env vars taken from `npx supabase status` instead. Nothing to change in the repo.
+
+## Impl review
+
+- impl-review — Proceed option → Triage findings now (autonomous) — report has 0 critical, 0 warnings, 2 observations; triage rule applied directly.
+- impl-review — F1 (lookup failure shows "fewer than two entries" sentence) → Skip — OBSERVATION, not repeated in lessons.md or another review; plan keeps the fallback.
+- impl-review — F2 (errors.ts imports services) → Skip — OBSERVATION, no import cycle, not repeated elsewhere.
+- impl-review — Gates re-run → tests 302 passed, lint 0, astro check 0 errors, build complete.
