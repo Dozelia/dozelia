@@ -144,6 +144,15 @@ const steps = [
     },
   ],
   [
+    "dose history shows nausea counts per dose",
+    () => request("/dashboard"),
+    {
+      status: 200,
+      bodyIncludes: "Nudności: 1 dzień po dawce",
+      check: (actual) => actual.body.includes("Brak zapisanych nudności po dawce"),
+    },
+  ],
+  [
     "clear nausea for today",
     () => request("/api/nausea", { method: "POST", form: {} }),
     { status: 302, location: "/dashboard?success=nausea_cleared" },

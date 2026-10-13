@@ -4,7 +4,13 @@ import { DOSE_EDIT_COPY, WEIGHT_LOG_COPY, errorMessage, successMessage } from "@
 import { doseHistoryQuery, doseHistoryView, latestDoseQuery } from "@/lib/services/doses";
 import { createClient } from "@/lib/supabase";
 import { effectiveWeight, latestWeightQuery } from "@/lib/services/weights";
-import { isNauseaToday, nauseaTodayQuery } from "@/lib/services/nausea";
+import {
+  NAUSEA_QUERY_MAX_ROWS,
+  isNauseaToday,
+  nauseaDaysAfterDose,
+  nauseaSinceQuery,
+  nauseaTodayQuery,
+} from "@/lib/services/nausea";
 import { filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS, MEAL_PLAN_DISCLAIMER } from "@/lib/services/mealplan";
 import {
   proteinBasisText,
@@ -44,6 +50,7 @@ let meals: Meal[] = [];
 let doseHistory: Dose[] = [];
 let historyTruncated = false;
 let nausea = false;
+let nauseaCounts: Map<string, number> | null = null;
 const todayIso = todayInWarsaw(new Date());
 
 if (supabase && user) {
@@ -80,6 +87,23 @@ if (supabase && user) {
   dose = doseData;
   meals = mealsData ?? [];
   ({ doses: doseHistory, truncated: historyTruncated } = doseHistoryView(historyData));
+  // The history is newest first, so the last row is the oldest shown dose. A failed or possibly cut-off
+  // lookup leaves nauseaCounts null: the rows then show no nausea line rather than a false "none".
+  const oldestDose = doseHistory.at(-1);
+  if (oldestDose) {
+    const { data: sinceData, error: sinceError } = await nauseaSinceQuery(supabase, oldestDose.dose_date);
+    if (sinceError) {
+      // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the page
+      console.error("nausea history lookup failed", { code: sinceError.code, message: sinceError.message });
+    } else if (sinceData.length < NAUSEA_QUERY_MAX_ROWS) {
+      const sinceRows: { day_date: string }[] = sinceData;
+      nauseaCounts = nauseaDaysAfterDose(
+        doseHistory,
+        sinceRows.map((row) => row.day_date),
+        todayIso,
+      );
+    }
+  }
   // A failed or empty lookup means "not saved": the checkbox stays unticked and the plan unchanged.
   nausea = isNauseaToday(nauseaData);
 }
@@ -376,7 +400,7 @@ const proteinRuleText = weight === null ? "" : proteinBasisText(weight, weightEn
       <div class:list={["flex min-w-0 flex-col gap-4 md:gap-6", showPlan && "md:col-start-1 md:row-start-2"]}>
         {dose ? <DoseLogForm todayIso={todayIso} defaultDrug={dose.drug} submitLabel="Zapisz kolejną dawkę" /> : null}
 
-        <DoseHistory doses={doseHistory} truncated={historyTruncated} todayIso={todayIso} />
+        <DoseHistory doses={doseHistory} truncated={historyTruncated} todayIso={todayIso} nauseaCounts={nauseaCounts} />
 
         <div class="flex flex-col items-start gap-1">
           <a href="/profile" class:list={NAV_LINK}>

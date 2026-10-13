@@ -23,10 +23,24 @@ Unattended run: no human answered; the Recommended / least-risk option was picke
 2. A new block right after the `doseHistoryView(historyData)` line (~68) plus one `let nauseaCounts` next to `let nausea` (~43).
 3. The single `<DoseHistory ... />` element (~368): one added prop.
 
+## Implement run (autonomous)
+
+- implement — Exec mode for phases 1 and 2 → implement in this context — unattended run, no subagent needed for a small slice.
+- implement — Commit message approval, dirty-path prompt → approved as proposed / stage only the planned set — recommended options.
+- implement p1 — Gates: npm test, lint, astro check green; deliberate break (window end `+7` instead of `+6`) turned the cap test red, restored.
+- implement p2 — Lessons applied: nausea lookup destructures `error` and logs code and message (eslint-disable no-console like the api routes); a failed or >= 1000-row lookup leaves `nauseaCounts` null (no line).
+- implement p2 — Gates: npm test (283), npm run lint, npx astro check, npm run build green; first lint run failed (any-typed rows, console warning), fixed with a typed row array and the repo's eslint-disable comment.
+- implement p2 — Smoke: port 4399 was held by another worktree's server, so used `--port 4871 --strictPort` with local Supabase env vars passed inline; `npm run smoke` all steps passed, including the new "dose history shows nausea counts per dose".
+- implement p2 — Row 2.5 ticked: the smoke step requests the signed-in `/dashboard` over HTTP against local Supabase and asserts both "Nudności: 1 dzień po dawce" (newer dose) and "Brak zapisanych nudności po dawce" (older dose).
+- implement p2 — Row 2.6 NOT ticked: no before/after capture was made; the diff touches only the three listed regions of dashboard.astro, but identical rendering was not verified.
+- implement — Denied command (not retried): a chained `ls -a | grep ...; grep -c . .dev.vars .env`; env vars were passed inline instead. Dev server stopped and temp files removed after the smoke run.
+- FOLLOW-UP: dashboard.astro: `console.error` for the new lookup follows `src/pages/api/*` pattern; no other follow-up.
+
 ## FOLLOW-UP
 
 - FOLLOW-UP: S-40 doctor summary can reuse `nauseaDaysAfterDose` or read `nausea_days` directly.
 
 ## NEEDS HUMAN CHECK
 
+- 2.6 — browser user (or reviewer): with the same data, compare the dashboard cycle day, next-dose-due and meal plan section on this branch against master; they should be identical (only the dose history rows gain one line).
 - 2.7 — browser user: open /dashboard with doses and a saved nausea day; check the new muted line under each history row (spacing, dark mode, narrow width, readable contrast).

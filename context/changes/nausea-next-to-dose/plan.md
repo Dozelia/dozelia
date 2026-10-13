@@ -166,21 +166,21 @@ None.
 
 #### Automated
 
-- [x] 1.1 Unit tests pass: `npm test`
-- [x] 1.2 Lint passes: `npm run lint`
-- [x] 1.3 Type check passes: `npx astro check`
+- [x] 1.1 Unit tests pass: `npm test` — 3347f00
+- [x] 1.2 Lint passes: `npm run lint` — 3347f00
+- [x] 1.3 Type check passes: `npx astro check` — 3347f00
 
 ### Phase 2: Dashboard and history rendering
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass: `npm test`
-- [ ] 2.2 Colour and copy scans pass (part of `npm test`)
-- [ ] 2.3 Lint, type check and build pass: `npm run lint`, `npx astro check`, `npm run build`
-- [ ] 2.4 Smoke test passes against a local server and Supabase: `npm run smoke`
+- [x] 2.1 Unit tests pass: `npm test`
+- [x] 2.2 Colour and copy scans pass (part of `npm test`)
+- [x] 2.3 Lint, type check and build pass: `npm run lint`, `npx astro check`, `npm run build`
+- [x] 2.4 Smoke test passes against a local server and Supabase: `npm run smoke`
 
 #### Manual
 
-- [ ] 2.5 With a dose logged and nausea saved today, `curl` of `/dashboard` (signed-in session) shows the "Nudności: 1 dzień po dawce" line on the latest dose row and "Brak..." on an older one
+- [x] 2.5 With a dose logged and nausea saved today, `curl` of `/dashboard` (signed-in session) shows the "Nudności: 1 dzień po dawce" line on the latest dose row and "Brak..." on an older one
 - [ ] 2.6 Cycle day, next-dose-due and the meal plan section render identically to before for the same data
 - [ ] 2.7 Browser look of the new line (spacing, dark mode, narrow width) — browser user
