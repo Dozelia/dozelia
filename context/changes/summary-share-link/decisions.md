@@ -42,6 +42,9 @@ FOLLOW-UP: PRD has no FR for the share link and its Access Control does not ment
 - implement p1 — Canaries red-before/green-after (row 1.4) → verified by me: with the migration weakened one rule at a time and the DB reset, the guard assertion went red (no `expires_at > now()` → test 14 "expired token returns null"; open select policy → tests 18, 26, 39; open insert policy → 19, 39, 70; 14-day CHECK weakened → 27-28; trigger changed to 365 days → migration/seed failures), and the unweakened migration is green (161 tests). The in-file canaries (function without expiry clause, no trigger, no CHECK, open select/insert policies) passed in the normal run.
 - implement p1 — `npm run lint` failed with 22 `astro:env` unresolved-type errors on a fresh worktree → ran `npx astro sync` (generates .astro types, gitignored) — pre-existing, not caused by this slice.
 
+- implement p2 — Exec mode / commit message → in this context, approved as proposed — autonomy contract.
+- implement p2 — Rate-limit key when `CF-Connecting-IP` is missing → `"unknown"` via `??` (lint prefers it over `||`) — an empty-string header is not expected from Cloudflare.
+
 ## NEEDS HUMAN CHECK
 
 (Filled during implementation; at minimum the Polish consent text, the shared-page wording and the 404/429 wording need a native-speaker read, and the consent text a legal read before production.)

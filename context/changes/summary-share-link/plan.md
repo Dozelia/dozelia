@@ -369,21 +369,21 @@ New table and functions only; no existing data changes. Production migration and
 
 #### Automated
 
-- [x] 1.1 Migration applies on a clean local database: `npx supabase db reset`
-- [x] 1.2 All pgTAP suites pass, including the new file: `npm run test:db`
-- [x] 1.3 Lint and unit tests still pass: `npm run lint && npm test`
+- [x] 1.1 Migration applies on a clean local database: `npx supabase db reset` — a0b8770
+- [x] 1.2 All pgTAP suites pass, including the new file: `npm run test:db` — a0b8770
+- [x] 1.3 Lint and unit tests still pass: `npm run lint && npm test` — a0b8770
 
 #### Manual
 
-- [x] 1.4 Each new canary was seen red before and green after (recorded once in `decisions.md`)
+- [x] 1.4 Each new canary was seen red before and green after (recorded once in `decisions.md`) — a0b8770
 
 ### Phase 2: Share logic and Polish copy
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass, including the new service and repo tests: `npm test`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Type check passes: `npx astro check`
+- [x] 2.1 Unit tests pass, including the new service and repo tests: `npm test`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Type check passes: `npx astro check`
 
 ### Phase 3: Routes, pages and rate limiting
 
