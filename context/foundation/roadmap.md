@@ -47,12 +47,12 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 | S-41 | weight-trend-chart   | see their weight history as a small trend chart on the weight page, in neutral wording           | —             | MS-01, FR-009 | done     |
 | S-42 | summary-csv-export   | download their doses, weight entries and nausea days as a CSV file                               | —             | MS-03         | done     |
 | S-43 | combined-timeline    | see doses, weight entries and nausea days together in one date-ordered timeline                  | S-41          | MS-02, FR-007 | done     |
-| S-44 | summary-share-link   | create a time-limited, read-only link to their summary that a doctor can open without an account | —             | MS-04         | blocked  |
+| S-44 | summary-share-link   | create a time-limited, read-only link to their summary that a doctor can open without an account | —             | MS-04         | proposed |
 | S-45 | summary-share-revoke | see their active share links and end one before it expires                                       | S-44          | MS-04         | proposed |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
-- Wave 1: S-41 and S-42 (no shared files; S-44 joins this wave once its blocking decision is made, but it adds a migration, so serialize it with any other migration).
+- Wave 1: S-41 and S-42 (no shared files; S-44 joins this wave (its blocking decision was made 2026-10-14), but it adds a migration, so serialize it with any other migration).
 - Wave 2: S-43 (needs S-41's chart tokens and component) and S-45 (needs S-44).
 
 ## Streams
@@ -133,12 +133,13 @@ Nothing below needs re-scaffolding.
 - **PRD refs:** MS-04
 - **Prerequisites:** —
 - **Parallel with:** S-41, S-42
-- **Blockers:** A privacy decision on exposing health data through a link (Open Roadmap Question 8 is already open and unreviewed).
+- **Blockers:** —
+- **Planning decisions (2026-10-14, delegated to the orchestrator by the user, from a GDPR / Polish-law analysis; not legal advice):** A user-initiated, time-limited, revocable link is allowed. Lifetime: default 7 days, choices 1, 7 or 14 days, never longer. The shared page shows facts only: no name, email or account identifier, plus the "does not replace a doctor" notice. Token: at least 128 bits of randomness, stored only as a hash. The public route sends `noindex`, `Cache-Control: no-store` and a no-referrer policy, and is rate-limited. An explicit consent step precedes link creation.
 - **Unknowns:**
-  - May the app expose health data through a link at all, with what lifetime and wording, and does it need legal review first? — Owner: user. Block: yes.
+  - The Polish consent and notice wording has not been read by a human: list it under NEEDS HUMAN CHECK. A privacy notice update, a data-protection impact assessment and legal review must be done before the feature reaches production (Open Roadmap Question 8); they gate release, not building. — Owner: user. Block: no.
   - PDF as well? Recommended: no, the print page already saves as PDF from the browser; PDF stays parked. — Owner: user. Block: no.
 - **Risk:** This is the only slice that opens data outside sign-in. The token must be unguessable, stored hashed, expire on the server, expose only the summary content, and be removed with the account; the new table must pass the owner-only isolation test and the deletion-cascade test, and the public route must be read-only and carry the same "does not replace a doctor" notice.
-- **Status:** blocked
+- **Status:** proposed
 
 ### S-45: End a share link early
 
@@ -159,7 +160,7 @@ Nothing below needs re-scaffolding.
 | S-41       | weight-trend-chart   | Add a weight trend chart with its own colour tokens     | yes                   | Run `/10x-plan weight-trend-chart` |
 | S-42       | summary-csv-export   | Add a CSV download of doses, weight and nausea days     | yes                   | Run `/10x-plan summary-csv-export` |
 | S-43       | combined-timeline    | Add a combined dose, weight and nausea timeline         | no                    | Needs S-41                         |
-| S-44       | summary-share-link   | Add a time-limited read-only share link for the summary | no                    | Blocked on the privacy decision    |
+| S-44       | summary-share-link   | Add a time-limited read-only share link for the summary | yes                   | Run `/10x-plan summary-share-link` |
 | S-45       | summary-share-revoke | Let the user see and end active share links             | no                    | Needs S-44                         |
 
 This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
@@ -173,7 +174,7 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 5. **The per-phase meal rule shipped in M-2 (S-09) is an unreviewed placeholder: should a dietitian review become its own slice?** — Owner: user. Block: no.
 6. **Is the 4-week step-down tapering rule (placeholder, FR-010) acceptable, or does a clinician need to confirm or replace it? The Wegovy dose ladder is also still unverified against the primary label.** — Owner: user. Block: no (the schedule ships behind a disclaimer).
 7. **PRD's `## Access Control` describes an Admin role (account review/disable) but no FR covers delivering that capability — add an FR before implementing, or explicitly defer it as a non-goal?** — Owner: user. Block: roadmap-wide. (If an admin role is ever built, it must be added to the isolation test.)
-8. **A privacy notice and any data-protection assessment for the health data the app stores still need human legal review (this now also covers sharing it through a link).** — Owner: user. Block: S-44.
+8. **A privacy notice and any data-protection assessment for the health data the app stores still need human legal review (this now also covers sharing it through a link). Sharing was allowed on 2026-10-14 under the S-44 guardrails; the notice update, the assessment and legal review must be done before S-44 reaches production.** — Owner: user. Block: no (production release of S-44 only).
 9. **Medical and clinical wording (the safety notice, the protein rule's sources, the tapering disclaimer) is Polish today but has not been read by a Polish-speaking clinician.** — Owner: user. Block: no.
 10. **Pending human checks from M-5: native-speaker read of the Polish messages and browser checks (S-18 rows 1.3, 2.9, 3.6–3.9), and running `npm run emails:apply` so production sends Polish emails (S-19).** — Owner: user. Block: no.
 11. **(Resolved 2026-10-12.)** Yes: M-8 (`dose-history`) adds a dose history and lets the user edit and delete older doses. — Owner: user. Block: no.
@@ -181,7 +182,7 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 13. **The PRD has no requirement for a weight history, a saved nausea log or a doctor export — add FRs (a PRD update) before or alongside M-10, or accept the user's M-10 description as the source of record?** — Owner: user. Block: no.
 14. **Is neutral wording of the weight trend (numbers only, no advice) acceptable, or must a clinician review any wording that interprets a trend?** — Owner: user. Block: no.
 15. **Which symptoms besides nausea should be loggable, and with what wording? This needs a clinician-approved list, so it is not invented here.** — Owner: user. Block: no (parked).
-16. **The PRD has no requirement for a trend chart, a combined timeline, a CSV export or a share link — add FRs (a PRD update) or accept the M-11 description as the source of record? A share link also changes the PRD's Access Control (data readable without an account).** — Owner: user. Block: S-44.
+16. **The PRD has no requirement for a trend chart, a combined timeline, a CSV export or a share link — add FRs (a PRD update) or accept the M-11 description as the source of record? A share link also changes the PRD's Access Control (data readable without an account).** — Owner: user. Block: no (S-44 accepted on the M-11 description, 2026-10-14).
 17. **Should doses store a strength (mg) so a timeline can show a dose increase? Today only drug and date are saved; adding it is a separate change with its own migration, not part of M-11.** — Owner: user. Block: no.
 
 ## Parked
