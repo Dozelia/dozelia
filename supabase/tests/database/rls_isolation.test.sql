@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(59);
+select plan(71);
 
 -- Helper (rolled back with the transaction): rows affected by a DML statement.
 create function public.rls_test_affected(stmt text)
@@ -42,6 +42,11 @@ insert into public.nausea_days (user_id, day_date)
 values
   ('aaaaaaaa-0000-0000-0000-00000000000a', '2026-01-01'),
   ('bbbbbbbb-0000-0000-0000-00000000000b', '2026-01-02');
+
+insert into public.summary_shares (id, user_id, token_hash, lifetime_days)
+values
+  ('aaaaaaaa-3333-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-00000000000a', repeat('a', 64), 7),
+  ('bbbbbbbb-3333-0000-0000-00000000000b', 'bbbbbbbb-0000-0000-0000-00000000000b', repeat('b', 64), 7);
 
 select diag('Tapering has no table: its isolation is covered only through doses.');
 
@@ -91,6 +96,16 @@ select throws_ok(
 select is(public.rls_test_affected($$delete from public.nausea_days where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a'$$), 0,
   'B delete of A nausea day affects 0 rows');
 
+select is((select count(*)::int from public.summary_shares where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a'), 0,
+  'B cannot select A shares');
+select throws_ok(
+  $$insert into public.summary_shares (user_id, token_hash, lifetime_days) values ('aaaaaaaa-0000-0000-0000-00000000000a', repeat('e', 64), 7)$$, '42501', null,
+  'B cannot insert a share as A');
+select is(public.rls_test_affected($$update public.summary_shares set lifetime_days = 1 where id = 'aaaaaaaa-3333-0000-0000-00000000000a'$$), 0,
+  'B update of A share affects 0 rows');
+select is(public.rls_test_affected($$delete from public.summary_shares where id = 'aaaaaaaa-3333-0000-0000-00000000000a'$$), 0,
+  'B delete of A share affects 0 rows');
+
 select is((select array_agg(id) from public.profiles), array['bbbbbbbb-0000-0000-0000-00000000000b']::uuid[],
   'B unfiltered profiles select returns only B row');
 select is((select array_agg(user_id) from public.doses), array['bbbbbbbb-0000-0000-0000-00000000000b']::uuid[],
@@ -100,9 +115,14 @@ select is((select array_agg(user_id) from public.weight_entries), array['bbbbbbb
 
 select is((select array_agg(user_id) from public.nausea_days), array['bbbbbbbb-0000-0000-0000-00000000000b']::uuid[],
   'B unfiltered nausea days select returns only B row');
+select is((select array_agg(user_id) from public.summary_shares), array['bbbbbbbb-0000-0000-0000-00000000000b']::uuid[],
+  'B unfiltered summary shares select returns only B row');
 
 -- ===== As owner/superuser: A data unchanged =====
 reset role;
+
+select is((select lifetime_days from public.summary_shares where id = 'aaaaaaaa-3333-0000-0000-00000000000a'), 7::smallint,
+  'A share unchanged after B attacks');
 
 select is((select count(*)::int from public.nausea_days where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a'), 1,
   'A nausea day still exists after B attacks');
@@ -133,6 +153,13 @@ select is((select array_agg(user_id) from public.weight_entries), array['aaaaaaa
 
 select is((select array_agg(user_id) from public.nausea_days), array['aaaaaaaa-0000-0000-0000-00000000000a']::uuid[],
   'A sees exactly own nausea day');
+select is((select array_agg(user_id) from public.summary_shares), array['aaaaaaaa-0000-0000-0000-00000000000a']::uuid[],
+  'A sees exactly own share');
+-- There is no update or delete policy (revoking is S-45): even the owner changes 0 rows.
+select is(public.rls_test_affected($$update public.summary_shares set lifetime_days = 1 where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a'$$), 0,
+  'A update of own share affects 0 rows (no update policy)');
+select is(public.rls_test_affected($$delete from public.summary_shares where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a'$$), 0,
+  'A delete of own share affects 0 rows (no delete policy)');
 -- There is no update policy: even the owner changes 0 rows (a day is saved or cleared, never edited).
 select is(public.rls_test_affected($$update public.nausea_days set day_date = '2026-01-05' where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a'$$), 0,
   'A update of own nausea day affects 0 rows (no update policy)');
@@ -167,6 +194,7 @@ select is((select count(*)::int from public.profiles), 0, 'anon sees no profiles
 select is((select count(*)::int from public.doses), 0, 'anon sees no doses');
 select is((select count(*)::int from public.weight_entries), 0, 'anon sees no weight entries');
 select is((select count(*)::int from public.nausea_days), 0, 'anon sees no nausea days');
+select is((select count(*)::int from public.summary_shares), 0, 'anon sees no summary shares');
 
 -- ===== Canary: a permissive WITH CHECK lets an owner hand a dose to another account =====
 -- Created before rls_isolation_canary_doses_update exists (that one also has WITH CHECK (true)
@@ -281,6 +309,26 @@ select lives_ok(
 select is(public.rls_test_affected($$delete from public.weight_entries where id = 'aaaaaaaa-2222-0000-0000-00000000000a'$$), 1,
   'canary: open delete policy on weight entries lets B delete 1 row');
 reset role;
+
+-- Share canaries: each opens only its own policy.
+create policy rls_isolation_canary_shares_select on public.summary_shares
+  for select to authenticated using (true);
+set local role authenticated;
+select is((select count(*)::int from public.summary_shares where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a'), 1,
+  'canary: open select policy on summary shares makes A share visible to B');
+reset role;
+drop policy rls_isolation_canary_shares_select on public.summary_shares;
+
+-- Only the insert policy is opened (select stays owner-only); no RETURNING, so the row is checked
+-- purely by the insert WITH CHECK.
+create policy rls_isolation_canary_shares_insert on public.summary_shares
+  for insert to authenticated with check (true);
+set local role authenticated;
+select lives_ok(
+  $$insert into public.summary_shares (user_id, token_hash, lifetime_days) values ('aaaaaaaa-0000-0000-0000-00000000000a', repeat('f', 64), 7)$$,
+  'canary: open insert policy on summary shares lets B insert a share as A');
+reset role;
+drop policy rls_isolation_canary_shares_insert on public.summary_shares;
 
 select * from finish();
 rollback;
