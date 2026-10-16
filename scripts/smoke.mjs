@@ -24,20 +24,22 @@ function storeCookies(response) {
   }
 }
 
-async function request(path, { method = "GET", form } = {}) {
+// anonymous: send no cookies and store none (the doctor opening a share link has no session).
+async function request(path, { method = "GET", form, anonymous = false } = {}) {
   const response = await fetch(BASE_URL + path, {
     method,
     redirect: "manual",
     headers: {
-      Cookie: cookieHeader(),
+      ...(anonymous ? {} : { Cookie: cookieHeader() }),
       Origin: BASE_URL,
       ...(form ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
     },
     body: form ? new URLSearchParams(form).toString() : undefined,
   });
-  storeCookies(response);
+  if (!anonymous) storeCookies(response);
   return {
     status: response.status,
+    headers: response.headers,
     location: response.headers.get("location") ?? "",
     contentType: response.headers.get("content-type") ?? "",
     contentDisposition: response.headers.get("content-disposition") ?? "",
@@ -55,6 +57,13 @@ function warsawDateDaysAgo(days) {
 // Required notice on the summary page (MEAL_PLAN_DISCLAIMER in src/lib/services/mealplan.ts); smoke has no TS imports.
 const MEAL_PLAN_DISCLAIMER_HEADING = "Tylko informacyjnie — to nie jest porada medyczna.";
 const MEAL_PLAN_DISCLAIMER_BODY_START = "nie zastępuje porady dietetyka ani lekarza";
+
+// Share token captured from the created-link page; read by the anonymous steps below.
+let shareToken = "";
+
+function tamper(token) {
+  return token.slice(0, -1) + (token.endsWith("A") ? "B" : "A");
+}
 
 // Delete ids of the history rows, newest first; read by the delete steps below.
 let deleteIds = [];
@@ -299,6 +308,43 @@ const steps = [
     },
   ],
   ["summary lists the weight entry", () => request("/summary"), { status: 200, bodyIncludes: "82,5" }],
+  [
+    "share link without consent is refused",
+    () => request("/summary/share", { method: "POST", form: { lifetime_days: "7" } }),
+    { status: 302, location: "/summary?error=share_consent_required" },
+  ],
+  [
+    "share link is created and shown once",
+    async () => {
+      const actual = await request("/summary/share", { method: "POST", form: { lifetime_days: "7", consent: "1" } });
+      shareToken = actual.body.match(/\/shared\/([A-Za-z0-9_-]{43})/)?.[1] ?? "";
+      return actual;
+    },
+    {
+      status: 200,
+      bodyIncludes: "/shared/",
+      check: (actual) => shareToken.length === 43 && actual.headers.get("cache-control") === "no-store",
+    },
+  ],
+  [
+    "shared summary opens without a session",
+    () => request(`/shared/${shareToken}`, { anonymous: true }),
+    {
+      status: 200,
+      bodyIncludes: "82,5",
+      bodyExcludes: email,
+      check: (actual) =>
+        actual.body.includes(MEAL_PLAN_DISCLAIMER_HEADING) &&
+        actual.headers.get("x-robots-tag") === "noindex, nofollow" &&
+        actual.headers.get("cache-control") === "no-store" &&
+        actual.headers.get("referrer-policy") === "no-referrer",
+    },
+  ],
+  [
+    "shared summary refuses a tampered token",
+    () => request(`/shared/${tamper(shareToken)}`, { anonymous: true }),
+    { status: 404, check: (actual) => actual.headers.get("x-robots-tag") === "noindex, nofollow" },
+  ],
   ["timeline lists the weight entry", () => request("/timeline"), { status: 200, bodyIncludes: "Waga: 82,5 kg" }],
   [
     "summary export lists the weight entry",
@@ -331,6 +377,11 @@ const steps = [
     "account deletion removes the account",
     () => request("/api/account/delete", { method: "POST", form: { confirm: "DELETE" } }),
     { status: 302, location: "/?deleted=1" },
+  ],
+  [
+    "shared summary is gone after account deletion",
+    () => request(`/shared/${shareToken}`, { anonymous: true }),
+    { status: 404, bodyExcludes: "82,5" },
   ],
   [
     "signin is rejected after account deletion",

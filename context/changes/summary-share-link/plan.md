@@ -389,10 +389,10 @@ New table and functions only; no existing data changes. Production migration and
 
 #### Automated
 
-- [x] 3.1 Lint, unit tests, type check and build pass
-- [x] 3.2 `/summary` visible text is unchanged apart from the new card (before/after diff recorded)
-- [x] 3.3 Preview + local Supabase: valid token 200 with headers and no email; malformed, unknown and expired tokens identical 404; anonymous `/summary/share` redirects to sign-in
-- [x] 3.4 Rate limit: 31+ rapid requests to `/shared/<any>` yield 429 with `Retry-After`
+- [x] 3.1 Lint, unit tests, type check and build pass — bf5a032
+- [x] 3.2 `/summary` visible text is unchanged apart from the new card (before/after diff recorded) — bf5a032
+- [x] 3.3 Preview + local Supabase: valid token 200 with headers and no email; malformed, unknown and expired tokens identical 404; anonymous `/summary/share` redirects to sign-in — bf5a032
+- [x] 3.4 Rate limit: 31+ rapid requests to `/shared/<any>` yield 429 with `Retry-After` — bf5a032
 
 #### Manual
 
@@ -403,6 +403,6 @@ New table and functions only; no existing data changes. Production migration and
 
 #### Automated
 
-- [ ] 4.1 Smoke passes against `npm run preview` with local Supabase
-- [ ] 4.2 After smoke, `public.summary_shares` is empty on the local DB
-- [ ] 4.3 Full local gate passes: lint, unit tests, type check, build, `test:db`
+- [x] 4.1 Smoke passes against `npm run preview` with local Supabase
+- [x] 4.2 After smoke, `public.summary_shares` is empty on the local DB
+- [x] 4.3 Full local gate passes: lint, unit tests, type check, build, `test:db`

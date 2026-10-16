@@ -56,7 +56,7 @@ jobs:
       - name: Database is empty after the smoke account was deleted
         run: |
           source supabase.env
-          for t in auth.users public.profiles public.doses; do
+          for t in auth.users public.profiles public.doses public.summary_shares; do
             n=$(psql "$DB_URL" -tAc "select count(*) from $t")
             echo "$t rows: $n"
             [ "$n" = "0" ] || { echo "::error::$t is not empty after account deletion"; exit 1; }
