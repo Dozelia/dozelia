@@ -12,3 +12,26 @@ describe("doctor summary page", () => {
     expect(page).toContain("{MEAL_PLAN_DISCLAIMER.body}");
   });
 });
+
+const shared = readFileSync(join(__dirname, "../pages/shared/[token].astro"), "utf8");
+
+// The public page keeps the notice and reads only through the anon RPC, never a session or the service role.
+describe("shared summary page", () => {
+  it("renders the meal-plan disclaimer from its constant", () => {
+    expect(shared).toContain("{MEAL_PLAN_DISCLAIMER.heading}");
+    expect(shared).toContain("{MEAL_PLAN_DISCLAIMER.body}");
+  });
+
+  it("reads through the anon client and the shared_summary function", () => {
+    expect(shared).toContain('rpc("shared_summary"');
+    expect(shared).toContain("createAnonClient");
+    expect(shared).not.toContain("supabase-admin");
+    expect(shared).not.toContain("Astro.locals.user");
+  });
+
+  it("sends the privacy headers", () => {
+    expect(shared).toContain("X-Robots-Tag");
+    expect(shared).toContain("no-store");
+    expect(shared).toContain("no-referrer");
+  });
+});

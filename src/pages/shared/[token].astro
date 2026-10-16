@@ -1,0 +1,148 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import SummarySections from "@/components/SummarySections.astro";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { SHARED_SUMMARY_COPY, SUMMARY_COPY } from "@/lib/errors";
+import { todayInWarsaw } from "@/lib/services/cycle";
+import { doseHistoryView, formatDoseDate } from "@/lib/services/doses";
+import { MEAL_PLAN_DISCLAIMER } from "@/lib/services/mealplan";
+import { nauseaDaysView } from "@/lib/services/nausea";
+import {
+  checkShareRateLimit,
+  formatShareExpiry,
+  isValidShareToken,
+  parseSharedSummary,
+  sharedNauseaCounts,
+} from "@/lib/services/summary-share";
+import { weightHistoryView } from "@/lib/services/weights";
+import { createAnonClient } from "@/lib/supabase";
+import { env } from "cloudflare:workers";
+
+export const prerender = false;
+
+// Public page: no session, no account data. Headers go on before any early return.
+Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+Astro.response.headers.set("Cache-Control", "no-store");
+Astro.response.headers.set("Referrer-Policy", "no-referrer");
+
+type Outcome = "ok" | "not_found" | "limited" | "unavailable";
+let outcome: Outcome = "ok";
+let summary: ReturnType<typeof parseSharedSummary> = null;
+
+const { token } = Astro.params;
+// Rate limit first, then the token format, then the database.
+const limit = await checkShareRateLimit(env.SHARE_RATE_LIMITER, Astro.request.headers.get("CF-Connecting-IP"));
+if (limit === "limited") {
+  outcome = "limited";
+  Astro.response.status = 429;
+  Astro.response.headers.set("Retry-After", "60");
+} else if (limit === "unavailable") {
+  // eslint-disable-next-line no-console -- missing binding fails closed
+  console.error("share rate limiter binding missing");
+  outcome = "unavailable";
+  Astro.response.status = 503;
+} else if (!token || !isValidShareToken(token)) {
+  outcome = "not_found";
+  Astro.response.status = 404;
+} else {
+  const supabase = createAnonClient();
+  if (!supabase) {
+    outcome = "unavailable";
+    Astro.response.status = 503;
+  } else {
+    const result = await supabase.rpc("shared_summary", { p_token: token });
+    const error = result.error;
+    const data: unknown = result.data;
+    if (error) {
+      // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the page
+      console.error("shared summary lookup failed", { code: error.code, message: error.message });
+      outcome = "unavailable";
+      Astro.response.status = 503;
+    } else {
+      summary = parseSharedSummary(data);
+      if (!summary) {
+        if (data !== null) {
+          // eslint-disable-next-line no-console -- an unexpected shape is a bug, not a missing link
+          console.error("shared summary result unparseable");
+        }
+        outcome = "not_found";
+        Astro.response.status = 404;
+      }
+    }
+  }
+}
+
+const todayIso = todayInWarsaw(new Date());
+const doseView = doseHistoryView(summary?.doses ?? null);
+const weightView = weightHistoryView(summary?.weights ?? null);
+const nauseaView = nauseaDaysView(summary?.nauseaDays ?? null);
+const nauseaCounts = summary ? sharedNauseaCounts(doseView.doses, summary.nauseaSince, todayIso) : null;
+
+const MESSAGES = {
+  not_found: { heading: SHARED_SUMMARY_COPY.notFoundHeading, body: SHARED_SUMMARY_COPY.notFoundBody },
+  limited: { heading: SHARED_SUMMARY_COPY.rateLimitedHeading, body: SHARED_SUMMARY_COPY.rateLimitedBody },
+  unavailable: { heading: SHARED_SUMMARY_COPY.heading, body: SHARED_SUMMARY_COPY.unavailableBody },
+} as const;
+---
+
+<Layout title={SHARED_SUMMARY_COPY.heading} colorScheme="system" privateLink>
+  <div class="bg-background text-foreground font-sans min-h-screen text-[17px] leading-relaxed">
+    <main class="mx-auto grid w-full max-w-[720px] gap-5 px-4 py-6 md:px-8 md:py-10">
+      {outcome === "ok" && summary ? (
+        <>
+          <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">{SHARED_SUMMARY_COPY.heading}</h1>
+
+          <Alert variant="info" role="note">
+            <AlertDescription>
+              <p>
+                <strong>{MEAL_PLAN_DISCLAIMER.heading}</strong> {MEAL_PLAN_DISCLAIMER.body}
+              </p>
+            </AlertDescription>
+          </Alert>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="text-muted-foreground text-[15px]">
+              <p>
+                {SUMMARY_COPY.generatedOn}: <time datetime={todayIso}>{formatDoseDate(todayIso)}</time>
+              </p>
+              <p>
+                {SHARED_SUMMARY_COPY.expiryLabel}:{" "}
+                <time datetime={summary.expiresAt}>{formatShareExpiry(summary.expiresAt)}</time>
+              </p>
+            </div>
+            <Button id="print-summary" type="button" variant="outline" size="touch" className="print:hidden">
+              {SUMMARY_COPY.print}
+            </Button>
+          </div>
+
+          <SummarySections
+            doseView={doseView}
+            nauseaCounts={nauseaCounts}
+            weightView={weightView}
+            nauseaView={nauseaView}
+            dosesFailed={false}
+            weightsFailed={false}
+            nauseaFailed={false}
+            emptyCopy={{
+              doses: SHARED_SUMMARY_COPY.dosesEmpty,
+              weights: SHARED_SUMMARY_COPY.weightsEmpty,
+              nausea: SHARED_SUMMARY_COPY.nauseaEmpty,
+            }}
+          />
+        </>
+      ) : (
+        <>
+          <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">
+            {MESSAGES[outcome === "ok" ? "not_found" : outcome].heading}
+          </h1>
+          <p class="text-muted-foreground">{MESSAGES[outcome === "ok" ? "not_found" : outcome].body}</p>
+        </>
+      )}
+    </main>
+  </div>
+</Layout>
+
+<script>
+  document.getElementById("print-summary")?.addEventListener("click", () => window.print());
+</script>

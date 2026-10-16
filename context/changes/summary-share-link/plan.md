@@ -381,18 +381,18 @@ New table and functions only; no existing data changes. Production migration and
 
 #### Automated
 
-- [x] 2.1 Unit tests pass, including the new service and repo tests: `npm test`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Type check passes: `npx astro check`
+- [x] 2.1 Unit tests pass, including the new service and repo tests: `npm test` — 017b3d7
+- [x] 2.2 Lint passes: `npm run lint` — 017b3d7
+- [x] 2.3 Type check passes: `npx astro check` — 017b3d7
 
 ### Phase 3: Routes, pages and rate limiting
 
 #### Automated
 
-- [ ] 3.1 Lint, unit tests, type check and build pass
-- [ ] 3.2 `/summary` visible text is unchanged apart from the new card (before/after diff recorded)
-- [ ] 3.3 Preview + local Supabase: valid token 200 with headers and no email; malformed, unknown and expired tokens identical 404; anonymous `/summary/share` redirects to sign-in
-- [ ] 3.4 Rate limit: 31+ rapid requests to `/shared/<any>` yield 429 with `Retry-After`
+- [x] 3.1 Lint, unit tests, type check and build pass
+- [x] 3.2 `/summary` visible text is unchanged apart from the new card (before/after diff recorded)
+- [x] 3.3 Preview + local Supabase: valid token 200 with headers and no email; malformed, unknown and expired tokens identical 404; anonymous `/summary/share` redirects to sign-in
+- [x] 3.4 Rate limit: 31+ rapid requests to `/shared/<any>` yield 429 with `Retry-After`
 
 #### Manual
 
