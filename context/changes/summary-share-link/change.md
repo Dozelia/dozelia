@@ -1,9 +1,9 @@
 ---
 change_id: summary-share-link
 title: Summary share link
-status: implementing
+status: implemented
 created: 2026-10-15
-updated: 2026-10-15
+updated: 2026-10-16
 archived_at: null
 ---
 

@@ -403,6 +403,6 @@ New table and functions only; no existing data changes. Production migration and
 
 #### Automated
 
-- [x] 4.1 Smoke passes against `npm run preview` with local Supabase
-- [x] 4.2 After smoke, `public.summary_shares` is empty on the local DB
-- [x] 4.3 Full local gate passes: lint, unit tests, type check, build, `test:db`
+- [x] 4.1 Smoke passes against `npm run preview` with local Supabase — 4795e38
+- [x] 4.2 After smoke, `public.summary_shares` is empty on the local DB — 4795e38
+- [x] 4.3 Full local gate passes: lint, unit tests, type check, build, `test:db` — 4795e38

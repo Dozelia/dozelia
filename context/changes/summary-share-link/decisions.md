@@ -55,6 +55,7 @@ FOLLOW-UP: PRD has no FR for the share link and its Access Control does not ment
 - implement p4 — Rows 4.1–4.3 → verified locally: `npm run smoke` against `npm run preview` + freshly reset local Supabase passed all steps (create, anonymous read, tampered token 404, 404 after account deletion); afterwards `auth.users`, `public.profiles`, `public.doses` and `public.summary_shares` all had 0 rows; `npm run lint`, `npm test` (362), `npx astro check` (0 errors), `npm run build` and `npm run test:db` (161 pgTAP tests) pass.
 - implement p4 — Exec mode / commit message → in this context, approved as proposed — autonomy contract.
 - FOLLOW-UP: `.dev.vars` was created in the worktree for local checks (gitignored, local-demo keys only); `context/foundation/roadmap.md` is left modified but unstaged (S-44 flipped to `in-progress`; it carried uncommitted orchestrator edits before this run).
+- implement end — 2 Progress rows pending (3.5, 3.6) → proceed to epilogue (not pause) — both are browser, native-speaker and legal checks the contract says to leave unticked and list under NEEDS HUMAN CHECK.
 
 ## NEEDS HUMAN CHECK
 
