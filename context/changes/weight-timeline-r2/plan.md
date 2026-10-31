@@ -294,10 +294,10 @@ None. No database or API change; token values change in place.
 
 #### Automated
 
-- [x] 3.1 `<main>` and `<body>` text identical before/after for all 7 states (`diff -r` empty)
-- [x] 3.2 Chart HTML in `weight-three` and `timeline-full` contains both `aria-hidden` SVGs, three axis tick labels using `fill-chart-axis`, three `stroke-chart-grid` lines and the unchanged figcaption
-- [x] 3.3 `npm test` passes (colour scan and copy scan cover the new and changed files)
-- [x] 3.4 `npm run lint`, `npx astro check` and `npm run build` pass
+- [x] 3.1 `<main>` and `<body>` text identical before/after for all 7 states (`diff -r` empty) — 375caa2
+- [x] 3.2 Chart HTML in `weight-three` and `timeline-full` contains both `aria-hidden` SVGs, three axis tick labels using `fill-chart-axis`, three `stroke-chart-grid` lines and the unchanged figcaption — 375caa2
+- [x] 3.3 `npm test` passes (colour scan and copy scan cover the new and changed files) — 375caa2
+- [x] 3.4 `npm run lint`, `npx astro check` and `npm run build` pass — 375caa2
 
 #### Manual
 
