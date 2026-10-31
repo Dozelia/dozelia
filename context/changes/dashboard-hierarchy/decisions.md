@@ -59,3 +59,11 @@ All need a browser; left unticked. Owner: browser user.
 - 3.4 — after HTML: data-dose-row < data-plan < data-nausea-form < "Historia dawek" in every state; no notice text in any `<details>`.
 - 3.5 — `<body>` text outside `<main>` identical before/after in all 14 states.
 - 3.6 — `npm run smoke` (port 4331) passed. 3.7 — npm test 421 passed, lint clean, astro check 0 errors, build ok.
+
+## Implementation review (auto-triaged)
+
+- impl-review — Proceed option → "Triage findings now" — unattended contract; report at `reviews/impl-review.md`, verdict APPROVED (0 critical, 0 warnings, 2 observations).
+- impl-review — F1 (OBSERVATION, capture.mjs usage comment says port 4399) → Skip — observation; class not in lessons.md or another slice review.
+- impl-review — F2 (OBSERVATION, repo test plan-end / skeleton walk-back heuristics) → Skip — observation; class not in lessons.md or another slice review (closest, polish-screen-copy F-scanner heuristic, is a different class: rendered-literal detection).
+- impl-review — Accepted as risk → none; no finding depends on an external decision.
+- impl-review — Gates re-run on final tree: `npm test` 421 passed, `npm run lint` clean, `npx astro check` 0 errors, `npm run build` ok; `compare.mjs before after` exit 0 (14 states). Manual 3.8–3.11 remain under NEEDS HUMAN CHECK.

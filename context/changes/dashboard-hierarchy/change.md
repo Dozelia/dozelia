@@ -1,7 +1,7 @@
 ---
 change_id: dashboard-hierarchy
 title: Dashboard hierarchy
-status: implemented
+status: impl_reviewed
 created: 2026-10-31
 updated: 2026-10-31
 archived_at: null
