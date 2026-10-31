@@ -231,12 +231,12 @@ None.
 
 #### Automated
 
-- [x] 2.1 `npm test` passes, including the new `profile-taper.repo.test.ts`
-- [x] 2.2 `npm run lint` and `npx astro check` pass
-- [x] 2.3 `npm run build` passes
-- [x] 2.4 Colour scan and copy scan stay green with no new allow-list entry
-- [x] 2.5 `/taper?drug=mounjaro&dose=7.5` HTML contains "7,5 mg" and the disclaimer heading, and no "7.5 mg"
-- [x] 2.6 Delete with `confirm=delete` redirects to `confirm_delete`; with `DELETE` to `/?deleted=1` and sign-in fails
+- [x] 2.1 `npm test` passes, including the new `profile-taper.repo.test.ts` — a4fbd5b
+- [x] 2.2 `npm run lint` and `npx astro check` pass — a4fbd5b
+- [x] 2.3 `npm run build` passes — a4fbd5b
+- [x] 2.4 Colour scan and copy scan stay green with no new allow-list entry — a4fbd5b
+- [x] 2.5 `/taper?drug=mounjaro&dose=7.5` HTML contains "7,5 mg" and the disclaimer heading, and no "7.5 mg" — a4fbd5b
+- [x] 2.6 Delete with `confirm=delete` redirects to `confirm_delete`; with `DELETE` to `/?deleted=1` and sign-in fails — a4fbd5b
 
 #### Manual
 
@@ -248,10 +248,10 @@ None.
 
 #### Automated
 
-- [x] 3.1 `<main>` and `<body>` text identical before and after for all 12 states
-- [x] 3.2 `npm test`, `npm run lint`, `npx astro check`, `npm run build` pass
+- [x] 3.1 `<main>` and `<body>` text identical before and after for all 12 states — a4fbd5b
+- [x] 3.2 `npm test`, `npm run lint`, `npx astro check`, `npm run build` pass — a4fbd5b
 - [x] 3.3 `npm run smoke` passes against port 4361
-- [x] 3.4 No diff against master in API routes, taper service, errors, `DeleteAccountForm`, layouts, navigation, styles
+- [x] 3.4 No diff against master in API routes, taper service, errors, `DeleteAccountForm`, layouts, navigation, styles — a4fbd5b
 
 #### Manual
 
