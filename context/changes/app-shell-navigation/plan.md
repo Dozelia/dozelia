@@ -281,16 +281,16 @@ None (no data or API change). Rollback = revert the commits.
 
 #### Automated
 
-- [x] 3.1 All tests pass: `npm test`
-- [x] 3.2 Lint passes: `npm run lint`
-- [x] 3.3 Type check passes: `npx astro check`
-- [x] 3.4 Build passes: `npm run build`
-- [x] 3.5 `<main>` text diff before/after shows only the removed back links and the dashboard link row with its sign-out button
-- [x] 3.6 Public pages (home, sign-in, sign-up, confirm-email, shared) full-page text identical before/after and contain no "Główna nawigacja"
-- [x] 3.7 Every signed-in state's HTML has exactly three `aria-label="Główna nawigacja"` navs and one `aria-current="page"` link per nav pointing at the right destination (summary for `/summary/share`)
+- [x] 3.1 All tests pass: `npm test` — 6e69dbe
+- [x] 3.2 Lint passes: `npm run lint` — 6e69dbe
+- [x] 3.3 Type check passes: `npx astro check` — 6e69dbe
+- [x] 3.4 Build passes: `npm run build` — 6e69dbe
+- [x] 3.5 `<main>` text diff before/after shows only the removed back links and the dashboard link row with its sign-out button — 6e69dbe
+- [x] 3.6 Public pages (home, sign-in, sign-up, confirm-email, shared) full-page text identical before/after and contain no "Główna nawigacja" — 6e69dbe
+- [x] 3.7 Every signed-in state's HTML has exactly three `aria-label="Główna nawigacja"` navs and one `aria-current="page"` link per nav pointing at the right destination (summary for `/summary/share`) — 6e69dbe
 - [x] 3.8 The signed-in HTML contains the phone panel `<nav>` with all six hrefs inside a `<details>` without any `hidden` attribute on it, so the six destinations are reachable with JavaScript off
-- [x] 3.9 Page wrappers no longer carry `min-h-screen` (`grep -rn min-h-screen src/pages` finds none in the seven signed-in pages)
-- [x] 3.10 `npm run smoke` passes against the dev server
+- [x] 3.9 Page wrappers no longer carry `min-h-screen` (`grep -rn min-h-screen src/pages` finds none in the seven signed-in pages) — 6e69dbe
+- [x] 3.10 `npm run smoke` passes against the dev server — 6e69dbe
 
 #### Manual
 
