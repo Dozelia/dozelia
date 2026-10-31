@@ -299,6 +299,11 @@ describe("share copy", () => {
     });
   });
 
+  it("pins the busy label of the create button (three ASCII dots, native-speaker read pending)", () => {
+    expect(SHARE_COPY.submit).toBe("Utwórz link");
+    expect(SHARE_COPY.creating).toBe("Tworzenie linku...");
+  });
+
   it("keeps the truncation note in step with the list cap", () => {
     expect(SHARE_COPY.activeTruncated).toContain(String(ACTIVE_SHARE_LIST_LIMIT));
   });

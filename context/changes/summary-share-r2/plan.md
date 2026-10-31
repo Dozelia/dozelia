@@ -262,12 +262,12 @@ None.
 
 #### Automated
 
-- [ ] 2.1 `npm test` passes, including the new `SHARE_COPY.creating` pin and the new `summary.repo.test.ts` cases
-- [ ] 2.2 `npm run lint` and `npx astro check` pass
-- [ ] 2.3 `npm run build` passes
-- [ ] 2.4 Colour scan and copy scan stay green with no new allow-list entry
-- [ ] 2.5 `/summary` HTML contains `data-busy-label="Tworzenie linku..."`, `print:hidden` on the share column, the `<details>` disclosure for each active link, and no `/shared/`
-- [ ] 2.6 POST `/summary/share` with consent returns the created-link page; without consent it redirects to `/summary?error=share_consent_required`
+- [x] 2.1 `npm test` passes, including the new `SHARE_COPY.creating` pin and the new `summary.repo.test.ts` cases
+- [x] 2.2 `npm run lint` and `npx astro check` pass
+- [x] 2.3 `npm run build` passes
+- [x] 2.4 Colour scan and copy scan stay green with no new allow-list entry
+- [x] 2.5 `/summary` HTML contains `data-busy-label="Tworzenie linku..."`, `print:hidden` on the share column, the `<details>` disclosure for each active link, and no `/shared/`
+- [x] 2.6 POST `/summary/share` with consent returns the created-link page; without consent it redirects to `/summary?error=share_consent_required`
 
 #### Manual
 
@@ -280,11 +280,11 @@ None.
 
 #### Automated
 
-- [ ] 3.1 `<main>` and `<body>` text identical before and after for all 7 states (clock-minute lines listed in `decisions.md`)
-- [ ] 3.2 `shared` text identical before and after
-- [ ] 3.3 Created-link HTML has no `role="alert"` on the once-notice and keeps `no-store` / `no-referrer`
-- [ ] 3.4 `npm test`, `npm run lint`, `npx astro check`, `npm run build` pass
-- [ ] 3.5 `npm run smoke` passes against port 4351
+- [x] 3.1 `<main>` and `<body>` text identical before and after for all 7 states (clock-minute lines listed in `decisions.md`)
+- [x] 3.2 `shared` text identical before and after
+- [x] 3.3 Created-link HTML has no `role="alert"` on the once-notice and keeps `no-store` / `no-referrer`
+- [x] 3.4 `npm test`, `npm run lint`, `npx astro check`, `npm run build` pass
+- [x] 3.5 `npm run smoke` passes against port 4351
 
 #### Manual
 

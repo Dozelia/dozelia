@@ -49,3 +49,31 @@ describe("owner share list on the summary page", () => {
     expect(page).not.toContain("/shared/");
   });
 });
+
+// Round-2 layout invariants of the owner page (S-49).
+describe("summary page layout and busy state", () => {
+  it("takes the busy label from SHARE_COPY.creating, never a literal", () => {
+    expect(page).toContain("data-busy-label={SHARE_COPY.creating}");
+    expect(page).not.toContain("Tworzenie linku");
+  });
+
+  it("disables only the submit button while the link is created", () => {
+    const script = page.slice(page.indexOf("<script>"));
+    expect(script).toContain("shareButton.disabled = true");
+    expect(script).not.toMatch(/fieldset|querySelectorAll|lifetime_days|consent/);
+    expect(script).toContain("event.persisted");
+  });
+
+  it("hides the share column and the header buttons in print", () => {
+    expect(page).toContain('<div class="flex flex-col gap-5 print:hidden">');
+    expect(page).toContain('<div class="flex flex-wrap gap-3 print:hidden">');
+    expect(page).toContain('className="print:hidden"');
+  });
+
+  it("keeps focus order equal to visual order: share column before the sections, no order- class", () => {
+    expect(page.indexOf('id="share-card"')).toBeGreaterThan(-1);
+    expect(page.indexOf('id="share-card"')).toBeLessThan(page.indexOf("<SummarySections"));
+    expect(page).not.toMatch(/class[^=]*=\s*"[^"]*\border-\d/);
+    expect(page).not.toMatch(/\border-(first|last|none)\b/);
+  });
+});

@@ -140,6 +140,7 @@ export const SHARE_COPY = {
   consent:
     "Zgadzam się na udostępnienie mojego podsumowania, także wpisów dodanych później, każdemu, kto otworzy link, do czasu jego wygaśnięcia albo zakończenia.",
   submit: "Utwórz link",
+  creating: "Tworzenie linku...",
   createdHeading: "Link dla lekarza jest gotowy",
   linkLabel: "Link do podsumowania",
   expiryLabel: "Link działa do",

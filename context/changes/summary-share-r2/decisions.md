@@ -24,7 +24,15 @@ Unattended run. Questions the skills would have asked were answered with the "(R
 
 ## NEEDS HUMAN CHECK
 
-(Filled in during implementation; see the plan's Progress manual rows 2.7–2.10 and 3.6–3.8.)
+Not verified (browser/native speaker needed); rows left unticked in plan.md:
+
+- 2.7 (browser user): open `/summary` at 360 px, light and dark: order header, share card, active links, disclaimer, sections; lifetime tiles in one row; no horizontal scroll.
+- 2.8 (browser user): at >= 1200 px two columns (share + active links left, sections right); Tab from header goes share form -> active links -> sections; "Zakończ link" opens a muted panel and its button ends the link.
+- 2.9 (browser user): "Utwórz link" with consent shows "Tworzenie linku..." on a disabled button; without consent the browser blocks and the button stays; Back restores "Utwórz link".
+- 2.10 (browser user): print preview of `/summary`: no shell, share column or header buttons; one column.
+- 3.6 (browser user): `/summary/share` (create a link) at 360 px and desktop, light and dark: monospace field, expiry line, warning notice with icon, back button with icon.
+- 3.7 (browser user): `/shared/<token>` section cards with the new section style, light and dark.
+- 3.8 (native speaker): "Tworzenie linku..." (three dots vs "…").
 
 ## FOLLOW-UP
 
@@ -41,3 +49,14 @@ Unattended run. Questions the skills would have asked were answered with the "(R
 - implement — Exec mode for each phase → implement in this context — autonomous run after a network interruption; keeps edits visible and avoids re-reading source in subagents (smallest handoff risk).
 - implement — Roadmap S-49 flipped to in-progress in the working tree; roadmap.md had pre-existing uncommitted edits (planning) so it is NOT staged.
 - phase 1 — Before capture 2026-10-31 (Europe/Warsaw), `git status --short src/` empty, dev server port 4351, all 6 account deletes "ok", 7 states (6 + shared) captured.
+
+## Verification evidence (implementation)
+
+- 2.5 — `after/summary.html` (account with active link): `data-busy-label="Tworzenie linku..."` x1, `<details` x1, `/shared/` x0, `print:hidden` x7.
+- 2.6 / 3.3 — curl: POST `/summary/share` with consent → 200 + `Cache-Control: no-store` + `Referrer-Policy: no-referrer`; without consent → 302 `/summary?error=share_consent_required`; created page has `role="note"` once-notice and no `role="alert"`.
+- 3.1 / 3.2 — before/after capture (2026-10-31, port 4351, 7 states, all accounts deleted). Text compared as sorted lines: the only differences are clock-minute values (before 23:31, after 23:34): `summary` "31 października 2026 23:31", "7 listopada 2026 23:31", "Zakończ link z dnia 31 października 2026 23:31"; `summary-share-created` "Link działa do: 7 listopada 2026 23:31"; `shared` "Link ważny do: 7 listopada 2026 23:31". `shared` otherwise identical.
+- LINE ORDER (not wording) changes on `/summary` by design: "Wygenerowano" now sits under the header, and the disclaimer moves after the share column (share column first for focus order). All sorted lines equal.
+- Harness fix: first `after` capture exposed a regex bug in `strip()` (a `>` inside a class attribute, from `has-[>svg]`); fixed in `capture.mjs`, and `restrip.mjs` re-derived `before/*.txt` from the saved HTML (the before HTML is unchanged).
+- 3.5 — `BASE_URL=http://localhost:4351 npm run smoke`: all steps passed.
+- FOLLOW-UP: prototype's `R2Sections` hint count in `astro check` (15 hints from `context/design` prototype files) is pre-existing, not from this slice.
+- Autonomy note: one Bash call (with `rm -rf` of the generated `after/` dir) was denied; redone without deleting.
