@@ -1,0 +1,8 @@
+Dziennik wagi
+Data pomiaru
+Waga (kg)
+Zapisz pomiar
+Waga w czasie
+Wykres pojawi się, gdy zapiszesz co najmniej dwa pomiary.
+Dziennik wagi
+Nie masz jeszcze zapisanych pomiarów.

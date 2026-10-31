@@ -1,0 +1,39 @@
+Dozelia
+svg]:px-3 min-h-11 px-3.5 text-base font-medium focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring hover:bg-secondary hover:text-secondary-foreground dark:hover:bg-secondary cursor-pointer list-none [&::-webkit-details-marker]:hidden"> Menu
+Panel
+Dziennik wagi
+Oś czasu
+Podsumowanie dla lekarza
+Profil
+Plan zakończenia terapii
+<EMAIL>
+svg]:px-3 min-h-11 px-3.5 text-base font-medium focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring hover:bg-secondary hover:text-secondary-foreground dark:hover:bg-secondary w-full justify-center"> Wyloguj się
+Dozelia
+Panel
+Dziennik wagi
+Oś czasu
+Podsumowanie dla lekarza
+Profil
+Plan zakończenia terapii
+<EMAIL>
+svg]:px-3 min-h-11 px-3.5 text-base font-medium focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring hover:bg-secondary hover:text-secondary-foreground dark:hover:bg-secondary w-full justify-center"> Wyloguj się
+Oś czasu
+Waga w czasie
+82,5 kg
+11 października 2026
+79,4 kg
+31 października 2026
+Pierwszy pomiar: 82,5 kg (11 października 2026). Ostatni pomiar: 79,4 kg (31 października 2026). Liczba pomiarów na wykresie: 3.
+Wpisy dzień po dniu
+31 października 2026
+Dawka: Ozempic
+Waga: 79,4 kg
+Dzień z nudnościami
+21 października 2026
+Waga: 81 kg
+11 października 2026
+Waga: 82,5 kg
+Panel
+Dziennik wagi
+Oś czasu
+Podsumowanie dla lekarza
