@@ -81,3 +81,15 @@ FOLLOW-UP: Owner-side "Link działa do" vs doctor-side "Link ważny do" label mi
 - implement — `npm run test:db` rerun: 7 files, 203 tests, PASS.
 - implement — A broad `pkill` of the preview was denied by the classifier; stopped only the listener on :4321 instead.
 - Still unticked (NEEDS HUMAN CHECK above): 1.1, 3.3, 3.4.
+
+## impl-review (autonomous, Opus)
+
+- impl-review — Mode (fresh review, full plan, phases 1–4) → reviewed the diff against `milestone/trends-and-sharing-link` directly in this context instead of the skill's two sub-agents — orchestrator asked for an independent read that does not rely on the implementer's notes; smallest scope.
+- impl-review — Proceed option → Triage findings now — autonomy contract (unattended run).
+- impl-review — F1 (list shows only the 20 newest active links; creation uncapped) → Record as lesson — OBSERVATION whose class (uncapped link creation) already appears in summary-share-link impl-review F2.
+- impl-review — F1 lesson: "Also apply the fix to the current code?" → No — lesson only — the fix is the existing creation-cap FOLLOW-UP, outside S-45's "list and end" outcome.
+- impl-review — F2 (client-chosen `revoked_at` on INSERT) → Skip — OBSERVATION, link is dead from birth, no exposure; class not in lessons or another review.
+- impl-review — F3 (ending an expired, not revoked link reports success) → Skip — OBSERVATION, matches the plan's route contract, message is truthful.
+- impl-review — Gates re-run: `npm run lint` 0 errors, `npx astro check` 0 errors, `npm run build` complete, `npm test` 385/385, `npm run test:db` 203 PASS. `supabase db reset` not run (instruction).
+
+FOLLOW-UP: `authenticated` keeps INSERT on `summary_shares.revoked_at`, so a direct REST insert can store a client-chosen `revoked_at` (probe stored `2000-01-01`). Harmless (link dead from birth); null it in the insert trigger or column-limit INSERT in a later hardening change (impl-review F2).

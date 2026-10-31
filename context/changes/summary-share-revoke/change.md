@@ -1,7 +1,7 @@
 ---
 change_id: summary-share-revoke
 title: Summary share revoke
-status: implementing
+status: impl_reviewed
 created: 2026-10-31
 updated: 2026-10-31
 archived_at: null
