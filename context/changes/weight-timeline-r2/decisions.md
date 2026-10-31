@@ -43,3 +43,9 @@ Unattended run. Every question was auto-answered with the "(Recommended)" option
 - NEEDS HUMAN CHECK 3.6 (browser user): `/timeline` at 360 px and desktop, light and dark: day headings with rule, round icon badges, bold labels; empty and since-note states match `/weight`.
 - NEEDS HUMAN CHECK 3.7 (browser user): Tab to "Popraw ten pomiar" / "Usuń", Enter and Space open/close, focus ring visible.
 - NEEDS HUMAN CHECK 3.8 (screen-reader user): chart SVGs skipped; figcaption numbers equal first/last rows.
+
+## Impl review
+
+- impl-review — Review mode and triage → full plan, 0 critical / 0 warnings / 2 observations; F1 (chartTicks on empty input, harmless) and F2 (manual rows pending, already covered by lesson "List every unverifiable manual row…") skipped per the triage rule.
+- impl-review — Untracked `baseline/after/*.html` → committed with the slice, as S-46 committed its `baseline/after/*.html` (archive baseline holds html + txt for before/after).
+- impl-review — `context/foundation/roadmap.md` has uncommitted edits that pre-date this review (S-48 status flip); left untouched, outside `context/changes/weight-timeline-r2/`.
