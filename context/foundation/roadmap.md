@@ -3,13 +3,13 @@ project: "Dozelia"
 version: 1
 status: draft
 created: 2026-09-23
-updated: 2026-10-31
+updated: 2026-11-01
 prd_version: 1
 main_goal: quality
 top_blocker: decisions
 milestone_id: redesign-round-2
 milestone_seq: 12
-milestone_status: open
+milestone_status: done
 ---
 
 # Roadmap: Dozelia
@@ -20,7 +20,7 @@ milestone_status: open
 
 ## Milestone
 
-**M-12: Redesign round 2** — Status: open
+**M-12: Redesign round 2** — Status: done
 
 - **Intent:** Apply the round 2 design to the running app: one shared navigation on every signed-in screen, a dashboard with a clear hierarchy, data screens that read as one family, a quiet doctor page and print view, and the remaining screens brought in line, with every existing Polish string and medical notice unchanged.
 - **Source materials:** user description (anchors below); `context/design/redesign-round-2/README.md` (decisions, wording table, suggested order), `tokens.md` (new and changed tokens, type scale, navigation), `prototype/` (screens and states); `context/foundation/design-brief-redesign.md`. The PRD has no requirement for the look of the app; the nearest are its usability and Polish-language requirements.
@@ -266,6 +266,7 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 - **M-9: Small cleanups** (`small-cleanups`) — closed 2026-10-12. The tapering page shows doses with a pl-PL decimal comma (S-32) and the unused `LibBadge.astro` is deleted (S-33). The shared site header and the dose-history polish were parked, not delivered, because they wait on the user's decision and browser checks. S-32's browser and curl checks (rows 1.6–1.9) still need a human, and the local smoke test was not run.
 - **M-10: Weight and symptom log** (`weight-and-symptom-log`) — closed 2026-10-13. The dose journal now connects to outcomes: the user keeps a weight history with the change since the previous entry on a new `/weight` page (S-36), the protein target follows the latest logged weight with the profile weight as fallback and the existing limits unchanged (S-37), "nausea today" is saved per day and pre-selects the light meal plan on return (S-38), each dose in the history shows the nausea days that followed it (S-39), and a printable `/summary` page collects doses, weight and nausea days for a doctor (S-40). Two migrations (`20261012140000_create_weight_entries`, `20261012150000_create_nausea_days`) reach production only by a human step, until then the new data shows an error or falls back softly. Browser checks (S-36 3.6, S-37 2.8, S-38 3.6, S-39 2.7, S-40 2.7 and 2.8) and a native-speaker read of the new Polish strings still need a human; the summary page renders the meal-plan disclaimer, whose body names a meal plan, and needs a summary-specific, clinician-reviewed wording decision. CSV export and other symptoms stay parked.
 - **M-11: Trends and sharing** (`trends-and-sharing`) — closed 2026-10-31. The data M-10 collected is now easier to read and to take to a doctor: a weight trend chart with its own colour tokens and neutral wording (S-41), a CSV download of doses, weight and nausea days (S-42), a combined date-ordered timeline (S-43), and a time-limited, read-only share link that a doctor opens without an account (S-44) with a list of active links and early revoke (S-45). Sharing was allowed on 2026-10-14 under written guardrails (1, 7 or 14 days, facts only, hashed token, database-set expiry, rate limit, explicit consent). Not yet done by a human: the privacy notice update, the data-protection impact assessment and legal review before the share link reaches production (Open Roadmap Question 8); the two share-link migrations (`20261015120000`, `20261031120000`) and M-10's two (`20261012140000`, `20261012150000`) and `wrangler deploy` for the rate-limit binding; browser checks and a native-speaker read of all new Polish strings for S-41 to S-45; a clean `supabase db reset` run for S-45 row 1.1. PDF export, other symptoms, injection-site log and missed-dose guidance stay parked.
+- **M-12: Redesign round 2** (`redesign-round-2`) — closed 2026-11-01. The round 2 design is applied across the app: one shared navigation (a bottom bar and a "Menu" panel on a phone, a side nav from 860 px, none on the shared, sign-in, sign-up and confirm-email pages) with the new `--elevation` and `--text-caption` tokens (S-46); the dashboard in its new hierarchy with every safety notice visible (S-47); weight and timeline with a shared empty state and the new `--chart-axis` token, its contrast now computed by a test (S-48); the summary, share card, active links and created-link page (S-49); a "Kopiuj link" button that never stores or sends the link (S-50); a quiet shared doctor page with its privacy behaviour pinned by a test, and a dark-on-white print sheet (S-51); profile, account deletion and tapering plan (S-52); and brand-only entry screens with the confirm-email emoji replaced by an icon (S-53). Every slice proved its wording unchanged with a before/after text capture; the only new strings are "Menu", "Główna nawigacja", "Tworzenie linku...", "Kopiuj link", "Skopiowano" and "Link skopiowany do schowka.". A smoke-test regression from S-48 (timeline assertions on raw markup) was fixed on the milestone branch. No migration. Not yet done by a human: the browser checks of every slice at 360 px and desktop in light and dark (including the phone Menu with JavaScript off, print previews and screen readers), a native-speaker read of the six new strings, and recording the user's browser review of the prototype (Open Roadmap Question 18).
 
 ## Done
 
