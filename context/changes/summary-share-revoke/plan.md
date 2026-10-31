@@ -312,15 +312,15 @@ Additive: one nullable column, one trigger, one policy, grant changes and a func
 
 #### Automated
 
-- [x] 2.1 Unit and repo tests pass: `npm test`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Type check passes: `npx astro check`
+- [x] 2.1 Unit and repo tests pass: `npm test` — a5bb51e
+- [x] 2.2 Lint passes: `npm run lint` — a5bb51e
+- [x] 2.3 Type check passes: `npx astro check` — a5bb51e
 
 ### Phase 3: Revoke route and the active-link list on /summary
 
 #### Automated
 
-- [ ] 3.1 Lint, unit tests, type check and build pass
+- [x] 3.1 Lint, unit tests, type check and build pass
 - [ ] 3.2 Preview + local Supabase curl checks: list without URL/hash, end → 404 (no-store) for that link only, other account and repeat end → `share_not_active`, garbage id → `share_invalid`, anonymous POST changes nothing
 
 #### Manual
