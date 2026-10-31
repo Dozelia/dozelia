@@ -267,19 +267,19 @@ None. No data or schema change.
 
 #### Automated
 
-- [x] 1.1 `git status --short src/` is empty when the before capture runs
+- [x] 1.1 `git status --short src/` is empty when the before capture runs — d28d3bf
 - [x] 1.2 Before capture exits 0, writes all 14 states, every synthetic account deleted
-- [x] 1.3 Each cycle and withheld state shows its marker text in `before/`
+- [x] 1.3 Each cycle and withheld state shows its marker text in `before/` — d28d3bf
 
 ### Phase 2: Dashboard in the new order
 
 #### Automated
 
-- [ ] 2.1 `npm test` passes incl. `dashboard-hierarchy.repo.test.ts`, colour scan, copy scan and notice pins
-- [ ] 2.2 Repo test turns red for a notice moved into `<details>` and for history moved above the plan (reverted, recorded)
-- [ ] 2.3 `npm run lint` passes
-- [ ] 2.4 `npx astro check` reports 0 errors
-- [ ] 2.5 `npm run build` passes and built CSS contains the 860 px `@container` rule
+- [x] 2.1 `npm test` passes incl. `dashboard-hierarchy.repo.test.ts`, colour scan, copy scan and notice pins
+- [x] 2.2 Repo test turns red for a notice moved into `<details>` and for history moved above the plan (reverted, recorded)
+- [x] 2.3 `npm run lint` passes
+- [x] 2.4 `npx astro check` reports 0 errors
+- [x] 2.5 `npm run build` passes and built CSS contains the 860 px `@container` rule
 
 ### Phase 3: After capture and proof
 
