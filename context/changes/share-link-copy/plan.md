@@ -223,20 +223,20 @@ None.
 
 #### Automated
 
-- [x] 1.1 "Before" captured for all 7 states from unmodified source (`git status --short src/` empty at capture time)
-- [x] 1.2 Every synthetic capture account deleted (harness exits 0)
+- [x] 1.1 "Before" captured for all 7 states from unmodified source (`git status --short src/` empty at capture time) — 39ae8a5
+- [x] 1.2 Every synthetic capture account deleted (harness exits 0) — 39ae8a5
 
 ### Phase 2: Copy button, constants and guards
 
 #### Automated
 
-- [x] 2.1 `npm test` passes, including the new pin test and `share-link-copy.repo.test.ts` (colour and copy scans stay green)
-- [x] 2.2 Repo guard turns red when a `console.log` is added to the script (recorded, then reverted)
-- [x] 2.3 `npm run lint` passes
-- [x] 2.4 `npx astro check` passes with no new errors
-- [x] 2.5 `npm run build` passes
-- [x] 2.6 Built CSS hides `[hidden]` with `display: none !important` (grep in `dist/`, tolerant of minification: `display:none!important` next to a `[hidden]` selector)
-- [x] 2.7 Server HTML of the created-link page (POST via the harness or curl on port 4391) contains the button with `hidden`, an empty `role="status"` region and the read-only field with the URL
+- [x] 2.1 `npm test` passes, including the new pin test and `share-link-copy.repo.test.ts` (colour and copy scans stay green) — 39ae8a5
+- [x] 2.2 Repo guard turns red when a `console.log` is added to the script (recorded, then reverted) — 39ae8a5
+- [x] 2.3 `npm run lint` passes — 39ae8a5
+- [x] 2.4 `npx astro check` passes with no new errors — 39ae8a5
+- [x] 2.5 `npm run build` passes — 39ae8a5
+- [x] 2.6 Built CSS hides `[hidden]` with `display: none !important` (grep in `dist/`, tolerant of minification: `display:none!important` next to a `[hidden]` selector) — 39ae8a5
+- [x] 2.7 Server HTML of the created-link page (POST via the harness or curl on port 4391) contains the button with `hidden`, an empty `role="status"` region and the read-only field with the URL — 39ae8a5
 
 #### Manual
 
@@ -250,11 +250,11 @@ None.
 
 #### Automated
 
-- [x] 3.1 After capture: the only text differences are the added `Kopiuj link` line on `summary-share-created` and clock-minute expiry values
-- [x] 3.2 `npm test`, `npm run lint`, `npx astro check`, `npm run build` pass
+- [x] 3.1 After capture: the only text differences are the added `Kopiuj link` line on `summary-share-created` and clock-minute expiry values — 39ae8a5
+- [x] 3.2 `npm test`, `npm run lint`, `npx astro check`, `npm run build` pass — 39ae8a5
 - [x] 3.3 `npm run smoke` passes against the preview on port 4391
-- [x] 3.4 `git diff --stat master` touches only `src/lib/errors.ts`, `src/lib/errors.test.ts`, `src/pages/summary/share.astro`, `src/lib/share-link-copy.repo.test.ts` and `context/` files
+- [x] 3.4 `git diff --stat master` touches only `src/lib/errors.ts`, `src/lib/errors.test.ts`, `src/pages/summary/share.astro`, `src/lib/share-link-copy.repo.test.ts` and `context/` files — 39ae8a5
 
 #### Manual
 
-- [x] 3.5 NEEDS HUMAN CHECK rows from Phase 2 listed in `decisions.md` with exact steps and owner
+- [x] 3.5 NEEDS HUMAN CHECK rows from Phase 2 listed in `decisions.md` with exact steps and owner — 39ae8a5

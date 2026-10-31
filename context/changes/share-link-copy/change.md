@@ -1,7 +1,7 @@
 ---
 change_id: share-link-copy
 title: Copy-link button on the created share link page (S-50)
-status: implementing
+status: implemented
 created: 2026-11-01
 updated: 2026-11-01
 archived_at: null
