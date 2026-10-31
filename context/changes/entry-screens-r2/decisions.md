@@ -40,9 +40,19 @@ Unattended run. Questions the skills would have asked were answered with the "(R
 - 1.3 ticked with a wording note — "Twoje konto zostało usunięte." is in `before/home-deleted.page.txt` (the Banner sits outside `<main>`, so it is absent from `.main.txt`, contrary to the plan's file name); "Informacja" appears in no captured file.
 - implement — Servers → `npm run dev` / `npm run preview` daemonize on 4371 and are stopped with `astro dev stop` / `astro preview stop`; foreground `&` runs die with the shell.
 
+- 2.1–2.5 ticked — `npm test` 430 passed (27 files incl. entry-screens, app-shell, colour and copy scans); `npm run lint` clean; `npx astro check` 0 errors, 0 warnings; `npm run build` complete; `git diff --stat ee4107f` over the protected paths is empty. Deliberate break: removing the AuthHeader import from signin.astro, and adding an emoji to Brand.astro, each turned `entry-screens.repo.test.ts` red; both restored with `git checkout --`.
+- 3.1 ticked — `diff -r` of `*.main.txt` before/after: only the removed "✅" line (dev) and "📧" line (prod, before-prod/after-prod) on confirm-email.
+- 3.2 ticked — `diff` of `*.page.txt`: only added "Dozelia" lines (one per state) plus the same two removed emoji lines.
+- 3.3 ticked — every `after/*.html` and `after-prod/confirm-email.html` has exactly one `<header>` with `<a href="/">Dozelia`; zero "Główna nawigacja"; zero `/api/auth/signout` on anonymous states; `home-signed-in` keeps its one signout form with "Wyloguj się".
+- 3.4 ticked — `<form>` and `<input>` tags of signin, signin-error, signup, signup-error are byte-identical before/after (`cmp`).
+- 3.5 ticked — `after/confirm-email.html` has `lucide-circle-check`, `after-prod/confirm-email.html` has `lucide-mail`, both `aria-hidden="true"` svg with `text-primary size-11`; no pictographic character in either.
+- 3.6 ticked — `BASE_URL=http://localhost:4371 npm run smoke` against the production preview: "All smoke steps passed".
+
 ## NEEDS HUMAN CHECK
 
-(Filled in during implementation; see plan Progress manual rows.)
+- 3.7 — browser user: at 360 px and ≥ 860 px width, in light and dark OS theme, open `/auth/signin`, `/auth/signup`, `/auth/confirm-email` (centred "Dozelia" bar, no other navigation) and `/` (brand at left of the Topbar, text and buttons wrap, no horizontal scroll).
+- 3.8 — browser user: on `/auth/confirm-email` the icon is primary-coloured, 44 px, above the heading like the prototype (`r2-screens.jsx:119`); Tab from the page top: the brand link is the first stop and shows the focus outline.
+- 3.9 — browser user: start the app without `SUPABASE_URL`/`SUPABASE_KEY` (not done here: the local Supabase is shared) and check that "Supabase nie jest skonfigurowany — funkcje uwierzytelniania są wyłączone." shows unchanged on home and auth pages. Code evidence: `git diff ee4107f` over `src/layouts`, `src/components/Banner.astro`, `src/lib/config-status.ts` is empty.
 
 ## FOLLOW-UP
 

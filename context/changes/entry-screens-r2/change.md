@@ -1,7 +1,7 @@
 ---
 change_id: entry-screens-r2
 title: Sign-in, sign-up, confirm-email and home in the round 2 design
-status: implementing
+status: implemented
 created: 2026-10-31
 updated: 2026-10-31
 archived_at: null

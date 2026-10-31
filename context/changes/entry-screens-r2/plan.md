@@ -238,30 +238,30 @@ None.
 
 #### Automated
 
-- [x] 1.1 `git status --short src/` is empty when the before capture runs
-- [x] 1.2 Harness captures all eight dev states and the preview `confirm-email` state with exit code 0, and every synthetic account is deleted
-- [x] 1.3 `before/home-deleted.main.txt` contains "Twoje konto zostało usunięte." and no "Informacja"
+- [x] 1.1 `git status --short src/` is empty when the before capture runs — e2bdb24
+- [x] 1.2 Harness captures all eight dev states and the preview `confirm-email` state with exit code 0, and every synthetic account is deleted — e2bdb24
+- [x] 1.3 `before/home-deleted.main.txt` contains "Twoje konto zostało usunięte." and no "Informacja" — e2bdb24
 
 ### Phase 2: Brand header and confirm-email icon
 
 #### Automated
 
-- [x] 2.1 `npm test` passes, including the new `entry-screens.repo.test.ts`, `app-shell.repo.test.ts`, the colour scan and the copy scan
-- [x] 2.2 `npm run lint` passes
-- [x] 2.3 `npx astro check` passes with no new errors
-- [x] 2.4 `npm run build` passes
-- [x] 2.5 `git diff --stat ee4107f` over API routes, middleware, layouts, navigation, config-status, Banner, auth components and styles is empty
+- [x] 2.1 `npm test` passes, including the new `entry-screens.repo.test.ts`, `app-shell.repo.test.ts`, the colour scan and the copy scan — 67c6628
+- [x] 2.2 `npm run lint` passes — 67c6628
+- [x] 2.3 `npx astro check` passes with no new errors — 67c6628
+- [x] 2.4 `npm run build` passes — 67c6628
+- [x] 2.5 `git diff --stat ee4107f` over API routes, middleware, layouts, navigation, config-status, Banner, auth components and styles is empty — 67c6628
 
 ### Phase 3: After capture and proof
 
 #### Automated
 
-- [ ] 3.1 `<main>` text diff: no differences except the removed emoji line on confirm-email (dev and prod)
-- [ ] 3.2 Full-page text diff: only added "Dozelia" brand lines
-- [ ] 3.3 Saved HTML: one brand `<header>` per state, no "Główna nawigacja", no sign-out form on anonymous states, signed-in home keeps "Wyloguj się"
-- [ ] 3.4 Saved HTML of sign-in/sign-up: form action and every `<input>` tag identical to before
-- [ ] 3.5 Confirm-email HTML (dev and prod) has the aria-hidden lucide icon and no emoji
-- [ ] 3.6 `npm run smoke` on port 4371 passes
+- [x] 3.1 `<main>` text diff: no differences except the removed emoji line on confirm-email (dev and prod)
+- [x] 3.2 Full-page text diff: only added "Dozelia" brand lines
+- [x] 3.3 Saved HTML: one brand `<header>` per state, no "Główna nawigacja", no sign-out form on anonymous states, signed-in home keeps "Wyloguj się"
+- [x] 3.4 Saved HTML of sign-in/sign-up: form action and every `<input>` tag identical to before
+- [x] 3.5 Confirm-email HTML (dev and prod) has the aria-hidden lucide icon and no emoji
+- [x] 3.6 `npm run smoke` on port 4371 passes
 
 #### Manual
 
