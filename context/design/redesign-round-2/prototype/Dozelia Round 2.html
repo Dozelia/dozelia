@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dozelia — redesign, runda 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="dozelia-theme.css"><link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="r2.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="_ds_bundle.js"></script></head><body><div id="root"></div>
+<script type="text/babel" src="app.jsx"></script>
+<script type="text/babel" src="screens1.jsx"></script>
+<script type="text/babel" src="screens2.jsx"></script>
+<script type="text/babel" src="r2-core.jsx"></script>
+<script type="text/babel" src="r2-screens.jsx"></script>
+<script type="text/babel" src="r2-dash.jsx"></script>
+<script type="text/babel" src="r2-data.jsx"></script>
+<script type="text/babel" src="r2-summary.jsx"></script>
+<script type="text/babel" src="r2-shared.jsx"></script>
+<script type="text/babel" src="r2-notes.jsx"></script>
+<script type="text/babel">
+const SC={
+ dashboard:['Panel','app',[['def','Default',{}],['load','Loading',{loading:1}],['nodose','No doses yet',{noDose:1}],['nau','Nausea on',{nausea:1}],['over','Overdue dose',{daysAgo:9}],['due','Due today',{daysAgo:7}],['miss','Missed window',{daysAgo:12}],['gap','Long gap',{daysAgo:25}],['w50','Withheld: <50 kg',{withheld:'weight'}],['wdoc','Withheld: doctor',{withheld:'doctor'}],['long','Long meal names',{long:1}],['nomeals','No meals',{noMeals:1}],['derr','Date error',{dateErr:1}],['hedit','History: editing',{hist:'edit'}],['hdel','History: delete confirm',{hist:'del'}]]],
+ weight:['Dziennik wagi','app',[['many','Many entries',{n:'many'}],['one','One entry',{n:'one'}],['none','No entries',{n:'none'}],['load','Loading',{loading:1}],['ferr','Field error',{n:'many',err:1}],['fail','Lookup failed (shows empty state)',{fail:1}]]],
+ timeline:['Oś czasu','app',[['many','Many',{n:'many'}],['cut','Cut-off with note',{n:'cut'}],['none','Nothing logged',{n:'none'}],['load','Loading',{loading:1}],['fail','Lookup failed',{fail:1}]]],
+ summary:['Podsumowanie dla lekarza','app',[['def','Default',{}],['load','Loading',{loading:1}],['cons','Consent missing',{consentErr:1}],['mk','Creating link',{creating:1}],['mkf','Create failed',{createFail:1}],['cf','End link: confirm',{confirm:1}],['le','No active links',{linksEmpty:1}],['lf','Links lookup failed',{linksFail:1}]]],
+ created:['Link utworzony','app',[['def','Default',{}]]],
+ print:['Wydruk','none',[['def','Print view (A4)',{}]]],
+ shared:['Strona lekarza','none',[['v','Valid link',{s:'valid'}],['load','Loading',{s:'loading'}],['g','Not found / expired',{s:'gone'}],['t','Too many requests',{s:'429'}],['u','Service unavailable',{s:'503'}]]],
+ profile:['Profil','app',[['def','Default',{}],['saved','Saved',{saved:1}],['err','Field errors',{w:'',tw:'400',err:1}],['saving','Saving',{saving:1}],['conf','Delete: word typed',{del:'confirm'}],['delerr','Delete: wrong word',{del:'error'}],['delfail','Delete: failed',{del:'failed'}]]],
+ taper:['Plan zakończenia terapii','app',[['empty','Empty',{}],['full','Full schedule',{drug:'Ozempic',dose:'1',shown:1}],['long','Long table',{drug:'Mounjaro',dose:'15',shown:1}],['load','Loading',{drug:'Ozempic',dose:'1',loading:1}]]],
+ login:['Logowanie','min',[['def','Default',{}],['err','Field errors',{err:1}],['srv','Server error',{email:'ty@example.com',pw:'haslo123',server:1}],['load','Loading',{email:'ty@example.com',pw:'haslo123',loading:1}]]],
+ register:['Rejestracja','min',[['def','Default',{}],['mis','Mismatch',{email:'ty@example.com',pw:'haslo123',pw2:'haslo124',err:1}],['load','Loading',{email:'ty@example.com',pw:'haslo123',pw2:'haslo123',loading:1}]]],
+ confirm:['Potwierdzenie e-mail','min',[['def','Check your inbox',{}],['dev','Auto-confirmed (dev)',{v:'dev'}]]],
+ home:['Strona główna','out',[['def','Logged out',{}],['del','Account deleted',{deleted:1}],['nobe','Backend not configured',{nobackend:1}]]],
+ notes:['Tokens · nav · text','none',[['tokens','Tokens',{m:'tokens'}],['nav','Navigation',{m:'nav'}],['copy','New text',{m:'copy'}]]]};
+const CUR={created:'summary',print:'summary'};
+function Body({sc,init,go}){
+  const P={init,onNav:go};
+  return{dashboard:<R2Dash {...P}/>,weight:<R2Weight {...P}/>,timeline:<R2Timeline {...P}/>,summary:<R2Summary {...P}/>,created:<R2Created/>,print:<R2Print/>,shared:<R2Shared {...P}/>,profile:<Profile {...P}/>,taper:<Tapering {...P}/>,login:<Auth mode="login" {...P}/>,register:<Auth mode="register" {...P}/>,confirm:<Confirm {...P}/>,home:<Home {...P}/>,notes:<R2Notes {...P}/>}[sc];
+}
+function Stage(){
+  const h=new URLSearchParams(location.hash.slice(1));
+  const[sc,setSc]=React.useState(SC[h.get('c')]?h.get('c'):'dashboard'),[st,setSt]=React.useState(+h.get('s')||0),[dark,setDark]=React.useState(h.get('t')==='dark'),[w,setW]=React.useState(+h.get('w')||360),[n,setN]=React.useState(0);
+  React.useEffect(()=>{history.replaceState(null,'','#c='+sc+'&s='+st+'&t='+(dark?'dark':'light')+'&w='+w)},[sc,st,dark,w]);
+  const go=(c,s)=>{setSc(c);setSt(c==='home'&&s==='deleted'?1:0);setN(x=>x+1)};
+  window.R2go=go;
+  const[label,chrome,states]=SC[sc],init=(states[st]||states[0])[2];
+  const ctx={go,cur:CUR[sc]||sc};
+  return<div className={dark?'dark':''} style={{background:'var(--muted)',minHeight:'100vh'}}>
+    <div className="stage-bar">
+      <div className="grp"><b>Screen</b>{Object.entries(SC).map(([k,[l]])=><button key={k} className="chip" aria-pressed={sc===k} onClick={()=>go(k)}>{l}</button>)}</div>
+      <div className="grp"><b>State</b>{states.map(([k,l],i)=><button key={k} className="chip" aria-pressed={st===i} onClick={()=>{setSt(i);setN(x=>x+1)}}>{l}</button>)}</div>
+      <div className="grp"><b>Width</b>{[['360 px',360],['Desktop',1120]].map(([l,v])=><button key={v} className="chip" aria-pressed={w===v} onClick={()=>setW(v)}>{l}</button>)}</div>
+      <div className="grp"><b>Theme</b>{[['Light',false],['Dark',true]].map(([l,v])=><button key={l} className="chip" aria-pressed={dark===v} onClick={()=>setDark(v)}>{l}</button>)}</div>
+    </div>
+    <div className="stage" style={{overflowX:w<=480?'visible':'auto'}}><div className="frame r2" style={{width:w}}><R2Nav.Provider value={ctx}><R2Shell chrome={chrome}><Body key={sc+st+w+n} sc={sc} init={init} go={go}/></R2Shell></R2Nav.Provider></div></div>
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Stage/>);
+</script></body></html>
