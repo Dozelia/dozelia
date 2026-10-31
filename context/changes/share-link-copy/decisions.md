@@ -71,3 +71,10 @@ Owner: browser user unless noted. Link is shown once, so create a fresh one on `
 ## FOLLOW-UP
 
 - None found in scope.
+
+## Implementation review (2026-11-01, unattended)
+
+- impl-review — Proceed option (triage now / later / done) → Triage now (Recommended) — verdict APPROVED, 0 critical, 0 warnings, 3 observations.
+- impl-review — F1, F2, F3 (OBSERVATION, LOW) → SKIPPED — none matches a class in lessons.md or another slice's review; F2 is browser-only and already under NEEDS HUMAN CHECK 2.10.
+- impl-review — Gates re-run: npm test 449 pass, lint clean, astro check 0 errors, build OK.
+- impl-review — roadmap.md S-50 status flip left unstaged in the working tree (pre-existing, orchestrator-owned).
