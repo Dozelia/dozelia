@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@source not "../../context";
+
 @custom-variant dark (&:is(.dark *));
 
 :root {
@@ -35,8 +37,9 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --chart-line: oklch(0.46 0.09 215);
-  --chart-grid: oklch(0.9 0.012 200);
+  --chart-line: oklch(0.46 0.07 195);
+  --chart-grid: oklch(0.88 0.012 150);
+  --chart-axis: oklch(0.46 0.025 205);
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.22 0.025 205);
   --sidebar-primary: oklch(0.46 0.07 195);
@@ -45,6 +48,7 @@
   --sidebar-accent-foreground: oklch(0.28 0.04 200);
   --sidebar-border: oklch(0.86 0.012 150);
   --sidebar-ring: oklch(0.52 0.085 195);
+  --elevation: 0 1px 3px oklch(0.22 0.025 205 / 0.12);
 }
 
 .dark {
@@ -78,8 +82,9 @@
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --chart-line: oklch(0.78 0.1 200);
-  --chart-grid: oklch(0.34 0.02 205);
+  --chart-line: oklch(0.8 0.1 190);
+  --chart-grid: oklch(0.36 0.025 205);
+  --chart-axis: oklch(0.75 0.02 205);
   --sidebar: oklch(0.23 0.02 205);
   --sidebar-foreground: oklch(0.95 0.008 95);
   --sidebar-primary: oklch(0.8 0.1 190);
@@ -88,6 +93,7 @@
   --sidebar-accent-foreground: oklch(0.95 0.008 95);
   --sidebar-border: oklch(0.36 0.025 205);
   --sidebar-ring: oklch(0.72 0.1 190);
+  --elevation: 0 1px 3px oklch(0 0 0 / 0.45);
 }
 
 @theme inline {
@@ -128,6 +134,7 @@
   --color-chart-5: var(--chart-5);
   --color-chart-line: var(--chart-line);
   --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -136,10 +143,13 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --shadow-elevation: var(--elevation);
 }
 
 @theme {
   --font-sans: "Source Sans 3 Variable", "Noto Sans", "Segoe UI", system-ui, sans-serif;
+  --text-caption: 0.8125rem;
+  --breakpoint-shell: 53.75rem;
 }
 
 @layer base {
@@ -148,5 +158,26 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* Print sheet: the summary prints dark on white whatever the theme, with mid-grey rules that survive greyscale printers. */
+@page {
+  margin: 16mm;
+}
+
+@media print {
+  .paper {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.18 0.01 205);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.18 0.01 205);
+    --muted: oklch(0.96 0.004 95);
+    --muted-foreground: oklch(0.36 0.01 205);
+    --border: oklch(0.55 0.01 205);
+    --input: oklch(0.55 0.01 205);
+    --primary: oklch(0.18 0.01 205);
+    --info: oklch(0.18 0.01 205);
+    --ring: oklch(0.18 0.01 205);
   }
 }

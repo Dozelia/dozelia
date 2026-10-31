@@ -1,6 +1,8 @@
 ---
 import WeightLogForm from "@/components/WeightLogForm.astro";
-import { Button } from "@/components/ui/button";
+import { Pencil, Trash2 } from "lucide-react";
+import EmptyState from "@/components/EmptyState.astro";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { WEIGHT_LOG_COPY } from "@/lib/errors";
 import { formatDoseDate } from "@/lib/services/doses";
@@ -19,39 +21,37 @@ const rowPrefix = (id: string) => `edit-${id}-`;
 const rowLabel = (entry: WeightHistoryRow) => `${formatWeightKg(entry.weight_kg)}, ${formatDoseDate(entry.entry_date)}`;
 const FOCUS =
   "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring";
-const SUMMARY = cn(
-  "text-primary hover:text-foreground flex min-h-11 cursor-pointer items-center rounded-md font-semibold",
-  FOCUS,
-);
+const SUMMARY = cn(buttonVariants({ variant: "outline", size: "sm" }), "min-h-11 cursor-pointer", FOCUS);
 ---
 
 <Card className="rounded-xl p-5 shadow-none">
-  <h2 class="text-foreground mb-3 text-[15px] font-semibold">{WEIGHT_LOG_COPY.heading}</h2>
+  <h2 class="text-foreground mb-3 text-xl font-semibold">{WEIGHT_LOG_COPY.heading}</h2>
   {entries.length === 0 ? (
-    <p class="border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]">
-      {WEIGHT_LOG_COPY.empty}
-    </p>
+    <EmptyState>{WEIGHT_LOG_COPY.empty}</EmptyState>
   ) : (
-    <ol class="divide-border flex flex-col divide-y">
+    <ol class="flex flex-col">
       {entries.map((entry) => (
-        <li class="py-2 text-[15px] first:pt-0 last:pb-0">
-          <div class="flex items-baseline justify-between gap-3">
-            <span class="text-foreground font-medium tabular-nums">{formatWeightKg(entry.weight_kg)}</span>
-            <time datetime={entry.entry_date} class="text-muted-foreground">
-              {formatDoseDate(entry.entry_date)}
-            </time>
+        <li class="border-border flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t py-3 text-[15px] first:border-t-0 first:pt-0">
+          <div class="min-w-40 flex-1">
+            <div class="flex flex-wrap items-baseline gap-x-3">
+              <span class="text-foreground text-lg font-bold tabular-nums">{formatWeightKg(entry.weight_kg)}</span>
+              <time datetime={entry.entry_date} class="text-muted-foreground">
+                {formatDoseDate(entry.entry_date)}
+              </time>
+            </div>
+            <p class="text-muted-foreground tabular-nums">
+              {entry.change === null
+                ? WEIGHT_LOG_COPY.first
+                : `${WEIGHT_LOG_COPY.change}: ${formatWeightChange(entry.change)}`}
+            </p>
           </div>
-          <p class="text-muted-foreground tabular-nums">
-            {entry.change === null
-              ? WEIGHT_LOG_COPY.first
-              : `${WEIGHT_LOG_COPY.change}: ${formatWeightChange(entry.change)}`}
-          </p>
-          <div class="flex flex-wrap items-start gap-x-4">
+          <div class="flex flex-wrap items-start gap-2 has-[details[open]]:basis-full">
             <details class="open:basis-full">
-              <summary aria-label={`${WEIGHT_LOG_COPY.edit}: ${rowLabel(entry)}`} class:list={SUMMARY}>
+              <summary aria-label={`${WEIGHT_LOG_COPY.edit}: ${rowLabel(entry)}`} class:list={[SUMMARY]}>
+                <Pencil aria-hidden="true" className="size-4" />
                 {WEIGHT_LOG_COPY.edit}
               </summary>
-              <div class="pt-3">
+              <div class="bg-muted mt-1.5 grid gap-3 rounded-lg p-3">
                 <WeightLogForm
                   todayIso={todayIso}
                   action="/api/weights/update"
@@ -64,10 +64,11 @@ const SUMMARY = cn(
               </div>
             </details>
             <details class="open:basis-full">
-              <summary aria-label={`${WEIGHT_LOG_COPY.delete}: ${rowLabel(entry)}`} class:list={SUMMARY}>
+              <summary aria-label={`${WEIGHT_LOG_COPY.delete}: ${rowLabel(entry)}`} class:list={[SUMMARY]}>
+                <Trash2 aria-hidden="true" className="size-4" />
                 {WEIGHT_LOG_COPY.delete}
               </summary>
-              <div class="pt-3">
+              <div class="bg-muted mt-1.5 grid gap-3 rounded-lg p-3">
                 <form method="POST" action="/api/weights/delete">
                   <input type="hidden" name="weight_id" value={entry.id} />
                   <Button

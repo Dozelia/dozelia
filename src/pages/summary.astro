@@ -1,5 +1,5 @@
 ---
-import Layout from "@/layouts/Layout.astro";
+import AppShell from "@/layouts/AppShell.astro";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -18,7 +18,7 @@ import {
 import { weightHistoryQuery, weightHistoryView } from "@/lib/services/weights";
 import { createClient } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
-import { ArrowLeft, Check } from "lucide-react";
+import { Check, Download, Link2, Printer } from "lucide-react";
 
 const { user } = Astro.locals;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
@@ -81,162 +81,200 @@ if (supabase && user) {
 const FOCUS =
   "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring";
 const SUMMARY_TOGGLE = cn(
-  "text-primary hover:text-foreground flex min-h-11 cursor-pointer items-center rounded-md font-semibold",
+  buttonVariants({ variant: "outline", size: "sm" }),
+  "text-destructive hover:text-destructive min-h-11 cursor-pointer px-4 font-semibold list-none [&::-webkit-details-marker]:hidden",
   FOCUS,
 );
-const BACK = `text-primary hover:text-foreground inline-flex min-h-11 items-center gap-2 rounded-md font-semibold print:hidden ${FOCUS}`;
 ---
 
-<Layout title={SUMMARY_COPY.heading} colorScheme="system">
-  <div class="bg-background text-foreground font-sans min-h-screen text-[17px] leading-relaxed">
-    <main class="mx-auto grid w-full max-w-[720px] gap-5 px-4 py-6 md:px-8 md:py-10">
-      <a href="/dashboard" class:list={BACK}>
-        <ArrowLeft aria-hidden="true" className="size-5" />
-        {SUMMARY_COPY.back}
-      </a>
-      <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">{SUMMARY_COPY.heading}</h1>
+<AppShell title={SUMMARY_COPY.heading}>
+  <div class="paper bg-background text-foreground font-sans print:text-base print:leading-[1.45] text-[17px] leading-relaxed">
+    <main class="@container mx-auto flex w-full max-w-[1120px] flex-col gap-5 px-4 py-6 md:px-8 md:py-10">
+      <div class="flex flex-col gap-1">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight print:text-[1.75rem]">
+            {SUMMARY_COPY.heading}
+          </h1>
+          <div class="flex flex-wrap gap-3 print:hidden">
+            <a
+              href="/api/summary/export"
+              class:list={cn(buttonVariants({ variant: "outline", size: "touch" }), "print:hidden")}
+            >
+              <Download aria-hidden="true" />
+              {SUMMARY_COPY.download}
+            </a>
+            <Button id="print-summary" type="button" variant="outline" size="touch" className="print:hidden">
+              <Printer aria-hidden="true" />
+              {SUMMARY_COPY.print}
+            </Button>
+          </div>
+        </div>
+        <p class="text-muted-foreground text-[15px]">
+          {SUMMARY_COPY.generatedOn}: <time datetime={todayIso}>{formatDoseDate(todayIso)}</time>
+        </p>
+      </div>
 
       {success ? (
-        <Alert variant="success" role={undefined}>
+        <Alert variant="success" role={undefined} className="print:hidden">
           <AlertDescription className="text-card-foreground">{success}</AlertDescription>
         </Alert>
       ) : null}
       {error ? (
-        <Alert variant="destructive" role={undefined}>
+        <Alert variant="destructive" role={undefined} className="print:hidden">
           <AlertDescription className="text-card-foreground">{error}</AlertDescription>
         </Alert>
       ) : null}
 
-      <Alert variant="info" role="note">
-        <AlertDescription>
-          <p>
-            <strong>{MEAL_PLAN_DISCLAIMER.heading}</strong> {MEAL_PLAN_DISCLAIMER.body}
-          </p>
-        </AlertDescription>
-      </Alert>
+      <div class="grid items-start gap-5 @min-[53.75rem]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @min-[53.75rem]:gap-6 print:block">
+        <div class="flex flex-col gap-5 print:hidden">
+          <Card id="share-card" className="rounded-xl p-5 shadow-none">
+            <h2 class="text-foreground mb-2 flex items-center gap-2 text-xl leading-snug font-semibold">
+              <Link2 aria-hidden="true" className="text-primary size-5 shrink-0" />
+              {SHARE_COPY.heading}
+            </h2>
+            <p class="text-muted-foreground mb-4 text-[15px]">{SHARE_COPY.explanation}</p>
+            <form id="share-form" method="POST" action="/summary/share" class="flex flex-col gap-4">
+              <fieldset class="flex flex-col gap-2">
+                <legend class="text-foreground mb-2 text-[15px] font-semibold">{SHARE_COPY.lifetimeLegend}</legend>
+                <div class="grid grid-cols-3 gap-2">
+                  {SHARE_LIFETIME_DAYS.map((days) => (
+                    <label class="group border-input bg-card text-foreground hover:border-foreground not-has-[:checked]:hover:bg-secondary has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:outline-ring relative flex min-h-12 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border px-2 py-3 text-base font-medium has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid">
+                      <input
+                        type="radio"
+                        name="lifetime_days"
+                        value={days}
+                        checked={days === DEFAULT_SHARE_LIFETIME_DAYS}
+                        required
+                        class="absolute inset-0 m-0 size-full min-h-12 cursor-pointer appearance-none opacity-0"
+                      />
+                      <Check aria-hidden="true" className="hidden size-5 shrink-0 group-has-[:checked]:block" />
+                      {SHARE_COPY.lifetimeOptions[String(days) as keyof typeof SHARE_COPY.lifetimeOptions]}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <label class="text-foreground border-input has-[:focus-visible]:outline-ring flex min-h-12 cursor-pointer items-start gap-3 rounded-md border p-3 text-[15px] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid">
+                <input
+                  type="checkbox"
+                  name="consent"
+                  value="1"
+                  required
+                  class="border-input accent-primary mt-0.5 size-6 shrink-0 cursor-pointer rounded"
+                />
+                {SHARE_COPY.consent}
+              </label>
+              <Button type="submit" size="touch" className="w-full" data-busy-label={SHARE_COPY.creating}>
+                {SHARE_COPY.submit}
+              </Button>
+            </form>
+          </Card>
 
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-muted-foreground text-[15px]">
-          {SUMMARY_COPY.generatedOn}: <time datetime={todayIso}>{formatDoseDate(todayIso)}</time>
-        </p>
-        <div class="flex flex-wrap gap-3">
-          <a
-            href="/api/summary/export"
-            class:list={cn(buttonVariants({ variant: "outline", size: "touch" }), "print:hidden")}
-          >
-            {SUMMARY_COPY.download}
-          </a>
-          <Button id="print-summary" type="button" variant="outline" size="touch" className="print:hidden">
-            {SUMMARY_COPY.print}
-          </Button>
+          <Card className="rounded-xl p-5 shadow-none">
+            <h2 class="text-foreground mb-3 text-xl leading-snug font-semibold">{SHARE_COPY.activeHeading}</h2>
+            {sharesFailed ? (
+              <p class="text-muted-foreground text-[15px]">{SHARE_COPY.activeFailed}</p>
+            ) : shareView.shares.length === 0 ? (
+              <p class="text-muted-foreground text-[15px]">{SHARE_COPY.activeEmpty}</p>
+            ) : (
+              <ul class="divide-border divide-y">
+                {shareView.shares.map((share) => (
+                  <li class="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
+                    <dl class="grid gap-1 text-[15px]">
+                      <div class="flex flex-wrap justify-between gap-x-3">
+                        <dt class="text-muted-foreground">{SHARE_COPY.createdLabel}:</dt>
+                        <dd class="text-foreground font-semibold tabular-nums">{share.createdAt}</dd>
+                      </div>
+                      <div class="flex flex-wrap justify-between gap-x-3">
+                        <dt class="text-muted-foreground">{SHARE_COPY.lifetimeLabel}:</dt>
+                        <dd class="text-foreground font-semibold tabular-nums">{share.lifetimeLabel}</dd>
+                      </div>
+                      <div class="flex flex-wrap justify-between gap-x-3">
+                        <dt class="text-muted-foreground">{SHARE_COPY.expiryLabel}:</dt>
+                        <dd class="text-foreground font-semibold tabular-nums">{share.expiresAt}</dd>
+                      </div>
+                    </dl>
+                    <details class="group">
+                      <summary
+                        aria-label={`${SHARE_COPY.revokeToggle}: ${share.createdAt}`}
+                        class:list={SUMMARY_TOGGLE}
+                      >
+                        {SHARE_COPY.revokeToggle}
+                      </summary>
+                      <div class="bg-muted mt-3 flex flex-col gap-3 rounded-lg p-4">
+                        <p class="text-muted-foreground text-[15px]">{SHARE_COPY.revokeNote}</p>
+                        <form method="POST" action="/api/summary/shares/revoke">
+                          <input type="hidden" name="share_id" value={share.id} />
+                          <Button
+                            type="submit"
+                            variant="destructive"
+                            size="touch"
+                            className="dark:bg-destructive w-full whitespace-normal"
+                          >
+                            {`${SHARE_COPY.revokeConfirm} ${share.createdAt}`}
+                          </Button>
+                        </form>
+                      </div>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {shareView.truncated ? (
+              <p class="text-muted-foreground mt-3 text-sm">{SHARE_COPY.activeTruncated}</p>
+            ) : null}
+          </Card>
+        </div>
+
+        <div class="flex flex-col gap-5">
+          <Alert variant="info" role="note" className="print:rounded-none print:border-[1.5px] print:border-foreground">
+            <AlertDescription>
+              <p>
+                <strong>{MEAL_PLAN_DISCLAIMER.heading}</strong> {MEAL_PLAN_DISCLAIMER.body}
+              </p>
+            </AlertDescription>
+          </Alert>
+
+          <SummarySections
+            doseView={doseView}
+            nauseaCounts={nauseaCounts}
+            weightView={weightView}
+            nauseaView={nauseaView}
+            dosesFailed={dosesFailed}
+            weightsFailed={weightsFailed}
+            nauseaFailed={nauseaFailed}
+            emptyCopy={{
+              doses: SUMMARY_COPY.dosesEmpty,
+              weights: SUMMARY_COPY.weightsEmpty,
+              nausea: SUMMARY_COPY.nauseaEmpty,
+            }}
+          />
         </div>
       </div>
-
-      <SummarySections
-        doseView={doseView}
-        nauseaCounts={nauseaCounts}
-        weightView={weightView}
-        nauseaView={nauseaView}
-        dosesFailed={dosesFailed}
-        weightsFailed={weightsFailed}
-        nauseaFailed={nauseaFailed}
-        emptyCopy={{
-          doses: SUMMARY_COPY.dosesEmpty,
-          weights: SUMMARY_COPY.weightsEmpty,
-          nausea: SUMMARY_COPY.nauseaEmpty,
-        }}
-      />
-
-      <Card className="rounded-xl p-5 shadow-none print:hidden">
-        <h2 class="text-foreground mb-2 text-[15px] font-semibold">{SHARE_COPY.heading}</h2>
-        <p class="text-muted-foreground mb-4 text-[15px]">{SHARE_COPY.explanation}</p>
-        <form method="POST" action="/summary/share" class="flex flex-col gap-4">
-          <fieldset class="flex flex-col gap-2">
-            <legend class="text-foreground mb-2 text-[15px] font-semibold">{SHARE_COPY.lifetimeLegend}</legend>
-            <div class="grid grid-cols-3 gap-2">
-              {SHARE_LIFETIME_DAYS.map((days) => (
-                <label class="group border-input bg-card text-foreground hover:border-foreground not-has-[:checked]:hover:bg-secondary has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:outline-ring relative flex min-h-[52px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border px-2 py-3 text-base font-medium has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid">
-                  <input
-                    type="radio"
-                    name="lifetime_days"
-                    value={days}
-                    checked={days === DEFAULT_SHARE_LIFETIME_DAYS}
-                    required
-                    class="absolute inset-0 m-0 size-full min-h-[52px] cursor-pointer appearance-none opacity-0"
-                  />
-                  <Check aria-hidden="true" className="hidden size-5 shrink-0 group-has-[:checked]:block" />
-                  {SHARE_COPY.lifetimeOptions[String(days) as keyof typeof SHARE_COPY.lifetimeOptions]}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <label class="text-foreground flex cursor-pointer items-start gap-3 text-[15px]">
-            <input
-              type="checkbox"
-              name="consent"
-              value="1"
-              required
-              class="border-input accent-primary mt-0.5 size-6 shrink-0 cursor-pointer rounded"
-            />
-            {SHARE_COPY.consent}
-          </label>
-          <Button type="submit" size="touch" className="w-full">
-            {SHARE_COPY.submit}
-          </Button>
-        </form>
-
-        <h3 class="text-foreground mt-6 mb-3 text-[15px] font-semibold">{SHARE_COPY.activeHeading}</h3>
-        {sharesFailed ? (
-          <p class="text-muted-foreground text-[15px]">{SHARE_COPY.activeFailed}</p>
-        ) : shareView.shares.length === 0 ? (
-          <p class="text-muted-foreground text-[15px]">{SHARE_COPY.activeEmpty}</p>
-        ) : (
-          <ul class="divide-border divide-y">
-            {shareView.shares.map((share) => (
-              <li class="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
-                <dl class="grid gap-1 text-[15px]">
-                  <div class="flex flex-wrap gap-x-2">
-                    <dt class="text-muted-foreground">{SHARE_COPY.createdLabel}:</dt>
-                    <dd class="text-foreground">{share.createdAt}</dd>
-                  </div>
-                  <div class="flex flex-wrap gap-x-2">
-                    <dt class="text-muted-foreground">{SHARE_COPY.lifetimeLabel}:</dt>
-                    <dd class="text-foreground">{share.lifetimeLabel}</dd>
-                  </div>
-                  <div class="flex flex-wrap gap-x-2">
-                    <dt class="text-muted-foreground">{SHARE_COPY.expiryLabel}:</dt>
-                    <dd class="text-foreground">{share.expiresAt}</dd>
-                  </div>
-                </dl>
-                <details>
-                  <summary aria-label={`${SHARE_COPY.revokeToggle}: ${share.createdAt}`} class:list={SUMMARY_TOGGLE}>
-                    {SHARE_COPY.revokeToggle}
-                  </summary>
-                  <div class="flex flex-col gap-3 pt-3">
-                    <p class="text-muted-foreground text-[15px]">{SHARE_COPY.revokeNote}</p>
-                    <form method="POST" action="/api/summary/shares/revoke">
-                      <input type="hidden" name="share_id" value={share.id} />
-                      <Button
-                        type="submit"
-                        variant="destructive"
-                        size="touch"
-                        className="w-full whitespace-normal dark:bg-destructive"
-                      >
-                        {`${SHARE_COPY.revokeConfirm} ${share.createdAt}`}
-                      </Button>
-                    </form>
-                  </div>
-                </details>
-              </li>
-            ))}
-          </ul>
-        )}
-        {shareView.truncated ? <p class="text-muted-foreground mt-3 text-sm">{SHARE_COPY.activeTruncated}</p> : null}
-      </Card>
     </main>
   </div>
-</Layout>
+</AppShell>
 
 <script>
   document.getElementById("print-summary")?.addEventListener("click", () => window.print());
+
+  // Busy state: disable only the submit button (disabled controls are not submitted, so the fields stay enabled).
+  // Native `required` validation runs before `submit`, so an invalid form never shows the busy label.
+  const shareForm = document.getElementById("share-form");
+  const shareCard = document.getElementById("share-card");
+  const shareButton = shareForm?.querySelector<HTMLButtonElement>("button[type=submit]");
+  if (shareForm && shareButton) {
+    const idleLabel = shareButton.textContent;
+    shareForm.addEventListener("submit", () => {
+      shareButton.textContent = shareButton.dataset.busyLabel ?? idleLabel;
+      shareButton.disabled = true;
+      shareCard?.setAttribute("aria-busy", "true");
+    });
+    // Back/forward cache restores the busy page: bring the button back.
+    window.addEventListener("pageshow", (event) => {
+      if (!event.persisted) return;
+      shareButton.textContent = idleLabel;
+      shareButton.disabled = false;
+      shareCard?.removeAttribute("aria-busy");
+    });
+  }
 </script>

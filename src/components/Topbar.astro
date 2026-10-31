@@ -1,4 +1,5 @@
 ---
+import Brand from "@/components/Brand.astro";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -14,37 +15,40 @@ const outline = cn(
 const filled = cn(buttonVariants({ variant: "default" }), control);
 ---
 
-<div class="bg-card border-border w-full border-b">
+<header class="bg-card border-border w-full border-b">
   <div class="mx-auto flex min-h-[60px] max-w-[1120px] flex-wrap items-center justify-between gap-3 px-4 py-2">
-    {user ? (
-      <>
-        <span class="text-muted-foreground text-[15px] break-all">{user.email}</span>
-        <div class="flex items-center gap-3">
-          <a
-            href="/dashboard"
-            class:list={cn(control, "text-primary hover:bg-secondary inline-flex items-center rounded-md")}
-          >
-            Panel
-          </a>
-          <form method="POST" action="/api/auth/signout">
-            <button type="submit" class:list={outline}>
-              Wyloguj się
-            </button>
-          </form>
-        </div>
-      </>
-    ) : (
-      <>
-        <span class="text-muted-foreground text-[15px]">Nie jesteś zalogowany</span>
-        <div class="flex gap-3">
-          <a href="/auth/signin" class:list={outline}>
-            Zaloguj się
-          </a>
-          <a href="/auth/signup" class:list={filled}>
-            Załóż konto
-          </a>
-        </div>
-      </>
-    )}
+    <Brand />
+    <div class="ml-auto flex flex-wrap items-center gap-3">
+      {user ? (
+        <>
+          <span class="text-muted-foreground text-[15px] break-all">{user.email}</span>
+          <div class="flex items-center gap-3">
+            <a
+              href="/dashboard"
+              class:list={cn(control, "text-primary hover:bg-secondary inline-flex items-center rounded-md")}
+            >
+              Panel
+            </a>
+            <form method="POST" action="/api/auth/signout">
+              <button type="submit" class:list={outline}>
+                Wyloguj się
+              </button>
+            </form>
+          </div>
+        </>
+      ) : (
+        <>
+          <span class="text-muted-foreground text-[15px]">Nie jesteś zalogowany</span>
+          <div class="flex gap-3">
+            <a href="/auth/signin" class:list={outline}>
+              Zaloguj się
+            </a>
+            <a href="/auth/signup" class:list={filled}>
+              Załóż konto
+            </a>
+          </div>
+        </>
+      )}
+    </div>
   </div>
-</div>
+</header>

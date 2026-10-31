@@ -299,6 +299,24 @@ describe("share copy", () => {
     });
   });
 
+  it("pins the busy label of the create button (three ASCII dots, native-speaker read pending)", () => {
+    expect(SHARE_COPY.submit).toBe("Utwórz link");
+    expect(SHARE_COPY.creating).toBe("Tworzenie linku...");
+  });
+
+  // Native-speaker read of these three new strings is pending (S-50).
+  it("pins the copy-link button wording", () => {
+    expect({
+      copyLink: SHARE_COPY.copyLink,
+      copied: SHARE_COPY.copied,
+      copiedStatus: SHARE_COPY.copiedStatus,
+    }).toEqual({
+      copyLink: "Kopiuj link",
+      copied: "Skopiowano",
+      copiedStatus: "Link skopiowany do schowka.",
+    });
+  });
+
   it("keeps the truncation note in step with the list cap", () => {
     expect(SHARE_COPY.activeTruncated).toContain(String(ACTIVE_SHARE_LIST_LIMIT));
   });
@@ -383,7 +401,6 @@ describe("timeline copy", () => {
   it("pins the Polish wording", () => {
     expect(TIMELINE_COPY).toEqual({
       heading: "Oś czasu",
-      back: "Wróć do panelu",
       listHeading: "Wpisy dzień po dniu",
       empty: "Nie masz jeszcze żadnych wpisów.",
       failed: "Nie udało się wczytać osi czasu.",

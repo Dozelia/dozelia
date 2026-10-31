@@ -1,0 +1,7 @@
+Dozelia
+Logowanie
+E-mail
+Hasło
+Zaloguj się
+Nie masz konta?
+Załóż konto

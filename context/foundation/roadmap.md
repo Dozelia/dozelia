@@ -3,165 +3,211 @@ project: "Dozelia"
 version: 1
 status: draft
 created: 2026-09-23
-updated: 2026-10-31
+updated: 2026-11-01
 prd_version: 1
 main_goal: quality
 top_blocker: decisions
-milestone_id: trends-and-sharing
-milestone_seq: 11
+milestone_id: redesign-round-2
+milestone_seq: 12
 milestone_status: done
 ---
 
 # Roadmap: Dozelia
 
-> Derived from the user's M-11 description (anchors below) + a codebase baseline re-checked against `/weight`, `/summary`, the colour tokens and the middleware.
+> Derived from the user's M-12 description and the round 2 design export in `context/design/redesign-round-2/` (`README.md`, `tokens.md`, `prototype/`, brief `context/foundation/design-brief-redesign.md`) + a codebase baseline re-checked on 2026-10-31.
 > Edit-in-place; archive when superseded.
 > Slices below are listed in dependency order. The "At a glance" table is the index.
 
 ## Milestone
 
-**M-11: Trends and sharing** — Status: done
+**M-12: Redesign round 2** — Status: done
 
-- **Intent:** Make the data M-10 collected easier to read and easier to take to a doctor: the weight history gets a trend chart, doses, weight and nausea days can be seen together, and the user can export or share them without printing.
-- **Source materials:** user description (anchors below). The PRD has no requirement for any of these (see Open Roadmap Questions 13 and 16); the nearest are FR-007, FR-009 and the M-10 `/summary` page.
+- **Intent:** Apply the round 2 design to the running app: one shared navigation on every signed-in screen, a dashboard with a clear hierarchy, data screens that read as one family, a quiet doctor page and print view, and the remaining screens brought in line, with every existing Polish string and medical notice unchanged.
+- **Source materials:** user description (anchors below); `context/design/redesign-round-2/README.md` (decisions, wording table, suggested order), `tokens.md` (new and changed tokens, type scale, navigation), `prototype/` (screens and states); `context/foundation/design-brief-redesign.md`. The PRD has no requirement for the look of the app; the nearest are its usability and Polish-language requirements.
 - **Done when:** every S-NN below is `done`.
-- **Scope anchors** (user description, verbatim: "Weight trend chart. /weight is only a list. A small sparkline or line chart (it needs its own colour tokens) would show the trend at a glance. Keep the wording neutral, as Open Question 14 requires. - Dose, weight and nausea timeline. One view of all three, so a user can see, for example, nausea clustering in the days after a dose increase. - CSV export. It's parked, but now cheap, because /summary already holds the queries. It's also useful to doctors who paste the data into their own systems. - PDF or shareable summary link. A time-limited, read-only link a doctor can open without printing. This needs care because it's health data."):
-  - MS-01: Show the weight history as a small trend chart with its own colour tokens and neutral wording.
-  - MS-02: Show doses, weight and nausea days together in one timeline.
-  - MS-03: Offer a CSV download of doses, weight and nausea days.
-  - MS-04: Offer a time-limited, read-only link to the summary that a doctor can open without printing or signing in.
-- **Starting point (checked 2026-10-13):** `/weight` and `/summary` are lists. The only chart colours are the stock `--chart-1..5` tokens in `global.css`, which are not part of the Dozelia palette, and the colour scan allows only tokens. `/summary` loads doses, weight entries and nausea days with owner-only queries and an existing `nauseaDaysAfterDose` helper. Doses store only a drug and a date (no strength), so a "dose increase" cannot be derived from the data today. Every page except the auth pages is behind sign-in in the middleware, so a link a doctor opens without an account has no precedent. Two M-10 migrations still reach production only by a human step.
+- **Scope anchors** (user description, verbatim: "Apply the approved redesign", pointing at `context/design/redesign-round-2/`; anchors distilled from that folder's decisions and suggested order):
+  - MS-01: One shared navigation on every signed-in screen: a bottom bar with four destinations and a "Menu" panel with all six on a phone, a left side nav from 860 px; none on the shared doctor page, sign-in, sign-up and confirm-email; the new tokens (`--elevation`, `--text-caption`) and the larger desktop page title.
+  - MS-02: The dashboard in its new hierarchy: dose log and cycle status first, then today's meal plan with the protein target, then the nausea toggle, then the dose history; safety notices visible in every state.
+  - MS-03: Weight, timeline and summary screens as one family (shared spacing, headings, empty states and chart, with the new `--chart-axis` token and the changed chart values).
+  - MS-04: A "Kopiuj link" button on the created-link page (decision 3 in the README), keeping the read-only field as the fallback.
+  - MS-05: The shared doctor page and the print view as quiet, clinical designs that work on paper (the `.paper` print scope).
+  - MS-06: Profile, tapering plan, sign-in, sign-up, confirm-email and home brought in line with the new navigation and patterns, content unchanged.
+  - MS-07: Implement with the app's real text constants, never the prototype's; the new strings ("Menu", "Główna nawigacja", "Kopiuj link", "Skopiowano", "Link skopiowany do schowka.", "Tworzenie linku...") are marked for a native-speaker read.
+- **Starting point (checked 2026-10-31):** pages are reached through a link row on the dashboard and "Wróć do panelu" back links on `/timeline` and `/summary`; `Topbar.astro` (e-mail, "Panel", "Wyloguj się", and "Nie jesteś zalogowany" when signed out) is used only by the home page. `--chart-line`, `--chart-grid` and the `--sidebar*` tokens exist; `--chart-axis`, `--elevation` and `--text-caption` do not. Print styling is `print:` utilities on `/summary` and `/shared/[token]`. The colour scan and the copy scan fail the build on hard-coded colours and new English strings, and tests pin the medical notices. Browser checks from M-6 to M-11 are still pending a human.
 
 ## Vision recap
 
-People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetite suppression, muscle-mass loss risk and recurring nausea days, and have no dedicated Polish-language tool linking a dose journal to therapy-aware meal planning. M-10 made the app remember how the user responded (weight and nausea) next to each dose; this milestone makes that record readable at a glance and portable to a doctor.
+People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetite suppression, muscle-mass loss risk and recurring nausea days, and have no dedicated Polish-language tool linking a dose journal to therapy-aware meal planning. The app has grown from a dose journal into a small record of the therapy (doses, weight, nausea days, a summary and a share link for a doctor); this milestone gives that record a map and one consistent look, for a user who is often unwell and for a doctor who wants facts quickly.
 
 ## North star
 
-**S-41: Weight trend chart** — it is the smallest slice that proves the milestone's two new ingredients: chart colour tokens that pass the colour scan, and neutral wording for a trend. (North star here means the smallest end-to-end slice whose delivery proves the milestone works, placed first because everything else only matters if it works.)
+**S-46: Shared navigation and new tokens** — the north star is the smallest end-to-end slice whose delivery proves the milestone works, placed first because everything else only matters if it works. Here it is the navigation: every other screen in the design sits inside it, so it proves the new shell, the new tokens and the "no new wording without approval" rule before any screen is rebuilt.
 
 ## At a glance
 
-| ID   | Change ID            | Outcome (user can …)                                                                             | Prerequisites | PRD refs      | Status |
-| ---- | -------------------- | ------------------------------------------------------------------------------------------------ | ------------- | ------------- | ------ |
-| S-41 | weight-trend-chart   | see their weight history as a small trend chart on the weight page, in neutral wording           | —             | MS-01, FR-009 | done   |
-| S-42 | summary-csv-export   | download their doses, weight entries and nausea days as a CSV file                               | —             | MS-03         | done   |
-| S-43 | combined-timeline    | see doses, weight entries and nausea days together in one date-ordered timeline                  | S-41          | MS-02, FR-007 | done   |
-| S-44 | summary-share-link   | create a time-limited, read-only link to their summary that a doctor can open without an account | —             | MS-04         | done   |
-| S-45 | summary-share-revoke | see their active share links and end one before it expires                                       | S-44          | MS-04         | done   |
+| ID   | Change ID            | Outcome (user can …)                                                                              | Prerequisites | PRD refs     | Status |
+| ---- | -------------------- | ------------------------------------------------------------------------------------------------- | ------------- | ------------ | ------ |
+| S-46 | app-shell-navigation | reach every signed-in page from one shared navigation, on a phone and on desktop                  | —             | MS-01, MS-07 | done   |
+| S-47 | dashboard-hierarchy  | use the dashboard in its new hierarchy, with the dose log and cycle status first                  | S-46          | MS-02, MS-07 | done   |
+| S-48 | weight-timeline-r2   | read the weight and timeline screens in the new design, with the chart's own axis colour          | S-46          | MS-03, MS-07 | done   |
+| S-49 | summary-share-r2     | use the summary, the share card, the active-link list and the created-link page in the new design | S-46          | MS-03, MS-07 | done   |
+| S-50 | share-link-copy      | copy a newly created share link with one button                                                   | S-49          | MS-04, MS-07 | done   |
+| S-51 | doctor-page-print    | give a doctor a quiet shared page and print the summary on paper in the new design                | S-49          | MS-05, MS-07 | done   |
+| S-52 | profile-taper-r2     | use the profile, account deletion and tapering plan inside the new navigation and patterns        | S-46          | MS-06, MS-07 | done   |
+| S-53 | entry-screens-r2     | sign in, sign up, confirm their email and see the home page in the new design, with no navigation | S-46          | MS-06, MS-07 | done   |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
-- Wave 1: S-41 and S-42 (no shared files; S-44 joins this wave (its blocking decision was made 2026-10-14), but it adds a migration, so serialize it with any other migration).
-- Wave 2: S-43 (needs S-41's chart tokens and component) and S-45 (needs S-44).
+- Wave 1: S-46.
+- Wave 2: S-47, S-48, S-49, S-52 and S-53 (each owns different pages; S-48 is the only one adding tokens to `global.css`).
+- Wave 3: S-50 and S-51 (both need S-49's summary and created-link layout; S-50 owns the created-link page, S-51 the shared page and the print view).
 
 ## Streams
 
 Navigation aid — groups items that share a Prerequisites chain. Canonical ordering still lives in the dependency graph below.
 
-| Stream | Theme   | Chain           | Note                                                                          |
-| ------ | ------- | --------------- | ----------------------------------------------------------------------------- |
-| A      | Trends  | `S-41` → `S-43` | Quality first: wording and colour rules are proved on one chart before reuse  |
-| B      | Export  | `S-42`          | Standalone; reads the same queries as `/summary`                              |
-| C      | Sharing | `S-44` → `S-45` | Gated by a privacy decision; the only slice that exposes data outside sign-in |
+| Stream | Theme               | Chain                   | Note                                                                  |
+| ------ | ------------------- | ----------------------- | --------------------------------------------------------------------- |
+| A      | Shell and daily use | `S-46` → `S-47`         | Quality first: the shell is proved before the busiest screen moves in |
+| B      | Data screens        | `S-48`                  | Joins Stream A at `S-46`                                              |
+| C      | Doctor              | `S-49` → `S-50`, `S-51` | Joins Stream A at `S-46`; the only stream with new behaviour (copy)   |
+| D      | Remaining screens   | `S-52`, `S-53`          | Joins Stream A at `S-46`; content unchanged                           |
 
 ## Baseline
 
-What's already in place in the codebase as of `2026-10-13` (carried from M-10, re-checked for this milestone).
+What's already in place in the codebase as of `2026-10-31` (re-checked for this milestone, confirmed by the user).
 Nothing below needs re-scaffolding.
 
-- **Frontend:** present — Astro SSR with React islands, Tailwind 4, shadcn/ui; `/weight` and `/summary` are the list pages to extend; the colour scan fails the build on any non-token colour. No chart component exists and the chart tokens are unthemed defaults.
-- **Backend / API:** present — zod-validated routes for doses, weights, nausea and profile; the `/summary` queries and `nauseaDaysAfterDose` are reusable. No file-download route exists.
-- **Data:** present — owner-only RLS for doses, profiles, weight entries and nausea days. A share-link table does not exist and would be new (it must be covered by the isolation and deletion-cascade tests).
-- **Auth:** present — Supabase SSR auth; middleware sends every protected route to sign-in, and no route is readable without an account except the auth pages.
-- **Deploy / infra:** present — live on Cloudflare Workers; CI runs lint, unit tests, type check, build, database tests and smoke test. Migrations reach production only by a human step.
+- **Frontend:** present — Astro SSR with React islands, Tailwind 4, shadcn/ui; one `Layout.astro`; tokens in `src/styles/global.css` including `--sidebar*` and the chart tokens; colour and copy scans in the build. No shared navigation: a link row on the dashboard and back links on `/timeline` and `/summary`.
+- **Backend / API:** present — zod-validated routes for doses, weights, nausea, profile, summary export and share links. No change needed for this milestone.
+- **Data:** present — owner-only RLS on every user table, proven by the isolation and deletion-cascade tests. No migration is expected.
+- **Auth:** present — Supabase SSR auth; middleware protects every page except the auth pages, home and `/shared/<token>`.
+- **Deploy / infra:** present — Cloudflare Workers; CI runs lint, unit tests, type check, build, database tests and the smoke test.
 - **Observability:** partial — platform request logs only.
-- **Tests:** partial — unit tests, database tests and a smoke test; no end-to-end browser tests.
+- **Tests:** partial — unit, repo-scan, database and smoke tests; no browser or visual tests, so fidelity to the prototype is a human check.
 
 ## Foundations
 
-(None. The chart tokens are introduced in S-41, the first slice that draws a chart; the share-link table in S-44.)
+(None. The navigation tokens arrive with S-46, the first slice that uses them, and the chart axis token with S-48.)
 
 ## Slices
 
-### S-41: Weight trend chart
+### S-46: Shared navigation and new tokens
 
-- **Outcome:** user can see their weight history as a small trend chart on the weight page, in neutral wording, because the existing entries are now also drawn over time.
-- **Change ID:** `weight-trend-chart`
-- **PRD refs:** MS-01, FR-009
+- **Outcome:** user can reach every signed-in page from one shared navigation, on a phone and on desktop, because the app now has one shell instead of links on the dashboard.
+- **Change ID:** `app-shell-navigation`
+- **PRD refs:** MS-01, MS-07
 - **Prerequisites:** —
-- **Parallel with:** S-42, S-44
+- **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:**
-  - Sparkline or a line chart with axes and the goal weight line? Recommended: a small line chart with first and last values labelled, goal weight left out. — Owner: user. Block: no.
-  - The wording (heading, empty state, text alternative for the chart) has no approved Polish constants; it must go in the copy catalogue and state numbers only, with no advice (Open Roadmap Question 14). — Owner: TBD. Block: no.
-- **Risk:** The chart needs its own colour tokens, and the colour scan allows only tokens, so the tokens must exist in both themes before any chart code uses them. The chart must also work without sight of colour (a text alternative with the same numbers) and with one or zero entries.
+  - "Menu" and "Główna nawigacja" are new strings; build with them and list them for a native-speaker read. — Owner: user. Block: no.
+  - Do the back links ("Wróć do panelu") and the dashboard link row go in this slice or with each screen's slice? Recommended: the shell removes the dashboard link row and the back links here, so no page shows two navigations. — Owner: TBD. Block: no.
+  - Does the Tailwind scan fix (`@source not "../../context";`) go in here? Recommended: yes, it touches the same stylesheet and stops archived HTML from feeding the build. — Owner: user. Block: no.
+- **Risk:** It touches every signed-in page at once, so the copy scan, colour scan and the pinned notices must stay green, the menu panel must close on Escape and keep keyboard focus sensible, and the shared page and auth screens must show no navigation. Sequenced first because every other screen sits inside it.
 - **Status:** done
 
-### S-42: CSV export of the summary data
+### S-47: Dashboard in its new hierarchy
 
-- **Outcome:** user can download their doses, weight entries and nausea days as a CSV file, because the summary queries now also feed a download.
-- **Change ID:** `summary-csv-export`
-- **PRD refs:** MS-03
-- **Prerequisites:** —
-- **Parallel with:** S-41, S-44
+- **Outcome:** user can use the dashboard in its new hierarchy, with the dose log and cycle status first, then today's meal plan with the protein target, then the nausea toggle, then the dose history.
+- **Change ID:** `dashboard-hierarchy`
+- **PRD refs:** MS-02, MS-07
+- **Prerequisites:** S-46
+- **Parallel with:** S-48, S-49, S-52, S-53
 - **Blockers:** —
 - **Unknowns:**
-  - One file with a row per event, or one file per kind? Recommended: one file, one row per event, with a kind column, because a doctor pastes it into one sheet. — Owner: user. Block: no.
-  - Which separator and encoding make it open correctly in Polish-locale spreadsheets (semicolon, byte-order mark)? — Owner: TBD. Block: no.
-- **Risk:** It is a new download route, so it must return only the signed-in user's rows (RLS) and require sign-in like `/summary`. Dates use the Warsaw helper, numbers keep a stable machine format, and a failed lookup must fail the download, not produce a file that looks complete.
+  - The prototype shows three cycle states (due today, missed window, long gap) with the existing text; confirm each maps to an existing state of the app and adds no new rule. — Owner: TBD. Block: no.
+- **Risk:** The busiest screen: cycle day, next-dose-due, meal plan and protein figures must not change, safety notices must stay visible in every state and never collapse, and wording must stay byte-identical (before/after capture, as in S-23).
 - **Status:** done
 
-### S-43: Dose, weight and nausea timeline
+### S-48: Weight and timeline in the new design
 
-- **Outcome:** user can see doses, weight entries and nausea days together in one date-ordered timeline, because the three existing lists are merged on one view.
-- **Change ID:** `combined-timeline`
-- **PRD refs:** MS-02, FR-007
-- **Prerequisites:** S-41
-- **Parallel with:** S-45
+- **Outcome:** user can read the weight and timeline screens in the new design, as one family with shared spacing, headings and empty states, and a chart with its own axis colour.
+- **Change ID:** `weight-timeline-r2`
+- **PRD refs:** MS-03, MS-07
+- **Prerequisites:** S-46
+- **Parallel with:** S-47, S-49, S-52, S-53
 - **Blockers:** —
 - **Unknowns:**
-  - The anchor's example is "nausea clustering after a dose increase", but doses store no strength, so an increase cannot be shown. Show dose events only, or add a strength field first (a separate, unanchored change)? Recommended: dose events only. — Owner: user. Block: no.
-  - List grouped by day, or a chart with markers (reusing S-41's tokens)? Recommended: a day-grouped list with the S-41 chart above it. — Owner: user. Block: no.
-- **Risk:** It must state facts and imply no cause ("nausea after a dose" is a count, not a claim). Reading three tables must stay within the page's current speed, and the cycle day, next-dose-due and meal plan must not change.
+  - The prototype draws the weight field as a text input; the README says keep the app's number field. Recommended: keep it. — Owner: user. Block: no.
+- **Risk:** New `--chart-axis` token and changed `--chart-line` / `--chart-grid` values must hold AA in both themes and keep the chart-token test green; the chart keeps its text alternative with the same numbers and no direction word (Open Roadmap Question 14); a failed lookup still shows the empty state.
 - **Status:** done
 
-### S-44: Time-limited share link for the summary
+### S-49: Summary, share card and active links in the new design
 
-- **Outcome:** user can create a time-limited, read-only link to their summary that a doctor can open without an account, because the summary can now be read through a token instead of a session.
-- **Change ID:** `summary-share-link`
-- **PRD refs:** MS-04
-- **Prerequisites:** —
-- **Parallel with:** S-41, S-42
+- **Outcome:** user can use the summary screen, the share card, the active-link list and the created-link page in the new design.
+- **Change ID:** `summary-share-r2`
+- **PRD refs:** MS-03, MS-07
+- **Prerequisites:** S-46
+- **Parallel with:** S-47, S-48, S-52, S-53
 - **Blockers:** —
-- **Planning decisions (2026-10-14, delegated to the orchestrator by the user, from a GDPR / Polish-law analysis; not legal advice):** A user-initiated, time-limited, revocable link is allowed. Lifetime: default 7 days, choices 1, 7 or 14 days, never longer. The shared page shows facts only: no name, email or account identifier, plus the "does not replace a doctor" notice. Token: at least 128 bits of randomness, stored only as a hash. The public route sends `noindex`, `Cache-Control: no-store` and a no-referrer policy, and is rate-limited. An explicit consent step precedes link creation.
 - **Unknowns:**
-  - The Polish consent and notice wording has not been read by a human: list it under NEEDS HUMAN CHECK. A privacy notice update, a data-protection impact assessment and legal review must be done before the feature reaches production (Open Roadmap Question 8); they gate release, not building. — Owner: user. Block: no.
-  - PDF as well? Recommended: no, the print page already saves as PDF from the browser; PDF stays parked. — Owner: user. Block: no.
-- **Risk:** This is the only slice that opens data outside sign-in. The token must be unguessable, stored hashed, expire on the server, expose only the summary content, and be removed with the account; the new table must pass the owner-only isolation test and the deletion-cascade test, and the public route must be read-only and carry the same "does not replace a doctor" notice.
+  - "Tworzenie linku..." (share button while creating) is new; build it and list it for a native-speaker read. — Owner: user. Block: no.
+- **Risk:** The consent checkbox, lifetime choice (1, 7 or 14 days), the second tap to end a link and the "link shown once" notice must keep their behaviour and wording; the screen view changes here, the print view in S-51.
 - **Status:** done
 
-### S-45: End a share link early
+### S-50: Copy the share link with one button
 
-- **Outcome:** user can see their active share links and end one before it expires, because links are now listed and can be revoked.
-- **Change ID:** `summary-share-revoke`
-- **PRD refs:** MS-04
-- **Prerequisites:** S-44
-- **Parallel with:** S-43
+- **Outcome:** user can copy a newly created share link with one button and see that it was copied, with the read-only field still there as a fallback.
+- **Change ID:** `share-link-copy`
+- **PRD refs:** MS-04, MS-07
+- **Prerequisites:** S-49
+- **Parallel with:** S-51
+- **Blockers:** —
+- **Unknowns:**
+  - "Kopiuj link", "Skopiowano" and "Link skopiowany do schowka." are new; build them and list them for a native-speaker read. — Owner: user. Block: no.
+- **Risk:** The only new behaviour in the milestone: the clipboard can be unavailable or refused, so the fallback field must keep working, and the link (shown once) must not be stored, logged or sent anywhere by the copy code.
+- **Status:** done
+
+### S-51: Shared doctor page and print view
+
+- **Outcome:** user can give a doctor a quiet, read-only shared page and print the summary on paper in the new design.
+- **Change ID:** `doctor-page-print`
+- **PRD refs:** MS-05, MS-07
+- **Prerequisites:** S-49
+- **Parallel with:** S-50
 - **Blockers:** —
 - **Unknowns:** —
-- **Risk:** A revoked link must stop working immediately, including for a page already cached, and another account must not be able to list or revoke it.
+- **Risk:** The shared page must keep `noindex`, `no-store`, no-referrer and the rate limit, show no name, e-mail or navigation, and keep one neutral page for not-found and expired; the `.paper` scope must print dark on white whatever the theme and without the screen chrome.
+- **Status:** done
+
+### S-52: Profile and tapering plan in the new design
+
+- **Outcome:** user can use the profile, account deletion and tapering plan inside the new navigation and patterns, with their content unchanged.
+- **Change ID:** `profile-taper-r2`
+- **PRD refs:** MS-06, MS-07
+- **Prerequisites:** S-46
+- **Parallel with:** S-47, S-48, S-49, S-53
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** Account deletion keeps its typed "DELETE" confirmation and the tapering disclaimer its pinned wording; doses keep the pl-PL decimal comma.
+- **Status:** done
+
+### S-53: Sign-in, sign-up, confirm-email and home in the new design
+
+- **Outcome:** user can sign in, sign up, confirm their email and see the home page in the new design, showing only the brand and no navigation.
+- **Change ID:** `entry-screens-r2`
+- **PRD refs:** MS-06, MS-07
+- **Prerequisites:** S-46
+- **Parallel with:** S-47, S-48, S-49, S-52
+- **Blockers:** —
+- **Unknowns:**
+  - The confirm-email emoji becomes an icon and the home page's "Informacja" label is dropped (README wording table). Recommended: apply both, wording otherwise unchanged. — Owner: user. Block: no.
+- **Risk:** Form attributes, field errors and the missing-config notice (`src/lib/config-status.ts`, not the prototype's text) must stay byte-identical; these screens must not inherit the signed-in navigation.
 - **Status:** done
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID            | Suggested issue title                                   | Ready for `/10x-plan` | Notes                              |
-| ---------- | -------------------- | ------------------------------------------------------- | --------------------- | ---------------------------------- |
-| S-41       | weight-trend-chart   | Add a weight trend chart with its own colour tokens     | yes                   | Run `/10x-plan weight-trend-chart` |
-| S-42       | summary-csv-export   | Add a CSV download of doses, weight and nausea days     | yes                   | Run `/10x-plan summary-csv-export` |
-| S-43       | combined-timeline    | Add a combined dose, weight and nausea timeline         | no                    | Needs S-41                         |
-| S-44       | summary-share-link   | Add a time-limited read-only share link for the summary | yes                   | Run `/10x-plan summary-share-link` |
-| S-45       | summary-share-revoke | Let the user see and end active share links             | no                    | Done and archived                  |
+| Roadmap ID | Change ID            | Suggested issue title                                        | Ready for `/10x-plan` | Notes                                |
+| ---------- | -------------------- | ------------------------------------------------------------ | --------------------- | ------------------------------------ |
+| S-46       | app-shell-navigation | Add the shared navigation and the round 2 tokens             | yes                   | Run `/10x-plan app-shell-navigation` |
+| S-47       | dashboard-hierarchy  | Rebuild the dashboard in the round 2 hierarchy               | no                    | Needs S-46                           |
+| S-48       | weight-timeline-r2   | Rebuild weight and timeline in the round 2 design            | no                    | Needs S-46                           |
+| S-49       | summary-share-r2     | Rebuild summary, share card and active links in round 2      | no                    | Needs S-46                           |
+| S-50       | share-link-copy      | Add a "Kopiuj link" button to the created-link page          | no                    | Needs S-49                           |
+| S-51       | doctor-page-print    | Rebuild the shared doctor page and the print view in round 2 | no                    | Needs S-49                           |
+| S-52       | profile-taper-r2     | Bring profile and tapering plan into the round 2 design      | no                    | Needs S-46                           |
+| S-53       | entry-screens-r2     | Bring sign-in, sign-up, confirm-email and home into round 2  | no                    | Needs S-46                           |
 
 This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 
@@ -184,13 +230,16 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 15. **Which symptoms besides nausea should be loggable, and with what wording? This needs a clinician-approved list, so it is not invented here.** — Owner: user. Block: no (parked).
 16. **The PRD has no requirement for a trend chart, a combined timeline, a CSV export or a share link — add FRs (a PRD update) or accept the M-11 description as the source of record? A share link also changes the PRD's Access Control (data readable without an account).** — Owner: user. Block: no (S-44 accepted on the M-11 description, 2026-10-14).
 17. **Should doses store a strength (mg) so a timeline can show a dose increase? Today only drug and date are saved; adding it is a separate change with its own migration, not part of M-11.** — Owner: user. Block: no.
+18. **The round 2 README marks the prototype "proposed" until the user's browser review (360 px and desktop, light and dark, phone navigation, the three cycle states, doctor page, print view, account deletion) is recorded; the user's M-12 description calls it approved. Record that review in `context/design/redesign-round-2/README.md`, ideally before S-47 to S-53 start.** — Owner: user. Block: no (accepted on the M-12 description, 2026-10-31).
+19. **Native-speaker read of the six new strings (MS-07) and of every string moved by this milestone.** — Owner: user. Block: no (release, not building).
+20. **Re-run `/design-sync` after S-46 lands, so the Claude Design system matches the repo before Claude Design's current version stops on 2026-12-14?** — Owner: user. Block: no.
 
 ## Parked
 
 - **PDF file of the summary** — Why parked: the printable `/summary` already saves as PDF from the browser print dialog; a server-made PDF waits on S-44 and a real need (M-11 anchor MS-04 says "PDF or shareable link"; the link ships).
 - **Side effects other than nausea** — Why parked: the M-10 description names a "side-effect log" but only describes nausea; a list of other symptoms needs clinician-approved vocabulary (Open Roadmap Question 15).
-- **Shared site header (was S-34, MS-03)** — Why parked: needs the user's yes/no decision and approved Polish nav wording; dropped from M-9 on 2026-10-12. A `Topbar.astro` already exists.
 - **Dose-history polish (was S-35, MS-04)** — Why parked: only worth doing if the browser checks for S-29 to S-31 show a real problem; dropped from M-9 on 2026-10-12. Options when revived: a clearer "newest 52" note, grouping by month, or a success message naming the changed dose.
+- **Weight field as a text input** — Why parked: the round 2 prototype draws it as text so a format message can show; the README keeps the app's number field unless a separate change decides otherwise.
 - **Przypomnienie o kolejnej dawce (FR-005)** — Why parked: Priority nice-to-have; under the 2026-10-14 deadline, non-must-have work is deferred rather than sequenced late. Also needs Cloudflare Cron Triggers wiring (per `tech-stack.md`). Becomes cheaper once S-07 defines per-drug next-dose-due. (When it is built, its emails and notifications must be Polish.)
 - **Monitoring dostępności leku w aptekach** — Why parked: PRD `## Non-Goals` — requires scraping multiple pharmacy sites with no official API.
 - **Pełna personalizacja diet medycznych / konsultacje dietetyczne** — Why parked: PRD `## Non-Goals` — MVP scope is capped at the basic exclusions in FR-008.
@@ -200,9 +249,9 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 - **Meal-plan latency measurement and tuning (S-16, S-20)** — Why parked: dropped by the user on 2026-10-11; not needed now. The PRD's 1–2 s ceiling stays unmeasured on the deployed Worker; an unfinished plan was discarded, not archived.
 - **A performance check in CI against the deployed Worker** — Why parked: depends on the dropped latency measurement.
 - **Multi-language support / language switcher** — Why parked: the app is Polish-language; no other languages are planned.
-- **Dark-mode redesign beyond keeping both themes legible** — Why parked: not in the M-6 anchors; the tokens already define both themes and each redesigned screen must stay legible in both, but a dedicated dark-mode design pass is a separate change.
+- **Dark-mode redesign beyond keeping both themes legible** — Why parked: round 2 changes no palette; each screen must stay legible in both themes, but a dedicated dark-mode design pass is a separate change.
 - **Figma mock-ups and Figma Code Connect** — Why parked: the user chose Claude Design; the lesson calls Code Connect extra overhead for a small project.
-- **Visual-regression (screenshot) tests** — Why parked: not in the M-6 anchors; the visual gate is human review of the prototype and screenshots.
+- **Visual-regression (screenshot) tests** — Why parked: not in the M-12 anchors; the visual gate is human review against the prototype.
 
 ## Milestone History
 
@@ -217,6 +266,7 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 - **M-9: Small cleanups** (`small-cleanups`) — closed 2026-10-12. The tapering page shows doses with a pl-PL decimal comma (S-32) and the unused `LibBadge.astro` is deleted (S-33). The shared site header and the dose-history polish were parked, not delivered, because they wait on the user's decision and browser checks. S-32's browser and curl checks (rows 1.6–1.9) still need a human, and the local smoke test was not run.
 - **M-10: Weight and symptom log** (`weight-and-symptom-log`) — closed 2026-10-13. The dose journal now connects to outcomes: the user keeps a weight history with the change since the previous entry on a new `/weight` page (S-36), the protein target follows the latest logged weight with the profile weight as fallback and the existing limits unchanged (S-37), "nausea today" is saved per day and pre-selects the light meal plan on return (S-38), each dose in the history shows the nausea days that followed it (S-39), and a printable `/summary` page collects doses, weight and nausea days for a doctor (S-40). Two migrations (`20261012140000_create_weight_entries`, `20261012150000_create_nausea_days`) reach production only by a human step, until then the new data shows an error or falls back softly. Browser checks (S-36 3.6, S-37 2.8, S-38 3.6, S-39 2.7, S-40 2.7 and 2.8) and a native-speaker read of the new Polish strings still need a human; the summary page renders the meal-plan disclaimer, whose body names a meal plan, and needs a summary-specific, clinician-reviewed wording decision. CSV export and other symptoms stay parked.
 - **M-11: Trends and sharing** (`trends-and-sharing`) — closed 2026-10-31. The data M-10 collected is now easier to read and to take to a doctor: a weight trend chart with its own colour tokens and neutral wording (S-41), a CSV download of doses, weight and nausea days (S-42), a combined date-ordered timeline (S-43), and a time-limited, read-only share link that a doctor opens without an account (S-44) with a list of active links and early revoke (S-45). Sharing was allowed on 2026-10-14 under written guardrails (1, 7 or 14 days, facts only, hashed token, database-set expiry, rate limit, explicit consent). Not yet done by a human: the privacy notice update, the data-protection impact assessment and legal review before the share link reaches production (Open Roadmap Question 8); the two share-link migrations (`20261015120000`, `20261031120000`) and M-10's two (`20261012140000`, `20261012150000`) and `wrangler deploy` for the rate-limit binding; browser checks and a native-speaker read of all new Polish strings for S-41 to S-45; a clean `supabase db reset` run for S-45 row 1.1. PDF export, other symptoms, injection-site log and missed-dose guidance stay parked.
+- **M-12: Redesign round 2** (`redesign-round-2`) — closed 2026-11-01. The round 2 design is applied across the app: one shared navigation (a bottom bar and a "Menu" panel on a phone, a side nav from 860 px, none on the shared, sign-in, sign-up and confirm-email pages) with the new `--elevation` and `--text-caption` tokens (S-46); the dashboard in its new hierarchy with every safety notice visible (S-47); weight and timeline with a shared empty state and the new `--chart-axis` token, its contrast now computed by a test (S-48); the summary, share card, active links and created-link page (S-49); a "Kopiuj link" button that never stores or sends the link (S-50); a quiet shared doctor page with its privacy behaviour pinned by a test, and a dark-on-white print sheet (S-51); profile, account deletion and tapering plan (S-52); and brand-only entry screens with the confirm-email emoji replaced by an icon (S-53). Every slice proved its wording unchanged with a before/after text capture; the only new strings are "Menu", "Główna nawigacja", "Tworzenie linku...", "Kopiuj link", "Skopiowano" and "Link skopiowany do schowka.". A smoke-test regression from S-48 (timeline assertions on raw markup) was fixed on the milestone branch. No migration. Not yet done by a human: the browser checks of every slice at 360 px and desktop in light and dark (including the phone Menu with JavaScript off, print previews and screen readers), a native-speaker read of the six new strings, and recording the user's browser review of the prototype (Open Roadmap Question 18).
 
 ## Done
 
@@ -262,3 +312,11 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 - **S-43: user can see doses, weight entries and nausea days together in one date-ordered timeline** — Archived 2026-10-13 → `context/archive/2026-10-13-combined-timeline/`. Lesson: —. Note: a new protected page `/timeline` (linked from the dashboard) shows the S-41 weight chart above a day-grouped list, newest first, of dose events (drug and date only, no strength), weights and nausea days, stating facts and no cause. When a list is cut off, days older than the oldest shown date of every cut-off list are left out and a note says from which date; a failed lookup shows one sentence instead of a partial view. The dashboard diff is only the nav link and import. Manual rows 1.4 (native speaker reads the new Polish strings), 2.10 (dashboard cycle day, next-dose-due and meal plan text identical before and after, compared against a master build), 2.11 (light/dark, 320–375 px) and 2.12 (screen reader) still need a human. Dose strength is not stored, so a "dose increase" cannot be shown (Open Roadmap Question 17).
 - **S-44: user can create a time-limited, read-only link to their summary that a doctor can open without an account** — Archived 2026-10-31 → `context/archive/2026-10-15-summary-share-link/`. Lesson: —. Note: link lifetime 1, 7 (default) or 14 days, set by a database trigger; the public page `/shared/<token>` reads through one `security definer` function (`shared_summary`, empty search path) with no session and no service-role key, shows facts only plus the "does not replace a doctor" notice, and sends `noindex`, `no-store` and no-referrer headers with a 30 requests/minute limit that fails closed. Only the token hash is stored; the table is covered by the isolation and deletion-cascade tests. An Opus review round fixed a limiter-failure response, the consent wording about live data, and a missing search-path test. Manual rows 3.5 (browser: consent card, created-link page and shared page in light/dark at phone width) and 3.6 (native-speaker read of every new Polish string; legal read of the consent text) still need a human. Before production: the migration `20261015120000_create_summary_shares` is a human step, `wrangler deploy` creates the rate-limit binding, and the privacy notice, impact assessment and legal review are required (Open Roadmap Question 8). Follow-ups: the token appears in Cloudflare request logs, direct Supabase RPC calls skip the Worker limit, expired rows are never deleted, link creation is not capped, and the labels "Link działa do" and "Link ważny do" differ.
 - **S-45: user can see their active share links and end one before it expires** — Archived 2026-10-31 → `context/archive/2026-10-31-summary-share-revoke/`. Lesson: cap user-created rows at or below the list that is the only place to act on them (`context/foundation/lessons.md`). Note: the database stamps `revoked_at` itself (no un-revoking), only that column can be updated by the owner, and `shared_summary` treats an ended link like an expired or unknown one (same 404). `/summary` lists the 20 newest active links with creation time, expiry and lifetime (never a token or URL) and each row ends its link behind a second tap; another account or a repeat gets one neutral error. The earlier "a link cannot be ended early" wording is replaced. Verified: lint, type check, build, 385 unit tests, 203 database tests, live curl checks and the smoke test against a local preview (the local Supabase stack had to be restarted first). Manual rows 1.1 (clean `supabase db reset` applies both share migrations), 3.3 (browser: list and end confirmation in light/dark at phone width, keyboard focus) and 3.4 (native-speaker read of all new and changed Polish strings; legal read of the changed explanation and consent) still need a human. The migration `20261031120000_summary_shares_revoke` reaches production only by a human step, together with S-44. Follow-ups: only the 20 newest active links are listed while creation is uncapped, Supabase default `TRUNCATE` rights on user tables should be checked in a hardening change, expired and ended rows are never deleted, and a direct database insert can set its own `revoked_at` (harmless).
+- **S-46: user can reach every signed-in page from one shared navigation, on a phone and on desktop, because the app now has one shell instead of links on the dashboard.** — Archived 2026-10-31 → `context/archive/2026-10-31-app-shell-navigation/`. Lesson: —. Note: manual rows 3.11–3.15 (browser checks at 360 px and from 860 px, the Menu panel with and without JavaScript, Escape and focus, print preview, light and dark; native-speaker read of "Menu" and "Główna nawigacja") still need a human. Bottom-bar labels use the full page titles. The dashboard's link row (including its "Wyloguj się" button) and the "Wróć do panelu" links were removed. Follow-ups: the open Menu panel does not close on an outside tap; the phone panel and bottom bar share the label "Główna nawigacja"; auth and shared pages keep a `min-h-screen` wrapper (S-51/S-53).
+- **S-47: user can use the dashboard in its new hierarchy, with the dose log and cycle status first, then today's meal plan with the protein target, then the nausea toggle, then the dose history** — Archived 2026-10-31 → `context/archive/2026-10-31-dashboard-hierarchy/`. Lesson: —. Note: manual rows 3.8–3.11 (browser: order at 360 px light/dark and nothing hidden behind the bottom bar, the side-by-side layout from 860 px of content width, every notice visible in the due-today, overdue, missed and long-gap states, the nausea toggle busy state and reload) still need a human. A 14-state before/after capture shows no text added, removed or changed; a repo test pins the section order and that no notice sits in a collapsible (proven red twice). Prototype parts that would add wording (switch-style nausea control, "Wybierz lek.", "Zapisano.") were not used. Follow-up: the protein cap note cannot render with the current constants, so only the repo test covers its placement.
+- **S-49: user can use the summary screen, the share card, the active-link list and the created-link page in the new design** — Archived 2026-10-31 → `context/archive/2026-10-31-summary-share-r2/`. Lesson: —. Note: manual rows 2.7–2.10 and 3.6–3.8 (browser: /summary at 360 px and from about 1200 px with the share card and active links in the left column and Tab order following the visual order, the busy "Tworzenie linku..." button, print preview, the created-link page and the shared page section cards in light and dark; native-speaker read of "Tworzenie linku...") still need a human. A 7-state before/after capture shows only clock-minute differences and the intended line-order change on /summary. "Tworzenie linku..." is a new constant in src/lib/errors.ts pinned by a test. The section cards are shared with /shared/[token], so the doctor page already uses the new section style before S-51. Follow-up: the prototype shows the consent error under the checkbox, which would be a behaviour change for a separate change.
+- **S-48: user can read the weight and timeline screens in the new design, as one family with shared spacing, headings and empty states, and a chart with its own axis colour** — Archived 2026-10-31 → `context/archive/2026-10-31-weight-timeline-r2/`. Lesson: —. Note: manual rows 2.5 and 3.5–3.8 (browser: /weight and /timeline at 360 px and from 860 px, light and dark, the chart axis and grid, the shared empty state, the edit/delete toggles; screen reader on the chart text alternative) still need a human. New `--chart-axis` token in both themes and `--chart-line` / `--chart-grid` moved to the round 2 values; the chart-token repo test now computes real contrast (axis 4.5:1, line 3:1 on the card, both themes) and was proven red by weakening a token. A 7-state before/after capture is identical; the weight field stays a number field. The S-46 capture harness was made quote-aware. Follow-up: chartTicks runs on an empty series (no visible effect).
+- **S-53: user can sign in, sign up, confirm their email and see the home page in the new design, showing only the brand and no navigation** — Archived 2026-10-31 → `context/archive/2026-10-31-entry-screens-r2/`. Lesson: —. Note: manual rows 3.7–3.9 (browser: brand-only header on sign-in, sign-up and confirm-email and the home Topbar at 360 px and desktop, light and dark; the confirm-email icon size and focus outline; the missing-config notice with Supabase unconfigured) still need a human. Before/after capture shows wording and form tags unchanged; the confirm-email emoji is now a lucide icon and a repo test fails on any emoji in `.astro`/`.tsx` under `src/`. The "Informacja" label never existed in the app, so nothing was dropped. API routes, middleware, layouts, navigation, config-status and Banner are unchanged. Follow-ups: `Brand.astro` repeats the shell brand classes (the shell could adopt it later); the prototype disables the home buttons when Supabase is unconfigured and places the missing-config notice under the header.
+- **S-52: user can use the profile, account deletion and tapering plan inside the new navigation and patterns, with their content unchanged** — Archived 2026-10-31 → `context/archive/2026-10-31-profile-taper-r2/`. Lesson: —. Note: manual rows 2.7–2.9 and 3.5 (browser: /profile and /taper at 360 px and from about 1200 px, light and dark; "Usuń moje konto" disabled until exactly "DELETE" is typed; the /taper busy state and Back restoring the button; comparison with the round 2 prototype) still need a human. A 12-state before/after capture is identical; the deletion route, the deletion form logic, the taper service, the error texts, the shell and the styles are unchanged; a repo test pins the typed DELETE check, TAPER_DISCLAIMER and the pl-PL decimal comma. The two page lookups now log their errors (lessons.md). Prototype ideas left out: the tapering page back link, disabling fields while busy (their values would not be sent), moving the protein consent text into the checkbox label.
+- **S-51: user can give a doctor a quiet, read-only shared page and print the summary on paper in the new design** — Archived 2026-10-31 → `context/archive/2026-10-31-doctor-page-print/`. Lesson: —. Note: manual rows 2.5–2.7 (print preview of /summary and /shared/<token> in light and dark: dark on white, mid-grey rules, no screen chrome, no action notices) and 3.6–3.8 (the shared page at 360 px and desktop, light and dark; screen reader) still need a human. Privacy behaviour of the shared page is unchanged and pinned by a new repo test (rate limit before the token check and the database call, 404/429/503 and `Retry-After`, no brand line, no account data); a 6-state before/after capture shows identical headers and status codes and only the expiry minute and the intended line order differ. The 503 state was pinned by test, not captured live. The impl review hid the /summary action notices in print. Follow-ups: no on-screen A4 print preview (needs an approved string, so `--elevation` is still unused); the `@page` 16 mm margin applies to every printed page; dark-mode printing with "Background graphics" on may print the area outside the sheet dark. The smoke regression from S-48 is fixed separately in `scripts/smoke.mjs`.
+- **S-50: user can copy a newly created share link with one button and see that it was copied, with the read-only field still there as a fallback** — Archived 2026-10-31 → `context/archive/2026-11-01-share-link-copy/`. Lesson: —. Note: manual rows 2.8–2.12 (browser: copying at 360 px and desktop in light and dark, the screen-reader announcement, JavaScript disabled, clipboard permission denied, DevTools showing no storage or network use; native-speaker read of "Kopiuj link", "Skopiowano" and "Link skopiowany do schowka.") still need a human. The button starts hidden and appears only when the clipboard API exists; a refused copy focuses and selects the read-only field with no error message; a repo test fails if the copy script uses storage, network, logging or history APIs (proven red with a `console.log`). The before/after capture adds only the "Kopiuj link" line. Follow-ups: "Skopiowano" stays on the button after a later refused copy; select-on-focus may be undone by mouse-up in Safari.

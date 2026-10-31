@@ -1,8 +1,9 @@
 ---
+import EmptyState from "@/components/EmptyState.astro";
 import { Card } from "@/components/ui/card";
 import { WEIGHT_CHART_COPY, WEIGHT_LOG_COPY, weightChartCaption } from "@/lib/errors";
 import { formatDoseDate } from "@/lib/services/doses";
-import { trendChart } from "@/lib/services/trend-chart";
+import { chartTicks, trendChart } from "@/lib/services/trend-chart";
 import { formatWeightKg, weightTrendPoints, type WeightHistoryRow } from "@/lib/services/weights";
 
 interface Props {
@@ -12,53 +13,84 @@ interface Props {
 
 const { entries, truncated } = Astro.props;
 
-const WIDTH = 320;
-const HEIGHT = 120;
-const PAD = 8;
-const chart = trendChart(weightTrendPoints(entries), { width: WIDTH, height: HEIGHT, pad: PAD });
+const ticks = chartTicks(weightTrendPoints(entries).map((p) => p.value));
+// A 100 x 100 box with no padding yields percentages the SVG can scale without shrinking text.
+const chart = trendChart(
+  weightTrendPoints(entries),
+  { width: 100, height: 100, pad: 0 },
+  { min: ticks[0], max: ticks[2] },
+);
 const caption = chart ? weightChartCaption(chart.first, chart.last, chart.count) : "";
+const tickY = (tick: number) => 100 - ((tick - ticks[0]) / (ticks[2] - ticks[0])) * 100;
+const TILE = "bg-muted border-border rounded-lg border px-3 py-2.5";
 ---
 
 <Card className="rounded-xl p-5 shadow-none">
-  <h2 class="text-foreground mb-3 text-[15px] font-semibold">{WEIGHT_CHART_COPY.heading}</h2>
+  <h2 class="text-foreground mb-3 text-xl font-semibold">{WEIGHT_CHART_COPY.heading}</h2>
   {chart === null ? (
-    <p class="border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]">
-      {WEIGHT_CHART_COPY.tooFew}
-    </p>
+    <EmptyState>{WEIGHT_CHART_COPY.tooFew}</EmptyState>
   ) : (
     <figure class="grid gap-3">
-      <svg aria-hidden="true" focusable="false" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} class="h-auto w-full">
-        <line x1={PAD} y1={PAD} x2={WIDTH - PAD} y2={PAD} class="stroke-chart-grid" stroke-width="1" />
-        <line
-          x1={PAD}
-          y1={HEIGHT - PAD}
-          x2={WIDTH - PAD}
-          y2={HEIGHT - PAD}
-          class="stroke-chart-grid"
-          stroke-width="1"
-        />
-        <polyline
-          points={chart.points}
-          class="stroke-chart-line fill-none"
-          stroke-width="2"
-          stroke-linejoin="round"
-          stroke-linecap="round"
-          vector-effect="non-scaling-stroke"
-        />
-        <circle cx={chart.first.x} cy={chart.first.y} r="4" class="fill-chart-line" />
-        <circle cx={chart.last.x} cy={chart.last.y} r="4" class="fill-chart-line" />
-      </svg>
-      <div class="text-foreground flex justify-between gap-3 text-[15px] tabular-nums">
-        <p>
-          <span class="font-semibold">{formatWeightKg(chart.first.value)}</span>
-          <br />
-          <span class="text-muted-foreground">{formatDoseDate(chart.first.date)}</span>
-        </p>
-        <p class="text-right">
-          <span class="font-semibold">{formatWeightKg(chart.last.value)}</span>
-          <br />
-          <span class="text-muted-foreground">{formatDoseDate(chart.last.date)}</span>
-        </p>
+      <div class="flex h-[200px]">
+        <div class="h-full w-[46px] shrink-0 py-2">
+          <svg aria-hidden="true" focusable="false" width="46" height="100%" class="block h-full w-full">
+            {ticks.map((tick) => (
+              <text
+                x="40"
+                y={`${tickY(tick)}%`}
+                text-anchor="end"
+                dominant-baseline="central"
+                class="fill-chart-axis text-caption tabular-nums"
+              >
+                {tick.toLocaleString("pl-PL")}
+              </text>
+            ))}
+          </svg>
+        </div>
+        <div class="h-full min-w-0 flex-1 px-1.5 py-2">
+          <svg aria-hidden="true" focusable="false" class="block h-full w-full overflow-visible">
+            {ticks.map((tick) => (
+              <line
+                x1="0"
+                x2="100%"
+                y1={`${tickY(tick)}%`}
+                y2={`${tickY(tick)}%`}
+                class="stroke-chart-grid"
+                stroke-width="1"
+              />
+            ))}
+            {chart.all.slice(1).map((point, i) => (
+              <line
+                x1={`${chart.all[i].x}%`}
+                y1={`${chart.all[i].y}%`}
+                x2={`${point.x}%`}
+                y2={`${point.y}%`}
+                class="stroke-chart-line"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+            ))}
+            {chart.all.map((point, i) => (
+              <circle
+                cx={`${point.x}%`}
+                cy={`${point.y}%`}
+                r={i === 0 || i === chart.all.length - 1 ? 5.5 : 3.5}
+                stroke-width="2.5"
+                class:list={["stroke-chart-line", i === chart.all.length - 1 ? "fill-chart-line" : "fill-card"]}
+              />
+            ))}
+          </svg>
+        </div>
+      </div>
+      <div class="text-foreground grid grid-cols-2 gap-3 tabular-nums">
+        <div class:list={[TILE]}>
+          <p class="text-xl font-bold">{formatWeightKg(chart.first.value)}</p>
+          <p class="text-muted-foreground text-[15px]">{formatDoseDate(chart.first.date)}</p>
+        </div>
+        <div class:list={[TILE, "text-right"]}>
+          <p class="text-xl font-bold">{formatWeightKg(chart.last.value)}</p>
+          <p class="text-muted-foreground text-[15px]">{formatDoseDate(chart.last.date)}</p>
+        </div>
       </div>
       <figcaption class="text-muted-foreground text-sm">{caption}</figcaption>
     </figure>

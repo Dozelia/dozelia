@@ -18,6 +18,7 @@ import {
 import { weightHistoryView } from "@/lib/services/weights";
 import { createAnonClient } from "@/lib/supabase";
 import { env } from "cloudflare:workers";
+import { Printer } from "lucide-react";
 
 export const prerender = false;
 
@@ -79,67 +80,94 @@ const weightView = weightHistoryView(summary?.weights ?? null);
 const nauseaView = nauseaDaysView(summary?.nauseaDays ?? null);
 const nauseaCounts = summary ? sharedNauseaCounts(doseView.doses, summary.nauseaSince, todayIso) : null;
 
+// The not-found notice is informational (no live-region announcement); the rate-limit and outage notices are alerts.
 const MESSAGES = {
-  not_found: { heading: SHARED_SUMMARY_COPY.notFoundHeading, body: SHARED_SUMMARY_COPY.notFoundBody },
-  limited: { heading: SHARED_SUMMARY_COPY.rateLimitedHeading, body: SHARED_SUMMARY_COPY.rateLimitedBody },
-  unavailable: { heading: SHARED_SUMMARY_COPY.heading, body: SHARED_SUMMARY_COPY.unavailableBody },
+  not_found: {
+    heading: SHARED_SUMMARY_COPY.notFoundHeading,
+    body: SHARED_SUMMARY_COPY.notFoundBody,
+    variant: "info",
+    role: undefined,
+  },
+  limited: {
+    heading: SHARED_SUMMARY_COPY.rateLimitedHeading,
+    body: SHARED_SUMMARY_COPY.rateLimitedBody,
+    variant: "warning",
+    role: "alert",
+  },
+  unavailable: {
+    heading: SHARED_SUMMARY_COPY.heading,
+    body: SHARED_SUMMARY_COPY.unavailableBody,
+    variant: "destructive",
+    role: "alert",
+  },
 } as const;
+const message = MESSAGES[outcome === "ok" ? "not_found" : outcome];
 ---
 
 <Layout title={SHARED_SUMMARY_COPY.heading} colorScheme="system" privateLink>
-  <div class="bg-background text-foreground font-sans min-h-screen text-[17px] leading-relaxed">
-    <main class="mx-auto grid w-full max-w-[720px] gap-5 px-4 py-6 md:px-8 md:py-10">
-      {outcome === "ok" && summary ? (
-        <>
-          <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">{SHARED_SUMMARY_COPY.heading}</h1>
+  <div class="paper bg-background text-foreground @container min-h-screen font-sans text-[17px] leading-relaxed print:text-base print:leading-[1.45]">
+    {outcome === "ok" && summary ? (
+      <main class="mx-auto grid w-full max-w-[760px] gap-4 px-4 pt-6 pb-12 @min-[53.75rem]:gap-5 @min-[53.75rem]:px-8 @min-[53.75rem]:pt-10 @min-[53.75rem]:pb-16">
+        <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight print:text-[1.75rem]">
+          {SHARED_SUMMARY_COPY.heading}
+        </h1>
 
-          <Alert variant="info" role="note">
-            <AlertDescription>
-              <p>
-                <strong>{MEAL_PLAN_DISCLAIMER.heading}</strong> {MEAL_PLAN_DISCLAIMER.body}
-              </p>
-            </AlertDescription>
-          </Alert>
-
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="text-muted-foreground text-[15px]">
-              <p>
-                {SUMMARY_COPY.generatedOn}: <time datetime={todayIso}>{formatDoseDate(todayIso)}</time>
-              </p>
-              <p>
-                {SHARED_SUMMARY_COPY.expiryLabel}:{" "}
-                <time datetime={summary.expiresAt}>{formatShareExpiry(summary.expiresAt)}</time>
-              </p>
-            </div>
-            <Button id="print-summary" type="button" variant="outline" size="touch" className="print:hidden">
-              {SUMMARY_COPY.print}
-            </Button>
+        <div class="bg-card flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
+          <div class="grid gap-1 text-[15px]">
+            <p class="flex flex-wrap gap-x-2">
+              <span class="text-muted-foreground">{SHARED_SUMMARY_COPY.expiryLabel}:</span>{" "}
+              <time datetime={summary.expiresAt} class="text-foreground font-semibold tabular-nums">
+                {formatShareExpiry(summary.expiresAt)}
+              </time>
+            </p>
+            <p class="flex flex-wrap gap-x-2">
+              <span class="text-muted-foreground">{SUMMARY_COPY.generatedOn}:</span>{" "}
+              <time datetime={todayIso} class="text-foreground font-semibold tabular-nums">
+                {formatDoseDate(todayIso)}
+              </time>
+            </p>
           </div>
+          <Button id="print-summary" type="button" variant="outline" size="touch" className="print:hidden">
+            <Printer aria-hidden="true" />
+            {SUMMARY_COPY.print}
+          </Button>
+        </div>
 
-          <SummarySections
-            doseView={doseView}
-            nauseaCounts={nauseaCounts}
-            weightView={weightView}
-            nauseaView={nauseaView}
-            dosesFailed={false}
-            weightsFailed={false}
-            nauseaFailed={false}
-            emptyCopy={{
-              doses: SHARED_SUMMARY_COPY.dosesEmpty,
-              weights: SHARED_SUMMARY_COPY.weightsEmpty,
-              nausea: SHARED_SUMMARY_COPY.nauseaEmpty,
-            }}
-          />
-        </>
-      ) : (
-        <>
-          <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">
-            {MESSAGES[outcome === "ok" ? "not_found" : outcome].heading}
-          </h1>
-          <p class="text-muted-foreground">{MESSAGES[outcome === "ok" ? "not_found" : outcome].body}</p>
-        </>
-      )}
-    </main>
+        <Alert variant="info" role="note" className="print:rounded-none print:border-[1.5px] print:border-foreground">
+          <AlertDescription>
+            <p>
+              <strong>{MEAL_PLAN_DISCLAIMER.heading}</strong> {MEAL_PLAN_DISCLAIMER.body}
+            </p>
+          </AlertDescription>
+        </Alert>
+
+        <SummarySections
+          doseView={doseView}
+          nauseaCounts={nauseaCounts}
+          weightView={weightView}
+          nauseaView={nauseaView}
+          dosesFailed={false}
+          weightsFailed={false}
+          nauseaFailed={false}
+          emptyCopy={{
+            doses: SHARED_SUMMARY_COPY.dosesEmpty,
+            weights: SHARED_SUMMARY_COPY.weightsEmpty,
+            nausea: SHARED_SUMMARY_COPY.nauseaEmpty,
+          }}
+        />
+      </main>
+    ) : (
+      <main class="mx-auto grid w-full max-w-[560px] gap-4 px-4 pt-6 pb-12 @min-[53.75rem]:gap-5 @min-[53.75rem]:px-8 @min-[53.75rem]:pt-10 @min-[53.75rem]:pb-16">
+        <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight print:text-[1.75rem]">
+          {message.heading}
+        </h1>
+        <Alert variant={message.variant} role={message.role}>
+          <AlertDescription>
+            <p>{message.body}</p>
+          </AlertDescription>
+        </Alert>
+      </main>
+    )}
   </div>
 </Layout>
 

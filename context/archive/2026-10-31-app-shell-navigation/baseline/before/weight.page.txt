@@ -1,0 +1,16 @@
+Wróć do panelu
+Dziennik wagi
+Data pomiaru
+Waga (kg)
+Zapisz pomiar
+Waga w czasie
+Wykres pojawi się, gdy zapiszesz co najmniej dwa pomiary.
+Dziennik wagi
+82,5 kg 31 października 2026
+pierwszy wpis
+Popraw ten pomiar
+Data pomiaru
+Waga (kg)
+Zapisz zmiany
+Usuń
+Usuń pomiar: 82,5 kg, 31 października 2026

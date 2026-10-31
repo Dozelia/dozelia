@@ -1,13 +1,6 @@
 ---
-import Layout from "@/layouts/Layout.astro";
-import {
-  DOSE_EDIT_COPY,
-  SUMMARY_COPY,
-  TIMELINE_COPY,
-  WEIGHT_LOG_COPY,
-  errorMessage,
-  successMessage,
-} from "@/lib/errors";
+import AppShell from "@/layouts/AppShell.astro";
+import { DOSE_EDIT_COPY, errorMessage, successMessage } from "@/lib/errors";
 import { doseHistoryQuery, doseHistoryView, latestDoseQuery } from "@/lib/services/doses";
 import { createClient } from "@/lib/supabase";
 import { effectiveWeight, latestWeightQuery } from "@/lib/services/weights";
@@ -32,7 +25,6 @@ import { DRUG_CYCLE_RULES, DRUG_LABELS } from "@/lib/drugs";
 import DoseHistory from "@/components/DoseHistory.astro";
 import DoseLogForm from "@/components/DoseLogForm.astro";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Clock } from "lucide-react";
 import { cn, plPlural } from "@/lib/utils";
@@ -149,7 +141,6 @@ function formatDate(iso: string): string {
 const FOCUS =
   "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring";
 const LINK = `text-primary hover:text-foreground rounded-sm underline underline-offset-4 ${FOCUS}`;
-const NAV_LINK = `text-foreground hover:bg-secondary hover:text-secondary-foreground inline-flex min-h-11 items-center rounded-md px-3.5 font-medium ${FOCUS}`;
 const NOTE = "text-[15px]";
 const mutedOnPlan = nausea ? "text-secondary-foreground" : "text-muted-foreground";
 
@@ -158,47 +149,39 @@ const formatNumber = (value: number): string => value.toLocaleString("pl-PL");
 const proteinRuleText = weight === null ? "" : proteinBasisText(weight, weightEntryDate, todayIso);
 ---
 
-<Layout title="Panel" colorScheme="system">
-  <div class="bg-background text-foreground font-sans min-h-screen text-[17px] leading-relaxed">
-    <main
-      class:list={[
-        "mx-auto grid w-full max-w-[1120px] gap-4 px-4 py-5 md:gap-6 md:p-8",
-        showPlan && "md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-[auto_1fr] md:items-start",
-      ]}
-    >
-      <div class:list={["flex min-w-0 flex-col gap-4 md:gap-6", showPlan && "md:col-start-1 md:row-start-1"]}>
-        <header class="flex flex-col gap-1">
-          <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">Panel</h1>
-          <p class:list={cn("text-muted-foreground", NOTE)}>
-            Witaj, <span class="text-foreground font-semibold break-all">{user?.email}</span>
-          </p>
-        </header>
+<AppShell title="Panel">
+  <div class="bg-background text-foreground font-sans text-[17px] leading-relaxed">
+    <main class="@container mx-auto flex w-full max-w-[984px] flex-col gap-4 px-4 py-5 md:gap-6 md:p-8">
+      <header class="flex flex-col gap-1">
+        <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">Panel</h1>
+        <p class:list={cn("text-muted-foreground", NOTE)}>
+          Witaj, <span class="text-foreground font-semibold break-all">{user?.email}</span>
+        </p>
+      </header>
 
-        {success ? (
-          <Alert variant="success" role={undefined}>
-            <AlertDescription className="text-card-foreground">{success}</AlertDescription>
-          </Alert>
-        ) : null}
-        {error ? (
-          <Alert variant="destructive" role={undefined}>
-            <AlertDescription className="text-card-foreground">{error}</AlertDescription>
-          </Alert>
-        ) : null}
+      {success ? (
+        <Alert variant="success" role={undefined}>
+          <AlertDescription className="text-card-foreground">{success}</AlertDescription>
+        </Alert>
+      ) : null}
+      {error ? (
+        <Alert variant="destructive" role={undefined}>
+          <AlertDescription className="text-card-foreground">{error}</AlertDescription>
+        </Alert>
+      ) : null}
 
-        {showWeightPrompt ? (
-          <p class="border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]">
-            Ustaw swoją wagę w{" "}
-            <a href="/profile" class:list={LINK}>
-              profilu
-            </a>{" "}
-            i zobacz cel białkowy oraz plan posiłków.
-          </p>
-        ) : null}
-
-        {!dose ? <DoseLogForm todayIso={todayIso} submitLabel="Zapisz dawkę" /> : null}
+      <div
+        data-dose-row
+        class:list={cn("grid gap-4 md:gap-6", dose && "@min-[860px]:grid-cols-2 @min-[860px]:items-start")}
+      >
+        <DoseLogForm
+          todayIso={todayIso}
+          defaultDrug={dose?.drug}
+          submitLabel={dose ? "Zapisz kolejną dawkę" : "Zapisz dawkę"}
+        />
 
         {dose && cycle ? (
-          <Card className="gap-3 rounded-xl p-5 shadow-none">
+          <Card data-cycle className="gap-3 rounded-xl p-5 shadow-none">
             <div class="flex flex-col gap-1">
               <p class="text-muted-foreground text-[15px] font-semibold">Lek</p>
               <p class="text-[32px] leading-tight font-bold tabular-nums">{drugLabel}</p>
@@ -259,6 +242,20 @@ const proteinRuleText = weight === null ? "" : proteinBasisText(weight, weightEn
                 ) : null}
               </>
             )}
+            {cycle.longGap ? (
+              <Alert variant="warning" role={undefined}>
+                <AlertDescription>{LONG_GAP_WARNING}</AlertDescription>
+              </Alert>
+            ) : null}
+            {cycle.state !== "on_track" ? (
+              <Alert variant="info" role="note">
+                <AlertDescription>
+                  <p>
+                    <strong>{CYCLE_DISCLAIMER.heading}</strong> {CYCLE_DISCLAIMER.body}
+                  </p>
+                </AlertDescription>
+              </Alert>
+            ) : null}
             <details>
               <summary
                 class:list={cn(
@@ -280,29 +277,25 @@ const proteinRuleText = weight === null ? "" : proteinBasisText(weight, weightEn
                 />
               </div>
             </details>
-            {cycle.longGap ? (
-              <Alert variant="warning" role={undefined}>
-                <AlertDescription>{LONG_GAP_WARNING}</AlertDescription>
-              </Alert>
-            ) : null}
-            {cycle.state !== "on_track" ? (
-              <Alert variant="info" role="note">
-                <AlertDescription>
-                  <p>
-                    <strong>{CYCLE_DISCLAIMER.heading}</strong> {CYCLE_DISCLAIMER.body}
-                  </p>
-                </AlertDescription>
-              </Alert>
-            ) : null}
           </Card>
         ) : null}
       </div>
+
+      {showWeightPrompt ? (
+        <p class="border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]">
+          Ustaw swoją wagę w{" "}
+          <a href="/profile" class:list={LINK}>
+            profilu
+          </a>{" "}
+          i zobacz cel białkowy oraz plan posiłków.
+        </p>
+      ) : null}
 
       {showPlan ? (
         <Card
           data-plan
           className={cn(
-            "min-w-0 gap-4 rounded-xl p-5 shadow-none md:col-start-2 md:row-span-2 md:row-start-1",
+            "min-w-0 gap-4 rounded-xl p-5 shadow-none",
             nausea && "bg-secondary text-secondary-foreground border-primary/35",
           )}
         >
@@ -314,7 +307,7 @@ const proteinRuleText = weight === null ? "" : proteinBasisText(weight, weightEn
             </AlertDescription>
           </Alert>
           {proteinTarget?.kind === "goal" ? (
-            <>
+            <div class="grid gap-4 @min-[860px]:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] @min-[860px]:items-start">
               <div class:list={cn("flex flex-col gap-1 rounded-lg p-4", nausea ? "bg-card" : "bg-muted")}>
                 <p class="text-muted-foreground text-[15px] font-semibold">Dzisiejszy cel białkowy</p>
                 <p data-skeleton class="text-primary w-fit text-5xl leading-tight font-bold tabular-nums">
@@ -348,22 +341,6 @@ const proteinRuleText = weight === null ? "" : proteinBasisText(weight, weightEn
                 <p class:list={cn("text-muted-foreground", NOTE)}>{PROTEIN_CARD_NOTES.notReviewed}</p>
               </div>
 
-              <form method="POST" action="/api/nausea" data-nausea-form>
-                <label
-                  class:list={`border-input bg-card text-foreground hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-secondary has-[:checked]:text-secondary-foreground flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border-2 px-4 py-3 text-[17px] font-medium has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-ring`}
-                >
-                  <input
-                    type="checkbox"
-                    name="nausea"
-                    value="1"
-                    checked={nausea}
-                    onchange="this.form.requestSubmit()"
-                    class="border-input accent-primary size-6 shrink-0 cursor-pointer rounded"
-                  />
-                  Mam dziś nudności (pokaż tylko lżejsze posiłki)
-                </label>
-              </form>
-
               <div class="flex flex-col gap-2">
                 {mealPhase ? (
                   <p class="text-primary text-[15px] font-semibold">
@@ -394,7 +371,7 @@ const proteinRuleText = weight === null ? "" : proteinBasisText(weight, weightEn
                   </ul>
                 )}
               </div>
-            </>
+            </div>
           ) : null}
           {proteinTarget?.kind === "withheld" ? (
             <Alert variant="warning" role="note">
@@ -404,37 +381,28 @@ const proteinRuleText = weight === null ? "" : proteinBasisText(weight, weightEn
         </Card>
       ) : null}
 
-      <div class:list={["flex min-w-0 flex-col gap-4 md:gap-6", showPlan && "md:col-start-1 md:row-start-2"]}>
-        {dose ? <DoseLogForm todayIso={todayIso} defaultDrug={dose.drug} submitLabel="Zapisz kolejną dawkę" /> : null}
-
-        <DoseHistory doses={doseHistory} truncated={historyTruncated} todayIso={todayIso} nauseaCounts={nauseaCounts} />
-
-        <div class="flex flex-col items-start gap-1">
-          <a href="/profile" class:list={NAV_LINK}>
-            Edytuj profil
-          </a>
-          <a href="/taper" class:list={NAV_LINK}>
-            Plan zakończenia terapii
-          </a>
-          <a href="/weight" class:list={NAV_LINK}>
-            {WEIGHT_LOG_COPY.heading}
-          </a>
-          <a href="/summary" class:list={NAV_LINK}>
-            {SUMMARY_COPY.heading}
-          </a>
-          <a href="/timeline" class:list={NAV_LINK}>
-            {TIMELINE_COPY.heading}
-          </a>
-        </div>
-        <form method="POST" action="/api/auth/signout">
-          <Button type="submit" variant="outline" size="touch">
-            Wyloguj się
-          </Button>
+      {showPlan && proteinTarget?.kind === "goal" ? (
+        <form method="POST" action="/api/nausea" data-nausea-form>
+          <label
+            class:list={`border-input bg-card text-foreground hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-secondary has-[:checked]:text-secondary-foreground flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border-2 px-4 py-3 text-[17px] font-medium has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-ring`}
+          >
+            <input
+              type="checkbox"
+              name="nausea"
+              value="1"
+              checked={nausea}
+              onchange="this.form.requestSubmit()"
+              class="border-input accent-primary size-6 shrink-0 cursor-pointer rounded"
+            />
+            Mam dziś nudności (pokaż tylko lżejsze posiłki)
+          </label>
         </form>
-      </div>
+      ) : null}
+
+      <DoseHistory doses={doseHistory} truncated={historyTruncated} todayIso={todayIso} nauseaCounts={nauseaCounts} />
     </main>
   </div>
-</Layout>
+</AppShell>
 
 <style is:global>
   [aria-busy="true"] [data-skeleton] {
