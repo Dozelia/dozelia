@@ -77,3 +77,74 @@ describe("summary page layout and busy state", () => {
     expect(page).not.toMatch(/\border-(first|last|none)\b/);
   });
 });
+
+// Print sheet (S-51): the summary prints dark on white whatever the theme, and nothing in the printed markup carries a
+// theme-dependent `dark:` utility.
+describe("print sheet", () => {
+  const css = readFileSync(join(__dirname, "../styles/global.css"), "utf8");
+  const sections = readFileSync(join(__dirname, "../components/SummarySections.astro"), "utf8");
+
+  const block = (source: string, header: string) => {
+    const start = source.indexOf(header);
+    expect(start, `${header} block`).toBeGreaterThanOrEqual(0);
+    let depth = 0;
+    for (let i = source.indexOf("{", start); i < source.length; i++) {
+      if (source[i] === "{") depth++;
+      if (source[i] === "}" && --depth === 0) return source.slice(source.indexOf("{", start) + 1, i);
+    }
+    throw new Error(`${header} block not closed`);
+  };
+  const declarations = (body: string) =>
+    new Map([...body.matchAll(/(--[a-z-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2]]));
+
+  const paper = declarations(block(block(css, "@media print"), ".paper"));
+  const root = declarations(block(css, ":root {"));
+
+  it("re-declares only token names that already exist in :root", () => {
+    expect(paper.size).toBeGreaterThan(0);
+    for (const name of paper.keys()) expect(root.has(name), name).toBe(true);
+  });
+
+  it("covers every token the printed area uses", () => {
+    for (const name of [
+      "--background",
+      "--foreground",
+      "--card",
+      "--card-foreground",
+      "--muted",
+      "--muted-foreground",
+      "--border",
+      "--input",
+      "--primary",
+      "--info",
+      "--ring",
+    ]) {
+      expect(paper.has(name), name).toBe(true);
+    }
+  });
+
+  it("prints ink on white with mid-grey rules", () => {
+    expect(paper.get("--foreground")).toBe("oklch(0.18 0.01 205)");
+    expect(paper.get("--background")).toBe("oklch(1 0 0)");
+    expect(paper.get("--border")).toBe("oklch(0.55 0.01 205)");
+    expect(paper.get("--input")).toBe("oklch(0.55 0.01 205)");
+  });
+
+  it("sets the page margin", () => {
+    expect(block(css, "@page")).toMatch(/margin:\s*16mm/);
+  });
+
+  it("puts the paper scope on both page wrappers and keeps the print buttons hidden", () => {
+    for (const source of [page, shared]) {
+      expect(source).toMatch(/<div class="paper /);
+      expect(source).toMatch(/id="print-summary"[^>]*print:hidden/);
+    }
+  });
+
+  it("has no dark: utility in the printed markup except the hidden revoke button", () => {
+    expect(sections).not.toContain("dark:");
+    expect(shared).not.toContain("dark:");
+    expect(page.match(/dark:/g) ?? []).toHaveLength(1);
+    expect(page).toContain("dark:bg-destructive");
+  });
+});

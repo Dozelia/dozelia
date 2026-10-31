@@ -25,11 +25,15 @@ const { doseView, nauseaCounts, weightView, nauseaView, dosesFailed, weightsFail
 
 const EMPTY = "border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]";
 const LIST = "divide-border flex flex-col divide-y";
-const ROW = "min-h-14 py-3 text-[15px] first:pt-0 last:pb-0";
+const ROW = "min-h-14 py-3 text-[15px] first:pt-0 last:pb-0 print:break-inside-avoid";
+const SECTION =
+  "rounded-xl p-5 shadow-none print:gap-0 print:rounded-none print:border-0 print:p-0 print:bg-transparent";
+const HEADING =
+  "text-foreground mb-3 text-xl leading-snug font-semibold print:mb-2 print:border-b-[1.5px] print:border-foreground print:pb-1 print:text-lg print:break-after-avoid";
 ---
 
-<Card className="rounded-xl p-5 shadow-none">
-  <h2 class="text-foreground mb-3 text-xl leading-snug font-semibold">{DOSE_HISTORY_COPY.heading}</h2>
+<Card className={SECTION}>
+  <h2 class:list={HEADING}>{DOSE_HISTORY_COPY.heading}</h2>
   {dosesFailed ? (
     <p class:list={EMPTY}>{SUMMARY_COPY.dosesFailed}</p>
   ) : doseView.doses.length === 0 ? (
@@ -60,8 +64,8 @@ const ROW = "min-h-14 py-3 text-[15px] first:pt-0 last:pb-0";
   ) : null}
 </Card>
 
-<Card className="rounded-xl p-5 shadow-none">
-  <h2 class="text-foreground mb-3 text-xl leading-snug font-semibold">{SUMMARY_COPY.weightsHeading}</h2>
+<Card className={SECTION}>
+  <h2 class:list={HEADING}>{SUMMARY_COPY.weightsHeading}</h2>
   {weightsFailed ? (
     <p class:list={EMPTY}>{SUMMARY_COPY.weightsFailed}</p>
   ) : weightView.entries.length === 0 ? (
@@ -85,8 +89,8 @@ const ROW = "min-h-14 py-3 text-[15px] first:pt-0 last:pb-0";
   ) : null}
 </Card>
 
-<Card className="rounded-xl p-5 shadow-none">
-  <h2 class="text-foreground mb-3 text-xl leading-snug font-semibold">{SUMMARY_COPY.nauseaHeading}</h2>
+<Card className={SECTION}>
+  <h2 class:list={HEADING}>{SUMMARY_COPY.nauseaHeading}</h2>
   {nauseaFailed ? (
     <p class:list={EMPTY}>{SUMMARY_COPY.nauseaFailed}</p>
   ) : nauseaView.days.length === 0 ? (

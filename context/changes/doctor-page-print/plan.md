@@ -241,19 +241,19 @@ None.
 
 #### Automated
 
-- [x] 1.1 "Before" captured for all 6 states from unmodified source (`git status --short src/` empty at capture time)
-- [x] 1.2 `shared-limited` returned 429 with `Retry-After: 60`; `shared-revoked` and `shared-not-found` returned 404
-- [x] 1.3 Every synthetic account deleted (harness exit code 0, each delete line "ok")
-- [x] 1.4 `npm run lint` passes (lints the new `.mjs`)
+- [x] 1.1 "Before" captured for all 6 states from unmodified source (`git status --short src/` empty at capture time) — 7a6f6a2
+- [x] 1.2 `shared-limited` returned 429 with `Retry-After: 60`; `shared-revoked` and `shared-not-found` returned 404 — 7a6f6a2
+- [x] 1.3 Every synthetic account deleted (harness exit code 0, each delete line "ok") — 7a6f6a2
+- [x] 1.4 `npm run lint` passes (lints the new `.mjs`) — 7a6f6a2
 
 ### Phase 2: Print view (`.paper` scope)
 
 #### Automated
 
-- [ ] 2.1 `npm test` passes, including the new print-scope cases in `summary.repo.test.ts`
-- [ ] 2.2 `npm run lint` and `npx astro check` pass
-- [ ] 2.3 `npm run build` passes; the built CSS contains the `.paper` rule inside `@media print` and the `@page` margin
-- [ ] 2.4 Colour scan and copy scan stay green with no new allow-list entry
+- [x] 2.1 `npm test` passes, including the new print-scope cases in `summary.repo.test.ts`
+- [x] 2.2 `npm run lint` and `npx astro check` pass
+- [x] 2.3 `npm run build` passes; the built CSS contains the `.paper` rule inside `@media print` and the `@page` margin
+- [x] 2.4 Colour scan and copy scan stay green with no new allow-list entry
 
 #### Manual
 

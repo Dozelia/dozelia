@@ -88,11 +88,13 @@ const SUMMARY_TOGGLE = cn(
 ---
 
 <AppShell title={SUMMARY_COPY.heading}>
-  <div class="bg-background text-foreground font-sans text-[17px] leading-relaxed">
+  <div class="paper bg-background text-foreground font-sans print:text-base print:leading-[1.45] text-[17px] leading-relaxed">
     <main class="@container mx-auto flex w-full max-w-[1120px] flex-col gap-5 px-4 py-6 md:px-8 md:py-10">
       <div class="flex flex-col gap-1">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">{SUMMARY_COPY.heading}</h1>
+          <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight print:text-[1.75rem]">
+            {SUMMARY_COPY.heading}
+          </h1>
           <div class="flex flex-wrap gap-3 print:hidden">
             <a
               href="/api/summary/export"
@@ -224,7 +226,7 @@ const SUMMARY_TOGGLE = cn(
         </div>
 
         <div class="flex flex-col gap-5">
-          <Alert variant="info" role="note">
+          <Alert variant="info" role="note" className="print:rounded-none print:border-[1.5px] print:border-foreground">
             <AlertDescription>
               <p>
                 <strong>{MEAL_PLAN_DISCLAIMER.heading}</strong> {MEAL_PLAN_DISCLAIMER.body}

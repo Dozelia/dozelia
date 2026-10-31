@@ -25,7 +25,9 @@ Unattended run. Questions the skills would have asked were answered with the "(R
 
 ## NEEDS HUMAN CHECK
 
-(filled during implementation)
+- 2.5 — Browser user: print preview of `/summary` (light and dark OS/app theme): dark text on white, mid-grey row dividers, a 1.5 px rule under each section heading, disclaimer in a square 1.5 px bordered note, no shell/buttons/share column. Also check html/body background with "Background graphics" on (plan-review F2, accepted risk).
+- 2.6 — Browser user: dark OS mode, open `/shared/<token>`, print preview: same sheet, meta box printed, no "Drukuj" button.
+- 2.7 — Browser user: greyscale print preview: section rules and disclaimer border stay visible.
 
 ## FOLLOW-UP
 
@@ -45,3 +47,4 @@ Unattended run. Questions the skills would have asked were answered with the "(R
 - implement — `.dev.vars` missing → copied from a sibling worktree's gitignored `.dev.vars` (same local Supabase); values not printed.
 - Phase 1 — before capture: 2026-11-01 (Europe/Warsaw), `git status --short src/` empty at capture time, dev server on 4381. 6 states captured; shared-limited 429 + `Retry-After: 60`; shared-revoked and shared-not-found 404; all synthetic accounts deleted (exit 0).
 - Phase 1 — `not-found`/`limited` use the malformed token `/shared/bad` (cheap, no RPC).
+- Phase 2 — gates: npm test (445), lint, astro check (0 errors), build all green; built CSS has `@media print{.paper{…}}` and `@page{margin:16mm}`. Deliberate break (`--foreground` weakened in global.css) turned "prints ink on white" red; restored via git checkout.
