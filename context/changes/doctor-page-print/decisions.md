@@ -65,3 +65,12 @@ Unattended run. Questions the skills would have asked were answered with the "(R
 - Note: running `npm run build` while the dev server is up corrupts Vite's dep cache (500s); dev server was restarted with `--force` afterwards.
 
 FOLLOW-UP: `scripts/smoke.mjs` timeline assertions (lines ~214-225 and ~394) are stale since S-48 (weight-timeline-r2); update to the new timeline markup in a separate slice.
+
+## Implementation review (10x-impl-review)
+
+- impl-review — Proceed after report → Triage findings now (lead's triage rule) — report at `reviews/impl-review.md`, verdict APPROVED (0 critical, 1 warning, 2 observations).
+- impl-review — F1 WARNING/LOW (success/destructive status notices print on the sheet with unscoped `--success`/`--destructive`) → Fix now — `print:hidden` via `className` on both notices in `summary.astro`, pinned by a repo test.
+- impl-review — F2 OBSERVATION (wrapper class order not prettier-sorted) → Skip — no matching class in lessons.md or another slice's review.
+- impl-review — F3 OBSERVATION (`@page` margin is global) → Skip — as planned; no matching class in lessons.md or another slice's review.
+- impl-review — Gates re-run after the fix: `npm test` 450 passed, `npm run lint` 0 errors, `npx astro check` 0 errors, `npm run build` ok (built CSS has the `.paper` print block and `@page{margin:16mm}`).
+- impl-review — Smoke (`BASE_URL=http://localhost:4381 npm run smoke`, dev server on 4381 restarted with `--force` after the build): all steps pass except the two known S-48 timeline steps (handled by the orchestrator, not counted against this slice); row 3.5 stays unticked. Dev server stopped afterwards.

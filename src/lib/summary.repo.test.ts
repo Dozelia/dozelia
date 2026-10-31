@@ -174,6 +174,11 @@ describe("print sheet", () => {
     }
   });
 
+  it("keeps the action status notices off the printed sheet", () => {
+    expect(page).toContain('<Alert variant="success" role={undefined} className="print:hidden">');
+    expect(page).toContain('<Alert variant="destructive" role={undefined} className="print:hidden">');
+  });
+
   it("has no dark: utility in the printed markup except the hidden revoke button", () => {
     expect(sections).not.toContain("dark:");
     expect(shared).not.toContain("dark:");

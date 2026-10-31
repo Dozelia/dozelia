@@ -115,12 +115,12 @@ const SUMMARY_TOGGLE = cn(
       </div>
 
       {success ? (
-        <Alert variant="success" role={undefined}>
+        <Alert variant="success" role={undefined} className="print:hidden">
           <AlertDescription className="text-card-foreground">{success}</AlertDescription>
         </Alert>
       ) : null}
       {error ? (
-        <Alert variant="destructive" role={undefined}>
+        <Alert variant="destructive" role={undefined} className="print:hidden">
           <AlertDescription className="text-card-foreground">{error}</AlertDescription>
         </Alert>
       ) : null}
