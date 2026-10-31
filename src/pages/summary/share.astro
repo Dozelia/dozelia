@@ -14,7 +14,7 @@ import {
 } from "@/lib/services/summary-share";
 import { createClient } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Check, Copy } from "lucide-react";
 
 export const prerender = false;
 
@@ -76,6 +76,19 @@ if ("redirect" in outcome) {
               {SHARE_COPY.linkLabel}
             </label>
             <Input id="share-link" type="text" readOnly value={outcome.url} className="h-12 font-mono text-[15px]" />
+            <button
+              type="button"
+              id="share-copy"
+              hidden
+              class:list={cn(buttonVariants({ size: "touch" }), "w-full")}
+              data-copied-label={SHARE_COPY.copied}
+              data-copied-status={SHARE_COPY.copiedStatus}
+            >
+              <Copy aria-hidden="true" data-copy-icon />
+              <Check aria-hidden="true" data-check-icon className="hidden" />
+              <span data-copy-label>{SHARE_COPY.copyLink}</span>
+            </button>
+            <p id="share-copy-status" role="status" class="sr-only"></p>
             <p class="text-muted-foreground text-[15px]">
               {SHARE_COPY.expiryLabel}: <strong class="text-foreground">{outcome.expiry}</strong>
             </p>
@@ -92,3 +105,46 @@ if ("redirect" in outcome) {
     </div>
   </AppShell>
 ) : null}
+
+<script>
+  // Enhancement only: without JavaScript or the clipboard API the button stays hidden and the read-only field is the fallback.
+  // The link is read from the field at click time and passed only to the clipboard; it is never stored, logged or sent.
+  const field = document.getElementById("share-link") as HTMLInputElement | null;
+  const button = document.getElementById("share-copy") as HTMLButtonElement | null;
+  const status = document.getElementById("share-copy-status");
+
+  function selectField() {
+    if (!field) return;
+    field.focus();
+    field.select();
+    field.setSelectionRange(0, field.value.length);
+  }
+
+  if (field && button && status) {
+    field.addEventListener("focus", selectField);
+
+    if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      button.hidden = false;
+      const label = button.querySelector("[data-copy-label]");
+      const checkIcon = button.querySelector("[data-check-icon]");
+      const copyIcon = button.querySelector("[data-copy-icon]");
+
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(field.value);
+        } catch {
+          selectField();
+          return;
+        }
+        if (label) label.textContent = button.dataset.copiedLabel ?? "";
+        checkIcon?.classList.remove("hidden");
+        copyIcon?.classList.add("hidden");
+        // Clear first, set in the next frame: a synchronous clear-and-set is coalesced and a second press would not be announced.
+        status.textContent = "";
+        requestAnimationFrame(() => {
+          status.textContent = button.dataset.copiedStatus ?? "";
+        });
+      });
+    }
+  }
+</script>
