@@ -1,10 +1,10 @@
 ---
 change_id: summary-share-revoke
 title: Summary share revoke
-status: impl_reviewed
+status: archived
 created: 2026-10-31
 updated: 2026-10-31
-archived_at: null
+archived_at: 2026-10-31T09:48:17Z
 ---
 
 ## Notes
