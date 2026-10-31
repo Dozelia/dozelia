@@ -1,0 +1,108 @@
+---
+import { Card } from "@/components/ui/card";
+import { DRUG_LABELS } from "@/lib/drugs";
+import { DOSE_HISTORY_COPY, DOSE_NAUSEA_COPY, SUMMARY_COPY, WEIGHT_LOG_COPY, nauseaCountLabel } from "@/lib/errors";
+import { formatDoseDate } from "@/lib/services/doses";
+import type { doseHistoryView } from "@/lib/services/doses";
+import type { nauseaDaysView } from "@/lib/services/nausea";
+import { formatWeightKg } from "@/lib/services/weights";
+import type { weightHistoryView } from "@/lib/services/weights";
+
+// The three summary cards, shared by the owner's /summary and the public /shared/<token> page.
+interface Props {
+  doseView: ReturnType<typeof doseHistoryView>;
+  nauseaCounts: Map<string, number> | null;
+  weightView: ReturnType<typeof weightHistoryView>;
+  nauseaView: ReturnType<typeof nauseaDaysView>;
+  dosesFailed: boolean;
+  weightsFailed: boolean;
+  nauseaFailed: boolean;
+  emptyCopy: { doses: string; weights: string; nausea: string };
+}
+
+const { doseView, nauseaCounts, weightView, nauseaView, dosesFailed, weightsFailed, nauseaFailed, emptyCopy } =
+  Astro.props;
+
+const EMPTY = "border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]";
+const LIST = "divide-border flex flex-col divide-y";
+const ROW = "py-2 text-[15px] first:pt-0 last:pb-0";
+---
+
+<Card className="rounded-xl p-5 shadow-none">
+  <h2 class="text-foreground mb-3 text-[15px] font-semibold">{DOSE_HISTORY_COPY.heading}</h2>
+  {dosesFailed ? (
+    <p class:list={EMPTY}>{SUMMARY_COPY.dosesFailed}</p>
+  ) : doseView.doses.length === 0 ? (
+    <p class:list={EMPTY}>{emptyCopy.doses}</p>
+  ) : (
+    <ol class:list={LIST}>
+      {doseView.doses.map((dose) => (
+        <li class:list={ROW}>
+          <div class="flex items-baseline justify-between gap-3">
+            <span class="text-foreground font-medium">{DRUG_LABELS[dose.drug]}</span>
+            <time datetime={dose.dose_date} class="text-muted-foreground">
+              {formatDoseDate(dose.dose_date)}
+            </time>
+          </div>
+          {nauseaCounts ? (
+            <p class="text-muted-foreground">
+              {(nauseaCounts.get(dose.id) ?? 0) > 0
+                ? nauseaCountLabel(nauseaCounts.get(dose.id) ?? 0)
+                : DOSE_NAUSEA_COPY.none}
+            </p>
+          ) : null}
+        </li>
+      ))}
+    </ol>
+  )}
+  {doseView.truncated && !dosesFailed ? (
+    <p class="text-muted-foreground mt-3 text-sm">{DOSE_HISTORY_COPY.truncated}</p>
+  ) : null}
+</Card>
+
+<Card className="rounded-xl p-5 shadow-none">
+  <h2 class="text-foreground mb-3 text-[15px] font-semibold">{SUMMARY_COPY.weightsHeading}</h2>
+  {weightsFailed ? (
+    <p class:list={EMPTY}>{SUMMARY_COPY.weightsFailed}</p>
+  ) : weightView.entries.length === 0 ? (
+    <p class:list={EMPTY}>{emptyCopy.weights}</p>
+  ) : (
+    <ol class:list={LIST}>
+      {weightView.entries.map((entry) => (
+        <li class:list={ROW}>
+          <div class="flex items-baseline justify-between gap-3">
+            <span class="text-foreground font-medium tabular-nums">{formatWeightKg(entry.weight_kg)}</span>
+            <time datetime={entry.entry_date} class="text-muted-foreground">
+              {formatDoseDate(entry.entry_date)}
+            </time>
+          </div>
+        </li>
+      ))}
+    </ol>
+  )}
+  {weightView.truncated && !weightsFailed ? (
+    <p class="text-muted-foreground mt-3 text-sm">{WEIGHT_LOG_COPY.truncated}</p>
+  ) : null}
+</Card>
+
+<Card className="rounded-xl p-5 shadow-none">
+  <h2 class="text-foreground mb-3 text-[15px] font-semibold">{SUMMARY_COPY.nauseaHeading}</h2>
+  {nauseaFailed ? (
+    <p class:list={EMPTY}>{SUMMARY_COPY.nauseaFailed}</p>
+  ) : nauseaView.days.length === 0 ? (
+    <p class:list={EMPTY}>{emptyCopy.nausea}</p>
+  ) : (
+    <ol class:list={LIST}>
+      {nauseaView.days.map((day) => (
+        <li class:list={ROW}>
+          <time datetime={day} class="text-foreground">
+            {formatDoseDate(day)}
+          </time>
+        </li>
+      ))}
+    </ol>
+  )}
+  {nauseaView.truncated && !nauseaFailed ? (
+    <p class="text-muted-foreground mt-3 text-sm">{SUMMARY_COPY.nauseaTruncated}</p>
+  ) : null}
+</Card>

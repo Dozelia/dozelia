@@ -3,23 +3,17 @@ import Layout from "@/layouts/Layout.astro";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { DRUG_LABELS } from "@/lib/drugs";
-import {
-  DOSE_HISTORY_COPY,
-  DOSE_NAUSEA_COPY,
-  SUMMARY_COPY,
-  WEIGHT_LOG_COPY,
-  errorMessage,
-  nauseaCountLabel,
-} from "@/lib/errors";
+import SummarySections from "@/components/SummarySections.astro";
+import { SHARE_COPY, SUMMARY_COPY, errorMessage } from "@/lib/errors";
 import { todayInWarsaw } from "@/lib/services/cycle";
 import { doseHistoryQuery, doseHistoryView, formatDoseDate } from "@/lib/services/doses";
 import { MEAL_PLAN_DISCLAIMER } from "@/lib/services/mealplan";
 import { loadNauseaCounts, nauseaDaysView, nauseaListQuery } from "@/lib/services/nausea";
-import { formatWeightKg, weightHistoryQuery, weightHistoryView } from "@/lib/services/weights";
+import { DEFAULT_SHARE_LIFETIME_DAYS, SHARE_LIFETIME_DAYS } from "@/lib/services/summary-share";
+import { weightHistoryQuery, weightHistoryView } from "@/lib/services/weights";
 import { createClient } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 
 const { user } = Astro.locals;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
@@ -72,9 +66,6 @@ if (supabase && user) {
 const FOCUS =
   "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring";
 const BACK = `text-primary hover:text-foreground inline-flex min-h-11 items-center gap-2 rounded-md font-semibold print:hidden ${FOCUS}`;
-const EMPTY = "border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]";
-const LIST = "divide-border flex flex-col divide-y";
-const ROW = "py-2 text-[15px] first:pt-0 last:pb-0";
 ---
 
 <Layout title={SUMMARY_COPY.heading} colorScheme="system">
@@ -117,83 +108,58 @@ const ROW = "py-2 text-[15px] first:pt-0 last:pb-0";
         </div>
       </div>
 
-      <Card className="rounded-xl p-5 shadow-none">
-        <h2 class="text-foreground mb-3 text-[15px] font-semibold">{DOSE_HISTORY_COPY.heading}</h2>
-        {dosesFailed ? (
-          <p class:list={EMPTY}>{SUMMARY_COPY.dosesFailed}</p>
-        ) : doseView.doses.length === 0 ? (
-          <p class:list={EMPTY}>{SUMMARY_COPY.dosesEmpty}</p>
-        ) : (
-          <ol class:list={LIST}>
-            {doseView.doses.map((dose) => (
-              <li class:list={ROW}>
-                <div class="flex items-baseline justify-between gap-3">
-                  <span class="text-foreground font-medium">{DRUG_LABELS[dose.drug]}</span>
-                  <time datetime={dose.dose_date} class="text-muted-foreground">
-                    {formatDoseDate(dose.dose_date)}
-                  </time>
-                </div>
-                {nauseaCounts ? (
-                  <p class="text-muted-foreground">
-                    {(nauseaCounts.get(dose.id) ?? 0) > 0
-                      ? nauseaCountLabel(nauseaCounts.get(dose.id) ?? 0)
-                      : DOSE_NAUSEA_COPY.none}
-                  </p>
-                ) : null}
-              </li>
-            ))}
-          </ol>
-        )}
-        {doseView.truncated && !dosesFailed ? (
-          <p class="text-muted-foreground mt-3 text-sm">{DOSE_HISTORY_COPY.truncated}</p>
-        ) : null}
-      </Card>
+      <SummarySections
+        doseView={doseView}
+        nauseaCounts={nauseaCounts}
+        weightView={weightView}
+        nauseaView={nauseaView}
+        dosesFailed={dosesFailed}
+        weightsFailed={weightsFailed}
+        nauseaFailed={nauseaFailed}
+        emptyCopy={{
+          doses: SUMMARY_COPY.dosesEmpty,
+          weights: SUMMARY_COPY.weightsEmpty,
+          nausea: SUMMARY_COPY.nauseaEmpty,
+        }}
+      />
 
-      <Card className="rounded-xl p-5 shadow-none">
-        <h2 class="text-foreground mb-3 text-[15px] font-semibold">{SUMMARY_COPY.weightsHeading}</h2>
-        {weightsFailed ? (
-          <p class:list={EMPTY}>{SUMMARY_COPY.weightsFailed}</p>
-        ) : weightView.entries.length === 0 ? (
-          <p class:list={EMPTY}>{SUMMARY_COPY.weightsEmpty}</p>
-        ) : (
-          <ol class:list={LIST}>
-            {weightView.entries.map((entry) => (
-              <li class:list={ROW}>
-                <div class="flex items-baseline justify-between gap-3">
-                  <span class="text-foreground font-medium tabular-nums">{formatWeightKg(entry.weight_kg)}</span>
-                  <time datetime={entry.entry_date} class="text-muted-foreground">
-                    {formatDoseDate(entry.entry_date)}
-                  </time>
-                </div>
-              </li>
-            ))}
-          </ol>
-        )}
-        {weightView.truncated && !weightsFailed ? (
-          <p class="text-muted-foreground mt-3 text-sm">{WEIGHT_LOG_COPY.truncated}</p>
-        ) : null}
-      </Card>
-
-      <Card className="rounded-xl p-5 shadow-none">
-        <h2 class="text-foreground mb-3 text-[15px] font-semibold">{SUMMARY_COPY.nauseaHeading}</h2>
-        {nauseaFailed ? (
-          <p class:list={EMPTY}>{SUMMARY_COPY.nauseaFailed}</p>
-        ) : nauseaView.days.length === 0 ? (
-          <p class:list={EMPTY}>{SUMMARY_COPY.nauseaEmpty}</p>
-        ) : (
-          <ol class:list={LIST}>
-            {nauseaView.days.map((day) => (
-              <li class:list={ROW}>
-                <time datetime={day} class="text-foreground">
-                  {formatDoseDate(day)}
-                </time>
-              </li>
-            ))}
-          </ol>
-        )}
-        {nauseaView.truncated && !nauseaFailed ? (
-          <p class="text-muted-foreground mt-3 text-sm">{SUMMARY_COPY.nauseaTruncated}</p>
-        ) : null}
+      <Card className="rounded-xl p-5 shadow-none print:hidden">
+        <h2 class="text-foreground mb-2 text-[15px] font-semibold">{SHARE_COPY.heading}</h2>
+        <p class="text-muted-foreground mb-4 text-[15px]">{SHARE_COPY.explanation}</p>
+        <form method="POST" action="/summary/share" class="flex flex-col gap-4">
+          <fieldset class="flex flex-col gap-2">
+            <legend class="text-foreground mb-2 text-[15px] font-semibold">{SHARE_COPY.lifetimeLegend}</legend>
+            <div class="grid grid-cols-3 gap-2">
+              {SHARE_LIFETIME_DAYS.map((days) => (
+                <label class="group border-input bg-card text-foreground hover:border-foreground not-has-[:checked]:hover:bg-secondary has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:outline-ring relative flex min-h-[52px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border px-2 py-3 text-base font-medium has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid">
+                  <input
+                    type="radio"
+                    name="lifetime_days"
+                    value={days}
+                    checked={days === DEFAULT_SHARE_LIFETIME_DAYS}
+                    required
+                    class="absolute inset-0 m-0 size-full min-h-[52px] cursor-pointer appearance-none opacity-0"
+                  />
+                  <Check aria-hidden="true" className="hidden size-5 shrink-0 group-has-[:checked]:block" />
+                  {SHARE_COPY.lifetimeOptions[String(days) as keyof typeof SHARE_COPY.lifetimeOptions]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label class="text-foreground flex cursor-pointer items-start gap-3 text-[15px]">
+            <input
+              type="checkbox"
+              name="consent"
+              value="1"
+              required
+              class="border-input accent-primary mt-0.5 size-6 shrink-0 cursor-pointer rounded"
+            />
+            {SHARE_COPY.consent}
+          </label>
+          <Button type="submit" size="touch" className="w-full">
+            {SHARE_COPY.submit}
+          </Button>
+        </form>
       </Card>
     </main>
   </div>

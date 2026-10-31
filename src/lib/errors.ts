@@ -31,6 +31,9 @@ export const ERROR_MESSAGES = {
   weight_range: "Podaj wartość od 30 do 300 kg.",
   nausea_invalid: "Nieprawidłowy wpis nudności.",
   nausea_save_failed: "Nie udało się zapisać nudności. Spróbuj ponownie.",
+  share_consent_required: "Zaznacz zgodę na udostępnienie podsumowania, aby utworzyć link.",
+  share_lifetime_invalid: "Wybierz, na ile dni link ma być ważny.",
+  share_failed: "Nie udało się utworzyć linku. Spróbuj ponownie.",
   email_required: "Podaj adres e-mail.",
   password_required: "Podaj hasło.",
   password_confirm_required: "Powtórz hasło.",
@@ -122,6 +125,37 @@ export const SUMMARY_COPY = {
   nauseaEmpty: "Nie masz zapisanych dni z nudnościami.",
   nauseaFailed: "Nie udało się wczytać dni z nudnościami.",
   nauseaTruncated: "Pokazujemy 90 najnowszych dni.",
+} as const;
+
+// Owner side of the share link (card on /summary and the created-link page).
+export const SHARE_COPY = {
+  heading: "Udostępnij lekarzowi",
+  explanation:
+    "Możesz utworzyć link do tego podsumowania, który lekarz otworzy bez konta. Lekarz zobaczy dawki, pomiary wagi i dni z nudnościami oraz datę ważności linku, także wpisy dodane już po utworzeniu linku. Nie zobaczy Twojego imienia, adresu e-mail ani innych danych konta. Każdy, kto ma link, może otworzyć podsumowanie do końca jego ważności. Linku nie można zakończyć wcześniej. Przestaje działać po upływie wybranego czasu albo po usunięciu konta.",
+  lifetimeLegend: "Jak długo link ma być ważny",
+  lifetimeOptions: { "1": "1 dzień", "7": "7 dni", "14": "14 dni" },
+  consent:
+    "Zgadzam się na udostępnienie mojego podsumowania, także wpisów dodanych później, każdemu, kto otworzy link, do czasu jego wygaśnięcia.",
+  submit: "Utwórz link",
+  createdHeading: "Link dla lekarza jest gotowy",
+  linkLabel: "Link do podsumowania",
+  expiryLabel: "Link działa do",
+  onceNote: "Link wyświetlamy tylko raz. Skopiuj go teraz, bo później nie będzie można go odczytać.",
+  back: "Wróć do podsumowania",
+} as const;
+
+// Doctor side: the public page opened from a share link. Facts only, no name or account data.
+export const SHARED_SUMMARY_COPY = {
+  heading: "Podsumowanie terapii pacjenta",
+  expiryLabel: "Link ważny do",
+  dosesEmpty: "Brak zapisanych dawek.",
+  weightsEmpty: "Brak zapisanych pomiarów wagi.",
+  nauseaEmpty: "Brak zapisanych dni z nudnościami.",
+  notFoundHeading: "Nie znaleziono podsumowania",
+  notFoundBody: "Ten link jest nieprawidłowy albo przestał być ważny.",
+  rateLimitedHeading: "Zbyt wiele zapytań",
+  rateLimitedBody: "Odczekaj minutę i otwórz link ponownie.",
+  unavailableBody: "Usługa jest chwilowo niedostępna. Spróbuj ponownie później.",
 } as const;
 
 // Column names and kind values of the summary CSV; the file is read by a Polish doctor.
