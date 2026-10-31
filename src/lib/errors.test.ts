@@ -383,7 +383,6 @@ describe("timeline copy", () => {
   it("pins the Polish wording", () => {
     expect(TIMELINE_COPY).toEqual({
       heading: "Oś czasu",
-      back: "Wróć do panelu",
       listHeading: "Wpisy dzień po dniu",
       empty: "Nie masz jeszcze żadnych wpisów.",
       failed: "Nie udało się wczytać osi czasu.",

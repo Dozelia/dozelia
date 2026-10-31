@@ -1,5 +1,5 @@
 ---
-import Layout from "@/layouts/Layout.astro";
+import AppShell from "@/layouts/AppShell.astro";
 import TimelineList from "@/components/TimelineList.astro";
 import WeightTrendChart from "@/components/WeightTrendChart.astro";
 import { TIMELINE_COPY, timelineSinceNote } from "@/lib/errors";
@@ -8,7 +8,6 @@ import { nauseaDaysView, nauseaListQuery } from "@/lib/services/nausea";
 import { buildTimeline } from "@/lib/services/timeline";
 import { weightHistoryQuery, weightHistoryView } from "@/lib/services/weights";
 import { createClient } from "@/lib/supabase";
-import { ArrowLeft } from "lucide-react";
 
 const { user } = Astro.locals;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
@@ -61,19 +60,11 @@ if (supabase && user) {
 }
 
 const oldestShown = timeline.days.at(-1)?.date;
-
-const FOCUS =
-  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring";
-const BACK = `text-primary hover:text-foreground inline-flex min-h-11 items-center gap-2 rounded-md font-semibold ${FOCUS}`;
 ---
 
-<Layout title={TIMELINE_COPY.heading} colorScheme="system">
-  <div class="bg-background text-foreground font-sans min-h-screen text-[17px] leading-relaxed">
+<AppShell title={TIMELINE_COPY.heading}>
+  <div class="bg-background text-foreground font-sans text-[17px] leading-relaxed">
     <main class="mx-auto grid w-full max-w-[720px] gap-5 px-4 py-6 md:px-8 md:py-10">
-      <a href="/dashboard" class:list={BACK}>
-        <ArrowLeft aria-hidden="true" className="size-5" />
-        {TIMELINE_COPY.back}
-      </a>
       <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">{TIMELINE_COPY.heading}</h1>
 
       {failed ? (
@@ -91,4 +82,4 @@ const BACK = `text-primary hover:text-foreground inline-flex min-h-11 items-cent
       )}
     </main>
   </div>
-</Layout>
+</AppShell>

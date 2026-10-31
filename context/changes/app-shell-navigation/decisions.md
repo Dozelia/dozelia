@@ -43,12 +43,29 @@ Unattended run. Questions the skills would have asked were answered with the "(R
 - implement P2 — Removed `select-none` from the Menu summary — the English copy scan reads it as the word "select"; it was cosmetic only. Not weakening the scan.
 - implement P2 — Added `print:block!` on the shell root — otherwise the 248 px grid column stays empty when printing at a wide paper width; part of the plan's "print: no navigation".
 
+- implement P3 — Exec mode → in this context — mechanical edits across 7 pages, checked by diff.
+- implement P3 — Evidence for 3.5: `<main>` text diff before/after (baseline/before vs baseline/after, same harness, 2026-10-31): only the removed "Wróć do panelu" line (weight, timeline, summary, profile, taper, taper-selected) and, on both dashboard states, the five link-row lines plus "Wyloguj się". The only other differences are the share expiry minute ("14:30" vs "14:36", clock at capture time) in `shared` and `summary-share-created` — not a wording change.
+- implement P3 — Evidence for 3.6: `home`, `signin`, `signup`, `confirm-email` page text identical; `shared` identical except that expiry minute; none contains "Główna nawigacja" (grep count 0 in the saved HTML).
+- implement P3 — Evidence for 3.7: every signed-in state has exactly 3 `aria-label="Główna nawigacja"` navs. `aria-current="page"` appears once per nav that contains the destination: dashboard, weight, timeline, summary and summary-share-created have 3 (menu, side nav, bottom bar; share page marks `/summary`); profile, taper and taper-selected have 2 because `/profile` and `/taper` are not bottom-bar tabs (plan: tabs are the first four destinations), so that nav correctly has no current link. Plan row wording ("one per nav") is read as "one per nav that lists the destination".
+- implement P3 — Evidence for 3.8: in all nine signed-in HTML captures the `<details>` holds all six hrefs and neither the `<details>` tag nor its content carries a `hidden` attribute.
+- implement P3 — Evidence for 3.9: `grep -rn min-h-screen` over the seven signed-in pages finds nothing (auth and `/shared/[token]` keep theirs, out of scope).
+- implement P3 — Evidence for 3.10: `npm run smoke` against the dev server (port 4399, local Supabase): "All smoke steps passed", incl. sign-out and account deletion.
+- implement P3 — `dashboard.astro` link row removal also made imports `Button`, `SUMMARY_COPY`, `TIMELINE_COPY`, `WEIGHT_LOG_COPY` unused → removed (lint). `FOCUS` constants unused after the back links went → removed from weight, timeline, profile (kept where still used).
+
 ## NEEDS HUMAN CHECK
+
+Browser-only rows (plan 3.11–3.15), untouched in Progress. Start: `npm run dev`, sign up on local Supabase, open each page.
+
+- 3.11 (browser user) — at 360 px width: header shows "Dozelia" + "Menu"; the bottom bar shows four labels "Panel / Dziennik wagi / Oś czasu / Podsumowanie dla lekarza", the long ones wrapping to two lines without horizontal overflow; the current tab has a top bar, primary colour and bold text; scroll to the end of a long page (dashboard) and confirm the last content is not hidden behind the bar.
+- 3.12 (browser user) — tap "Menu": panel with six links, the e-mail and "Wyloguj się"; the icon turns into X. Repeat with JavaScript disabled (it must still open and close). With JS on: press Escape in the open panel and confirm it closes and focus is on "Menu". Tab order: brand → Menu → panel links → page content → bottom bar. On a short page (e.g. empty weight log) confirm no vertical scrollbar appears beyond the viewport.
+- 3.13 (browser user) — at 860 px and wider: only the left side nav (248 px) is visible, no header or bottom bar; current page has the accent background and a 3 px primary bar on its left edge; the page h1 is 1.75rem (28 px); check in light and dark (OS setting).
+- 3.14 (browser user) — `/summary` print preview: no header, side nav or bottom bar and no empty left column.
+- 3.15 (native speaker) — read "Menu" (button label) and "Główna nawigacja" (aria-label of the three nav landmarks; the phone shows the panel nav and the bottom bar with the same label — accepted in plan review).
 
 (Filled in during implementation; see plan Progress manual rows.)
 
-- Native speaker — read "Menu" (Menu button label) and "Główna nawigacja" (aria-label of the nav landmarks, heard by screen readers).
-
 ## FOLLOW-UP
 
-(none yet)
+- FOLLOW-UP: `src/pages/auth/*.astro` and `src/pages/shared/[token].astro` keep a page-level `min-h-screen` wrapper; S-51/S-53 decide on them.
+- FOLLOW-UP: the `weight`/`timeline`/`summary`/`profile`/`taper` pages still wrap content in their own `div.bg-background` with the page font; S-48/S-52 can move that into the shell when they restyle.
+- FOLLOW-UP: `astro check` reports 15 hints in `context/design/redesign-round-2/` prototype files (pre-existing, not from this slice).
