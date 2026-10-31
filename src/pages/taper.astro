@@ -24,7 +24,15 @@ if (drugParam) {
 } else {
   const supabase = createClient(Astro.request.headers, Astro.cookies);
   if (supabase && Astro.locals.user) {
-    const { data: doseData } = await latestDoseQuery(supabase);
+    const { data: doseData, error: doseError } = await latestDoseQuery(supabase);
+    // No preselected drug is the deliberate fallback (no clinical figure depends on it); the failure is logged.
+    if (doseError) {
+      // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the page
+      console.error(`${Astro.url.pathname} doses lookup failed`, {
+        code: doseError.code,
+        message: doseError.message,
+      });
+    }
     const latestDose: Pick<Dose, "drug"> | null = doseData;
     selectedDrug = parseTaperDrug(latestDose?.drug ?? null);
   }
@@ -43,7 +51,7 @@ const doseOptions = selectedDrug ? [...TAPER_LADDERS_MG[selectedDrug]].reverse()
 
 <AppShell title="Plan zakończenia terapii">
   <div class="bg-background text-foreground font-sans text-[17px] leading-relaxed">
-    <main class="mx-auto grid w-full max-w-[720px] gap-5 px-4 py-6 md:px-8 md:py-10">
+    <main class="@container mx-auto flex w-full max-w-[720px] flex-col gap-5 px-4 py-6 md:px-8 md:py-10">
       <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">Plan zakończenia terapii</h1>
 
       <Alert variant="warning" role="note">

@@ -22,11 +22,20 @@ interface ProfileRow {
 }
 
 if (supabase && user) {
-  const { data } = await supabase
+  const { data, error: profileError } = await supabase
     .from("profiles")
     .select("weight, goal_weight, dietary_exclusions, doctor_advised_different_protein")
     .eq("id", user.id)
     .single();
+  // PGRST116 = no profile row yet: the expected empty-form case, not a failure. Any other error falls back to the
+  // empty form deliberately (no clinical figure depends on it) but is logged.
+  if (profileError && profileError.code !== "PGRST116") {
+    // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the page
+    console.error(`${Astro.url.pathname} profiles lookup failed`, {
+      code: profileError.code,
+      message: profileError.message,
+    });
+  }
   const row: ProfileRow | null = data;
   if (row) {
     weight = row.weight;
@@ -43,7 +52,7 @@ const deleteError = errorMessage(Astro.url.searchParams.get("delete_error"));
 
 <AppShell title="Profil">
   <div class="bg-background text-foreground font-sans text-[17px] leading-relaxed">
-    <main class="mx-auto grid w-full max-w-[720px] gap-5 px-4 py-6 md:px-8 md:py-10">
+    <main class="@container mx-auto flex w-full max-w-[720px] flex-col gap-5 px-4 py-6 md:px-8 md:py-10">
       <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">Profil</h1>
       <ProfileForm
         weight={weight}
@@ -56,7 +65,7 @@ const deleteError = errorMessage(Astro.url.searchParams.get("delete_error"));
       />
       <section
         aria-labelledby="danger-zone-heading"
-        class="border-destructive bg-card text-card-foreground grid gap-3.5 rounded-xl border-2 p-5"
+        class="mt-3 border-destructive bg-card text-card-foreground grid gap-3.5 rounded-xl border-2 p-5"
       >
         <h2
           id="danger-zone-heading"
