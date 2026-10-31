@@ -265,10 +265,10 @@ None.
 
 #### Automated
 
-- [x] 3.1 Status codes and privacy headers identical before and after for all shared states
-- [x] 3.2 `<main>` and `<body>` text identical before and after as sorted lines for all 6 states (exceptions listed in `decisions.md`)
-- [x] 3.3 `shared` HTML has no "Główna nawigacja", e-mail or "Dozelia"; not-found has no `role="alert"`; 429 has `role="alert"`
-- [x] 3.4 `npm test`, `npm run lint`, `npx astro check`, `npm run build` pass
+- [x] 3.1 Status codes and privacy headers identical before and after for all shared states — eb825ac
+- [x] 3.2 `<main>` and `<body>` text identical before and after as sorted lines for all 6 states (exceptions listed in `decisions.md`) — eb825ac
+- [x] 3.3 `shared` HTML has no "Główna nawigacja", e-mail or "Dozelia"; not-found has no `role="alert"`; 429 has `role="alert"` — eb825ac
+- [x] 3.4 `npm test`, `npm run lint`, `npx astro check`, `npm run build` pass — eb825ac
 - [ ] 3.5 `BASE_URL=http://localhost:4381 npm run smoke` passes
 
 #### Manual
