@@ -1,5 +1,6 @@
 ---
 import AppShell from "@/layouts/AppShell.astro";
+import EmptyState from "@/components/EmptyState.astro";
 import TimelineList from "@/components/TimelineList.astro";
 import WeightTrendChart from "@/components/WeightTrendChart.astro";
 import { TIMELINE_COPY, timelineSinceNote } from "@/lib/errors";
@@ -64,13 +65,11 @@ const oldestShown = timeline.days.at(-1)?.date;
 
 <AppShell title={TIMELINE_COPY.heading}>
   <div class="bg-background text-foreground font-sans text-[17px] leading-relaxed">
-    <main class="mx-auto grid w-full max-w-[720px] gap-5 px-4 py-6 md:px-8 md:py-10">
+    <main class="mx-auto grid w-full max-w-[920px] content-start gap-4 px-4 pt-5 pb-8 shell:gap-6 shell:p-8 shell:pb-12">
       <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">{TIMELINE_COPY.heading}</h1>
 
       {failed ? (
-        <p class="border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]">
-          {TIMELINE_COPY.failed}
-        </p>
+        <EmptyState>{TIMELINE_COPY.failed}</EmptyState>
       ) : (
         <>
           {timeline.since !== null && oldestShown ? (

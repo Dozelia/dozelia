@@ -1,0 +1,5 @@
+Oś czasu
+Waga w czasie
+Wykres pojawi się, gdy zapiszesz co najmniej dwa pomiary.
+Wpisy dzień po dniu
+Nie masz jeszcze żadnych wpisów.

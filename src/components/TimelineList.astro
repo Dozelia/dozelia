@@ -1,4 +1,6 @@
 ---
+import { Scale, Syringe, Waves } from "lucide-react";
+import EmptyState from "@/components/EmptyState.astro";
 import { Card } from "@/components/ui/card";
 import { DRUG_LABELS } from "@/lib/drugs";
 import { TIMELINE_COPY } from "@/lib/errors";
@@ -11,36 +13,57 @@ interface Props {
 }
 
 const { days } = Astro.props;
+
+const ENTRY = "flex items-center gap-3 py-2";
+const BADGE =
+  "bg-secondary text-secondary-foreground inline-flex size-9 shrink-0 items-center justify-center rounded-full";
 ---
 
 <Card className="rounded-xl p-5 shadow-none">
-  <h2 class="text-foreground mb-3 text-[15px] font-semibold">{TIMELINE_COPY.listHeading}</h2>
+  <h2 class="text-foreground mb-3 text-xl font-semibold">{TIMELINE_COPY.listHeading}</h2>
   {days.length === 0 ? (
-    <p class="border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]">
-      {TIMELINE_COPY.empty}
-    </p>
+    <EmptyState>{TIMELINE_COPY.empty}</EmptyState>
   ) : (
-    <ol class="divide-border flex flex-col divide-y">
+    <div class="grid gap-5">
       {days.map((day) => (
-        <li class="py-3 first:pt-0 last:pb-0">
-          <h3 class="text-foreground text-[15px] font-semibold">
+        <section aria-labelledby={`dzien-${day.date}`}>
+          <h3 id={`dzien-${day.date}`} class="text-foreground border-border border-b-2 pt-2.5 pb-1 text-base font-bold">
             <time datetime={day.date}>{formatDoseDate(day.date)}</time>
           </h3>
-          <ul class="text-muted-foreground mt-1 text-[15px]">
+          <ul class="text-[15px]">
             {day.doses.map((dose) => (
-              <li>
-                {TIMELINE_COPY.dose}: {DRUG_LABELS[dose.drug]}
+              <li class:list={[ENTRY]}>
+                <span class:list={[BADGE]}>
+                  <Syringe aria-hidden="true" className="size-4" />
+                </span>
+                <span>
+                  <b class="text-foreground font-bold">{TIMELINE_COPY.dose}:</b>{" "}
+                  <span class="text-muted-foreground">{DRUG_LABELS[dose.drug]}</span>
+                </span>
               </li>
             ))}
             {day.weightKg !== null ? (
-              <li class="tabular-nums">
-                {TIMELINE_COPY.weight}: {formatWeightKg(day.weightKg)}
+              <li class:list={[ENTRY]}>
+                <span class:list={[BADGE]}>
+                  <Scale aria-hidden="true" className="size-4" />
+                </span>
+                <span>
+                  <b class="text-foreground font-bold">{TIMELINE_COPY.weight}:</b>{" "}
+                  <span class="text-muted-foreground tabular-nums">{formatWeightKg(day.weightKg)}</span>
+                </span>
               </li>
             ) : null}
-            {day.nausea ? <li>{TIMELINE_COPY.nausea}</li> : null}
+            {day.nausea ? (
+              <li class:list={[ENTRY]}>
+                <span class:list={[BADGE]}>
+                  <Waves aria-hidden="true" className="size-4" />
+                </span>
+                <b class="text-foreground font-bold">{TIMELINE_COPY.nausea}</b>
+              </li>
+            ) : null}
           </ul>
-        </li>
+        </section>
       ))}
-    </ol>
+    </div>
   )}
 </Card>
