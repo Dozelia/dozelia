@@ -1,0 +1,158 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { buttonVariants } from "@/components/ui/button";
+import { APP_NAV, SHELL_COPY, isCurrentPath } from "@/lib/navigation";
+import { cn } from "@/lib/utils";
+import { CalendarRange, FileText, LayoutDashboard, ListOrdered, LogOut, Menu, Scale, User, X } from "lucide-react";
+
+interface Props {
+  title: string;
+  privateLink?: boolean;
+}
+
+const { title, privateLink = false } = Astro.props;
+const email = Astro.locals.user?.email;
+const pathname = Astro.url.pathname;
+
+const ICONS = {
+  "/dashboard": LayoutDashboard,
+  "/weight": Scale,
+  "/timeline": ListOrdered,
+  "/summary": FileText,
+  "/profile": User,
+  "/taper": CalendarRange,
+} as const;
+
+const items = APP_NAV.map((item) => ({
+  ...item,
+  Icon: ICONS[item.href as keyof typeof ICONS],
+  current: isCurrentPath(pathname, item.href),
+}));
+const tabs = items.filter((item) => item.tab);
+
+const FOCUS =
+  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring";
+const listLink = (current: boolean) =>
+  cn(
+    "flex min-h-12 items-center gap-3 rounded-md px-3 text-base font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+    current && "bg-sidebar-accent text-sidebar-accent-foreground font-bold shadow-[inset_3px_0_0_var(--primary)]",
+    FOCUS,
+  );
+const tabLink = (current: boolean) =>
+  cn(
+    "text-caption text-muted-foreground flex min-h-16 flex-1 flex-col items-center justify-center gap-1 px-1 text-center leading-tight font-semibold text-balance",
+    current && "text-primary font-bold shadow-[inset_0_3px_0_var(--primary)]",
+    FOCUS,
+  );
+const control = cn(
+  "min-h-11 px-3.5 text-base font-medium focus-visible:ring-0",
+  FOCUS,
+  "hover:bg-secondary hover:text-secondary-foreground dark:hover:bg-secondary",
+);
+const menuButton = cn(
+  buttonVariants({ variant: "outline" }),
+  control,
+  "cursor-pointer list-none [&::-webkit-details-marker]:hidden",
+);
+const signOutButton = cn(buttonVariants({ variant: "outline" }), control, "w-full justify-center");
+const brand = cn("text-primary rounded-md text-xl font-bold tracking-tight", FOCUS);
+---
+
+<Layout title={title} colorScheme="system" privateLink={privateLink}>
+  <div class="bg-background text-foreground flex min-h-screen flex-col font-sans print:block! shell:grid shell:grid-cols-[248px_minmax(0,1fr)]">
+    <header
+      data-shell-header
+      class="bg-card border-border sticky top-0 z-20 flex min-h-16 items-center justify-between gap-3 border-b px-4 print:hidden shell:hidden"
+    >
+      <a href="/dashboard" class:list={brand}>
+        Dozelia
+      </a>
+      <details data-shell-menu class="group">
+        <summary class:list={menuButton}>
+          <Menu aria-hidden="true" className="size-5 group-open:hidden" />
+          <X aria-hidden="true" className="hidden size-5 group-open:block" />
+          {SHELL_COPY.menu}
+        </summary>
+        <div class="bg-popover text-popover-foreground border-border shadow-elevation absolute top-full right-4 mt-2 grid w-[min(20rem,calc(100vw-2rem))] gap-3 rounded-xl border p-3">
+          <nav aria-label={SHELL_COPY.navLabel}>
+            <ul class="grid gap-1">
+              {items.map(({ href, label, Icon, current }) => (
+                <li>
+                  <a href={href} class:list={listLink(current)} aria-current={current ? "page" : undefined}>
+                    <Icon aria-hidden="true" className="size-5 shrink-0" />
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          {email && <p class="text-muted-foreground px-3 text-base break-all">{email}</p>}
+          <form method="POST" action="/api/auth/signout">
+            <button type="submit" class:list={signOutButton}>
+              <LogOut aria-hidden="true" className="size-5" />
+              Wyloguj się
+            </button>
+          </form>
+        </div>
+      </details>
+    </header>
+
+    <aside class="bg-sidebar border-sidebar-border sticky top-0 hidden h-screen flex-col gap-6 self-start border-r p-4 print:hidden shell:flex">
+      <a href="/dashboard" class:list={cn(brand, "px-3")}>
+        Dozelia
+      </a>
+      <nav aria-label={SHELL_COPY.navLabel}>
+        <ul class="grid gap-1">
+          {items.map(({ href, label, Icon, current }) => (
+            <li>
+              <a href={href} class:list={listLink(current)} aria-current={current ? "page" : undefined}>
+                <Icon aria-hidden="true" className="size-5 shrink-0" />
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="mt-auto grid gap-3">
+        {email && <p class="text-muted-foreground px-3 text-base break-all">{email}</p>}
+        <form method="POST" action="/api/auth/signout">
+          <button type="submit" class:list={signOutButton}>
+            <LogOut aria-hidden="true" className="size-5" />
+            Wyloguj się
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 flex-col shell:[&_h1]:text-[1.75rem]">
+      <div class="flex-1">
+        <slot />
+      </div>
+    </div>
+
+    <nav
+      aria-label={SHELL_COPY.navLabel}
+      class="bg-card border-border sticky bottom-0 z-20 flex border-t print:hidden shell:hidden"
+    >
+      {tabs.map(({ href, label, Icon, current }) => (
+        <a href={href} class:list={tabLink(current)} aria-current={current ? "page" : undefined}>
+          <Icon aria-hidden="true" className="size-[22px]" />
+          {label}
+        </a>
+      ))}
+    </nav>
+  </div>
+</Layout>
+
+<script>
+  // Enhancement only: the <details> opens and closes natively without JavaScript.
+  document.querySelectorAll<HTMLElement>("[data-shell-header]").forEach((header) => {
+    header.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      const menu = header.querySelector<HTMLDetailsElement>("details[data-shell-menu]");
+      if (!menu?.open) return;
+      menu.open = false;
+      menu.querySelector<HTMLElement>("summary")?.focus();
+    });
+  });
+</script>

@@ -119,7 +119,6 @@ export const SUMMARY_COPY = {
   generatedOn: "Wygenerowano",
   print: "Drukuj",
   download: "Pobierz CSV",
-  back: "Wróć do panelu",
   dosesEmpty: "Nie masz jeszcze zapisanych dawek.",
   dosesFailed: "Nie udało się wczytać dawek.",
   weightsHeading: "Pomiary wagi",
@@ -252,7 +251,6 @@ export function weightSaveErrorCode(error: { code?: string } | null | undefined)
 
 export const TIMELINE_COPY = {
   heading: "Oś czasu",
-  back: "Wróć do panelu",
   listHeading: "Wpisy dzień po dniu",
   empty: "Nie masz jeszcze żadnych wpisów.",
   failed: "Nie udało się wczytać osi czasu.",

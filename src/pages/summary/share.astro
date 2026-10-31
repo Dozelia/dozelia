@@ -1,5 +1,5 @@
 ---
-import Layout from "@/layouts/Layout.astro";
+import AppShell from "@/layouts/AppShell.astro";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -64,8 +64,8 @@ if ("redirect" in outcome) {
 ---
 
 {"url" in outcome ? (
-  <Layout title={SHARE_COPY.createdHeading} colorScheme="system" privateLink>
-    <div class="bg-background text-foreground font-sans min-h-screen text-[17px] leading-relaxed">
+  <AppShell title={SHARE_COPY.createdHeading} privateLink>
+    <div class="bg-background text-foreground font-sans text-[17px] leading-relaxed">
       <main class="mx-auto grid w-full max-w-[720px] gap-5 px-4 py-6 md:px-8 md:py-10">
         <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">{SHARE_COPY.createdHeading}</h1>
         <Card className="rounded-xl p-5 shadow-none">
@@ -83,5 +83,5 @@ if ("redirect" in outcome) {
         </a>
       </main>
     </div>
-  </Layout>
+  </AppShell>
 ) : null}

@@ -1,0 +1,7 @@
+Rejestracja
+E-mail
+Hasło
+Powtórz hasło
+Załóż konto
+Masz już konto?
+Zaloguj się

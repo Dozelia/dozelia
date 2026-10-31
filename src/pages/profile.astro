@@ -1,10 +1,10 @@
 ---
-import Layout from "@/layouts/Layout.astro";
+import AppShell from "@/layouts/AppShell.astro";
 import { errorMessage } from "@/lib/errors";
 import ProfileForm from "@/components/profile/ProfileForm";
 import DeleteAccountForm from "@/components/profile/DeleteAccountForm";
 import { createClient } from "@/lib/supabase";
-import { ArrowLeft, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 
 const { user } = Astro.locals;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
@@ -36,17 +36,13 @@ if (supabase && user) {
   }
 }
 
-const FOCUS =
-  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring";
-const BACK = `text-primary hover:text-foreground inline-flex min-h-11 items-center gap-2 rounded-md font-semibold ${FOCUS}`;
-
 const success = Astro.url.searchParams.get("success") === "1";
 const error = errorMessage(Astro.url.searchParams.get("error"));
 const deleteError = errorMessage(Astro.url.searchParams.get("delete_error"));
 ---
 
-<Layout title="Profil" colorScheme="system">
-  <div class="bg-background text-foreground font-sans min-h-screen text-[17px] leading-relaxed">
+<AppShell title="Profil">
+  <div class="bg-background text-foreground font-sans text-[17px] leading-relaxed">
     <main class="mx-auto grid w-full max-w-[720px] gap-5 px-4 py-6 md:px-8 md:py-10">
       <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">Profil</h1>
       <ProfileForm
@@ -71,12 +67,6 @@ const deleteError = errorMessage(Astro.url.searchParams.get("delete_error"));
         </h2>
         <DeleteAccountForm error={deleteError} client:load />
       </section>
-      <p>
-        <a href="/dashboard" class:list={BACK}>
-          <ArrowLeft aria-hidden="true" className="size-5" />
-          Wróć do panelu
-        </a>
-      </p>
     </main>
   </div>
-</Layout>
+</AppShell>
