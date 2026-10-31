@@ -1,0 +1,16 @@
+Profil
+Waga (kg)
+Waga docelowa (kg)
+Wykluczenia dietetyczne
+Nietolerancja laktozy
+Dieta wegetariańska
+Dieta wegańska
+Dieta bezglutenowa
+Mój lekarz zalecił inne spożycie białka (na przykład z powodu choroby nerek)
+Przechowujemy tę odpowiedź wyłącznie po to, aby ukryć cel białkowy. Możesz ją zmienić w dowolnym momencie.
+Zapisz profil
+Strefa niebezpieczna
+Trwale usuwa Twoje konto i wszystkie Twoje dane (profil, dziennik dawek). Tej operacji nie można cofnąć.
+Wpisz DELETE , aby potwierdzić
+Wpisz DELETE, aby potwierdzić.
+Usuń moje konto

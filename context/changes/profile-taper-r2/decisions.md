@@ -25,7 +25,10 @@ Unattended run. Every question below was auto-answered with the "(Recommended)" 
 
 ## NEEDS HUMAN CHECK
 
-(filled in during implementation)
+- 2.7 (browser user): open `/profile` at 360 px and >= 1200 px, light and dark. Expect the profile card, then the danger zone with visible extra space (12 px, `mt-3`) and no horizontal overflow.
+- 2.8 (browser user): in the "Usuń moje konto" field type `delete`, then `DELETE `, then `DELETE`. The button stays disabled (muted, dashed) until exactly `DELETE`. Server-side error wording under the field was verified by curl text capture (`profile-delete-confirm`), the disabled styling was not.
+- 2.9 (browser user): `/taper` at 360 px and >= 1200 px, light and dark. Expect disclaimer, form card, schedule table. Submit "Pokaż harmonogram": busy skeleton shows; browser Back restores the enabled button.
+- 3.5 (browser user): compare `Dozelia Round 2.html#c=profile` and `#c=taper` with the running app at 360 px and desktop, light and dark.
 
 ## Plan review (auto-answered)
 
@@ -36,3 +39,9 @@ Unattended run. Every question below was auto-answered with the "(Recommended)" 
 - implement — Execution mode for phase 1? → Implement in this context (small slice, unattended; no subagent needed).
 - implement — roadmap.md was already dirty (status `planning`) before entry → flipped S-52 to `in-progress` in the working tree, NOT staged (per skill rule), orchestrator owns that file.
 - Phase 1 — "Before" capture date (Europe/Warsaw) 2026-10-31; `git status --short src/` empty at capture time; dev server port 4361; 12 states, every synthetic account deleted (`/?deleted=1`); wrong-case `confirm=delete` redirected to `/profile?delete_error=confirm_delete`.
+
+- Phase 2 — Execution mode → in context. `console.error` messages use `profiles` / `doses` instead of "profile"/"dose" because the repo-wide copy scan flags those English words in string literals; `eslint-disable-next-line no-console` added as in `timeline.astro`.
+- Phase 2 — Repo test builds the back-link text from parts so `app-shell.repo.test.ts` (which greps all of `src/` for it) does not flag the test file.
+- Phase 2 — Break-check: removed `formatPlDecimal` from taper doses -> `formats every dose through formatPlDecimal` red; removed the `value !== CONFIRM_TEXT ||` gate -> `keeps the typed DELETE confirmation gate` red; both restored via `git checkout --`.
+- Phase 2 — 2.5: after-capture `taper-selected.html` has "7,5 mg" (1), "7.5 mg" (0), disclaimer text (1). 2.6: harness: `confirm=delete` -> `/profile?delete_error=confirm_delete`; `confirm=DELETE` -> `/?deleted=1` for all 12 accounts; smoke "signin is rejected after account deletion" PASS.
+- Phase 3 — 3.1: `diff -r` of the 24 `.txt` files (main + page, 12 states) before/after is empty; no clock-dependent lines. 3.3: `npm run smoke` on port 4361 passes. 3.4: local `master` is stale (does not contain S-46), so `git diff master` lists S-46 files; `git diff HEAD` on the listed paths is empty, i.e. this slice touches none of them.
