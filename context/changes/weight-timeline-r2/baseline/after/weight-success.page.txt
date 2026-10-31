@@ -1,0 +1,32 @@
+Dozelia
+Menu
+Panel
+Dziennik wagi
+Oś czasu
+Podsumowanie dla lekarza
+Profil
+Plan zakończenia terapii
+<EMAIL>
+Wyloguj się
+Dozelia
+Panel
+Dziennik wagi
+Oś czasu
+Podsumowanie dla lekarza
+Profil
+Plan zakończenia terapii
+<EMAIL>
+Wyloguj się
+Dziennik wagi
+Zapisano pomiar.
+Data pomiaru
+Waga (kg)
+Zapisz pomiar
+Waga w czasie
+Wykres pojawi się, gdy zapiszesz co najmniej dwa pomiary.
+Dziennik wagi
+Nie masz jeszcze zapisanych pomiarów.
+Panel
+Dziennik wagi
+Oś czasu
+Podsumowanie dla lekarza

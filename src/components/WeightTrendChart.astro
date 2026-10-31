@@ -83,14 +83,14 @@ const TILE = "bg-muted border-border rounded-lg border px-3 py-2.5";
         </div>
       </div>
       <div class="text-foreground grid grid-cols-2 gap-3 tabular-nums">
-        <p class:list={[TILE]}>
-          <span class="block text-xl font-bold">{formatWeightKg(chart.first.value)}</span>
-          <span class="text-muted-foreground block text-[15px]">{formatDoseDate(chart.first.date)}</span>
-        </p>
-        <p class:list={[TILE, "text-right"]}>
-          <span class="block text-xl font-bold">{formatWeightKg(chart.last.value)}</span>
-          <span class="text-muted-foreground block text-[15px]">{formatDoseDate(chart.last.date)}</span>
-        </p>
+        <div class:list={[TILE]}>
+          <p class="text-xl font-bold">{formatWeightKg(chart.first.value)}</p>
+          <p class="text-muted-foreground text-[15px]">{formatDoseDate(chart.first.date)}</p>
+        </div>
+        <div class:list={[TILE, "text-right"]}>
+          <p class="text-xl font-bold">{formatWeightKg(chart.last.value)}</p>
+          <p class="text-muted-foreground text-[15px]">{formatDoseDate(chart.last.date)}</p>
+        </div>
       </div>
       <figcaption class="text-muted-foreground text-sm">{caption}</figcaption>
     </figure>

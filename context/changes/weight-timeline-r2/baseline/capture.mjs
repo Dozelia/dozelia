@@ -61,7 +61,7 @@ const decode = (s) =>
     .replaceAll("&amp;", "&");
 
 const BLOCK =
-  /<\/?(p|div|li|ul|ol|h[1-6]|section|article|header|footer|main|nav|aside|form|table|thead|tbody|tr|td|th|details|summary|label|button|a|br|dl|dt|dd|fieldset|legend|figure|figcaption)\b[^>]*>/gi;
+  /<\/?(p|div|li|ul|ol|h[1-6]|section|article|header|footer|main|nav|aside|form|table|thead|tbody|tr|td|th|details|summary|label|button|a|br|dl|dt|dd|fieldset|legend|figure|figcaption)\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi;
 
 // One line per block element; e-mail and share token masked; dates kept.
 function strip(html, email) {
@@ -71,7 +71,7 @@ function strip(html, email) {
       .replace(/<style[\s\S]*?<\/style>/gi, " ")
       .replace(/<svg[\s\S]*?<\/svg>/gi, " ")
       .replace(BLOCK, "\n")
-      .replace(/<[^>]*>/g, " "),
+      .replace(/<(?:"[^"]*"|'[^']*'|[^>"'])*>/g, " "),
   )
     .replaceAll(email, "<EMAIL>")
     .replace(/\/shared\/[A-Za-z0-9_-]{16,}/g, "/shared/<TOKEN>");

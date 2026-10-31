@@ -281,10 +281,10 @@ None. No database or API change; token values change in place.
 
 #### Automated
 
-- [x] 2.1 `npm test` passes, including `contrast.test.ts`, `chart-tokens.repo.test.ts` and the new `trend-chart.test.ts` cases
-- [x] 2.2 Weakening check: temporarily setting light `--chart-axis` to `oklch(0.7 0.02 205)` makes `chart-tokens.repo.test.ts` fail (recorded in `decisions.md`, then reverted)
-- [x] 2.3 `npm run lint` and `npx astro check` pass
-- [x] 2.4 `npm run build` completes
+- [x] 2.1 `npm test` passes, including `contrast.test.ts`, `chart-tokens.repo.test.ts` and the new `trend-chart.test.ts` cases — 1e022cb
+- [x] 2.2 Weakening check: temporarily setting light `--chart-axis` to `oklch(0.7 0.02 205)` makes `chart-tokens.repo.test.ts` fail (recorded in `decisions.md`, then reverted) — 1e022cb
+- [x] 2.3 `npm run lint` and `npx astro check` pass — 1e022cb
+- [x] 2.4 `npm run build` completes — 1e022cb
 
 #### Manual
 
@@ -294,10 +294,10 @@ None. No database or API change; token values change in place.
 
 #### Automated
 
-- [ ] 3.1 `<main>` and `<body>` text identical before/after for all 7 states (`diff -r` empty)
-- [ ] 3.2 Chart HTML in `weight-three` and `timeline-full` contains both `aria-hidden` SVGs, three axis tick labels using `fill-chart-axis`, three `stroke-chart-grid` lines and the unchanged figcaption
-- [ ] 3.3 `npm test` passes (colour scan and copy scan cover the new and changed files)
-- [ ] 3.4 `npm run lint`, `npx astro check` and `npm run build` pass
+- [x] 3.1 `<main>` and `<body>` text identical before/after for all 7 states (`diff -r` empty)
+- [x] 3.2 Chart HTML in `weight-three` and `timeline-full` contains both `aria-hidden` SVGs, three axis tick labels using `fill-chart-axis`, three `stroke-chart-grid` lines and the unchanged figcaption
+- [x] 3.3 `npm test` passes (colour scan and copy scan cover the new and changed files)
+- [x] 3.4 `npm run lint`, `npx astro check` and `npm run build` pass
 
 #### Manual
 
