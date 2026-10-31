@@ -285,13 +285,13 @@ None. No data or schema change.
 
 #### Automated
 
-- [x] 3.1 After capture exits 0 on the same Warsaw date, every account deleted
-- [x] 3.2 `compare.mjs before after` exits 0: sorted `<main>` lines identical in all 14 states
-- [x] 3.3 Figure lines (cycle day, next dose, overdue, missed, protein grams, basis, meals) identical, listed in decisions.md
-- [x] 3.4 After HTML: section order increasing and no notice inside `<details>` in any state
-- [x] 3.5 `<body>` text outside `<main>` identical before/after in every state
-- [x] 3.6 `npm run smoke` passes against port 4331
-- [x] 3.7 `npm test`, `npm run lint`, `npx astro check`, `npm run build` green on the final tree
+- [x] 3.1 After capture exits 0 on the same Warsaw date, every account deleted — abe0d14
+- [x] 3.2 `compare.mjs before after` exits 0: sorted `<main>` lines identical in all 14 states — abe0d14
+- [x] 3.3 Figure lines (cycle day, next dose, overdue, missed, protein grams, basis, meals) identical, listed in decisions.md — abe0d14
+- [x] 3.4 After HTML: section order increasing and no notice inside `<details>` in any state — abe0d14
+- [x] 3.5 `<body>` text outside `<main>` identical before/after in every state — abe0d14
+- [x] 3.6 `npm run smoke` passes against port 4331 — abe0d14
+- [x] 3.7 `npm test`, `npm run lint`, `npx astro check`, `npm run build` green on the final tree — abe0d14
 
 #### Manual
 
