@@ -250,10 +250,10 @@ None.
 
 #### Automated
 
-- [x] 2.1 `npm test` passes, including the new print-scope cases in `summary.repo.test.ts`
-- [x] 2.2 `npm run lint` and `npx astro check` pass
-- [x] 2.3 `npm run build` passes; the built CSS contains the `.paper` rule inside `@media print` and the `@page` margin
-- [x] 2.4 Colour scan and copy scan stay green with no new allow-list entry
+- [x] 2.1 `npm test` passes, including the new print-scope cases in `summary.repo.test.ts` — 945b5b1
+- [x] 2.2 `npm run lint` and `npx astro check` pass — 945b5b1
+- [x] 2.3 `npm run build` passes; the built CSS contains the `.paper` rule inside `@media print` and the `@page` margin — 945b5b1
+- [x] 2.4 Colour scan and copy scan stay green with no new allow-list entry — 945b5b1
 
 #### Manual
 
@@ -265,10 +265,10 @@ None.
 
 #### Automated
 
-- [ ] 3.1 Status codes and privacy headers identical before and after for all shared states
-- [ ] 3.2 `<main>` and `<body>` text identical before and after as sorted lines for all 6 states (exceptions listed in `decisions.md`)
-- [ ] 3.3 `shared` HTML has no "Główna nawigacja", e-mail or "Dozelia"; not-found has no `role="alert"`; 429 has `role="alert"`
-- [ ] 3.4 `npm test`, `npm run lint`, `npx astro check`, `npm run build` pass
+- [x] 3.1 Status codes and privacy headers identical before and after for all shared states
+- [x] 3.2 `<main>` and `<body>` text identical before and after as sorted lines for all 6 states (exceptions listed in `decisions.md`)
+- [x] 3.3 `shared` HTML has no "Główna nawigacja", e-mail or "Dozelia"; not-found has no `role="alert"`; 429 has `role="alert"`
+- [x] 3.4 `npm test`, `npm run lint`, `npx astro check`, `npm run build` pass
 - [ ] 3.5 `BASE_URL=http://localhost:4381 npm run smoke` passes
 
 #### Manual

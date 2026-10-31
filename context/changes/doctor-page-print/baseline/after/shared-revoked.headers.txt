@@ -1,0 +1,5 @@
+status: 404
+x-robots-tag: noindex, nofollow
+cache-control: no-store
+referrer-policy: no-referrer
+retry-after: -

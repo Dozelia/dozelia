@@ -28,6 +28,9 @@ Unattended run. Questions the skills would have asked were answered with the "(R
 - 2.5 — Browser user: print preview of `/summary` (light and dark OS/app theme): dark text on white, mid-grey row dividers, a 1.5 px rule under each section heading, disclaimer in a square 1.5 px bordered note, no shell/buttons/share column. Also check html/body background with "Background graphics" on (plan-review F2, accepted risk).
 - 2.6 — Browser user: dark OS mode, open `/shared/<token>`, print preview: same sheet, meta box printed, no "Drukuj" button.
 - 2.7 — Browser user: greyscale print preview: section rules and disclaimer border stay visible.
+- 3.6 — Browser user: `/shared/<token>` at 360 px and desktop, light and dark: meta box (expiry, generated date, printer-icon "Drukuj"), disclaimer, three section cards; no horizontal scroll.
+- 3.7 — Browser user: `/shared/bad` (info notice), the rate-limited page after ~30 quick reloads (solid warning notice with icon) and the 503 page (destructive notice; not reachable locally) at 360 px, light and dark.
+- 3.8 — Screen-reader user: not-found page does not announce an alert; the 429 page does (HTML-verified: not-found has no `role="alert"`, 429 has one).
 
 ## FOLLOW-UP
 
@@ -48,3 +51,17 @@ Unattended run. Questions the skills would have asked were answered with the "(R
 - Phase 1 — before capture: 2026-11-01 (Europe/Warsaw), `git status --short src/` empty at capture time, dev server on 4381. 6 states captured; shared-limited 429 + `Retry-After: 60`; shared-revoked and shared-not-found 404; all synthetic accounts deleted (exit 0).
 - Phase 1 — `not-found`/`limited` use the malformed token `/shared/bad` (cheap, no RPC).
 - Phase 2 — gates: npm test (445), lint, astro check (0 errors), build all green; built CSS has `@media print{.paper{…}}` and `@page{margin:16mm}`. Deliberate break (`--foreground` weakened in global.css) turned "prints ink on white" red; restored via git checkout.
+
+## Phase 3 — before/after proof (baseline/before vs baseline/after, 6 states)
+
+- Status codes and `.headers.txt` identical for all shared states (200/404/404/404/429 with `Retry-After: 60`; `noindex, nofollow`, `no-store`, `no-referrer`).
+- `<main>` and `<body>` text compared as sorted lines: identical for `summary`, `shared-revoked`, `shared-not-found`, `shared-limited`. Only difference: clock-minute line "Link ważny do: 8 listopada 2026 00:03" → "… 00:07" in `shared` and `shared-empty` (expiry = capture time + 7 days).
+- By design (line order on `shared` / `shared-empty`): meta box before the disclaimer; expiry line before "Wygenerowano".
+- `shared` HTML: no "Główna nawigacja", e-mail or "Dozelia"; not-found HTML has no `role="alert"`; 429 HTML has it.
+- 503 state not captured live (see planning decision); pinned by repo test (`MESSAGES.unavailable` → `heading` + `unavailableBody`, status 503).
+- Design choice: the meta box holds both label/value rows and the "Drukuj" button in one bordered flex row (as the prototype `.sh-meta`).
+- Deliberate break (429 → 428) turned the "answers 404, 429 …" test red; restored via git checkout.
+- 3.5 smoke: all share/print-related steps pass; 2 steps FAIL — "timeline lists doses and the nausea day" and "timeline lists the weight entry" (`scripts/smoke.mjs:214-225, :394` still expect pre-S-48 timeline markup "Dawka: Mounjaro", "Dzień z nudnościami", "Waga: 82,5 kg"; `src/pages/timeline.astro` is untouched by this slice). Row 3.5 left UNTICKED.
+- Note: running `npm run build` while the dev server is up corrupts Vite's dep cache (500s); dev server was restarted with `--force` afterwards.
+
+FOLLOW-UP: `scripts/smoke.mjs` timeline assertions (lines ~214-225 and ~394) are stale since S-48 (weight-timeline-r2); update to the new timeline markup in a separate slice.

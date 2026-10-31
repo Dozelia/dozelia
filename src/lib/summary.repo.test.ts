@@ -34,6 +34,39 @@ describe("shared summary page", () => {
     expect(shared).toContain("no-store");
     expect(shared).toContain("no-referrer");
   });
+
+  it("checks the rate limit before the token format and the database", () => {
+    const limit = shared.indexOf("checkShareRateLimit(env.SHARE_RATE_LIMITER");
+    expect(limit).toBeGreaterThan(-1);
+    expect(limit).toBeLessThan(shared.indexOf("isValidShareToken(token)"));
+    expect(limit).toBeLessThan(shared.indexOf('rpc("shared_summary"'));
+  });
+
+  it("answers 404, 429 with Retry-After, and 503", () => {
+    expect(shared).toContain("Astro.response.status = 404");
+    expect(shared).toContain("Astro.response.status = 429");
+    expect(shared).toContain('headers.set("Retry-After", "60")');
+    expect(shared).toContain("Astro.response.status = 503");
+  });
+
+  it("maps each outcome to its copy constants and notice", () => {
+    expect(shared).toMatch(
+      /not_found:\s*{\s*heading: SHARED_SUMMARY_COPY\.notFoundHeading,\s*body: SHARED_SUMMARY_COPY\.notFoundBody,\s*variant: "info",\s*role: undefined,/,
+    );
+    expect(shared).toMatch(
+      /limited:\s*{\s*heading: SHARED_SUMMARY_COPY\.rateLimitedHeading,\s*body: SHARED_SUMMARY_COPY\.rateLimitedBody,\s*variant: "warning",\s*role: "alert",/,
+    );
+    expect(shared).toMatch(
+      /unavailable:\s*{\s*heading: SHARED_SUMMARY_COPY\.heading,\s*body: SHARED_SUMMARY_COPY\.unavailableBody,\s*variant: "destructive",\s*role: "alert",/,
+    );
+  });
+
+  it("shows no brand line, account data or navigation", () => {
+    expect(shared).not.toContain("Dozelia");
+    expect(shared).not.toContain("Astro.locals");
+    expect(shared).not.toMatch(/\bemail\b/i);
+    expect(shared).not.toContain("AppShell");
+  });
 });
 
 // The owner page lists links without ever showing a URL, token or hash (only the hash is stored).
