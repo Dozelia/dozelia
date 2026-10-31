@@ -1,0 +1,56 @@
+Dozelia
+svg]:px-3 min-h-11 px-3.5 text-base font-medium focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring hover:bg-secondary hover:text-secondary-foreground dark:hover:bg-secondary cursor-pointer list-none [&::-webkit-details-marker]:hidden"> Menu
+Panel
+Dziennik wagi
+Oś czasu
+Podsumowanie dla lekarza
+Profil
+Plan zakończenia terapii
+<EMAIL>
+svg]:px-3 min-h-11 px-3.5 text-base font-medium focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring hover:bg-secondary hover:text-secondary-foreground dark:hover:bg-secondary w-full justify-center"> Wyloguj się
+Dozelia
+Panel
+Dziennik wagi
+Oś czasu
+Podsumowanie dla lekarza
+Profil
+Plan zakończenia terapii
+<EMAIL>
+svg]:px-3 min-h-11 px-3.5 text-base font-medium focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring hover:bg-secondary hover:text-secondary-foreground dark:hover:bg-secondary w-full justify-center"> Wyloguj się
+Panel
+Witaj, <EMAIL>
+Lek
+Ozempic
+Dzień 1 / 7
+Termin następnej dawki: sob., 7 lis
+Popraw tę dawkę
+Lek
+Ozempic
+Mounjaro
+Wegovy
+Data dawki
+Zapisz zmiany
+Tylko informacyjnie — to nie jest porada medyczna. Ten plan posiłków nie zastępuje porady dietetyka ani lekarza. Propozycje posiłków według fazy cyklu mają charakter ogólny i nie zostały zweryfikowane przez dietetyka. Stosuj się do zaleceń lekarza, który przepisał lek, oraz dietetyka.
+Nie pokazujemy celu białkowego ani propozycji posiłków opartych na białku przy masie ciała poniżej 50 kg. Porozmawiaj z lekarzem lub dietetykiem o tym, ile białka jest dla Ciebie odpowiednie.
+Lek
+Ozempic
+Mounjaro
+Wegovy
+Data dawki
+Zapisz kolejną dawkę
+Historia dawek
+Ozempic 31 października 2026
+Brak zapisanych nudności po dawce
+Popraw tę dawkę
+Lek
+Ozempic
+Mounjaro
+Wegovy
+Data dawki
+Zapisz zmiany
+Usuń
+Usuń dawkę: Ozempic, 31 października 2026
+Panel
+Dziennik wagi
+Oś czasu
+Podsumowanie dla lekarza

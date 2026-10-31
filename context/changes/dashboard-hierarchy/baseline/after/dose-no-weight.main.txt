@@ -1,0 +1,34 @@
+Panel
+Witaj, <EMAIL>
+Lek
+Ozempic
+Mounjaro
+Wegovy
+Data dawki
+Zapisz kolejną dawkę
+Lek
+Ozempic
+Dzień 1 / 7
+Termin następnej dawki: sob., 7 lis
+Popraw tę dawkę
+Lek
+Ozempic
+Mounjaro
+Wegovy
+Data dawki
+Zapisz zmiany
+Ustaw swoją wagę w
+profilu
+i zobacz cel białkowy oraz plan posiłków.
+Historia dawek
+Ozempic 31 października 2026
+Brak zapisanych nudności po dawce
+Popraw tę dawkę
+Lek
+Ozempic
+Mounjaro
+Wegovy
+Data dawki
+Zapisz zmiany
+Usuń
+Usuń dawkę: Ozempic, 31 października 2026
