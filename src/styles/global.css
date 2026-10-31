@@ -160,3 +160,24 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Print sheet: the summary prints dark on white whatever the theme, with mid-grey rules that survive greyscale printers. */
+@page {
+  margin: 16mm;
+}
+
+@media print {
+  .paper {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.18 0.01 205);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.18 0.01 205);
+    --muted: oklch(0.96 0.004 95);
+    --muted-foreground: oklch(0.36 0.01 205);
+    --border: oklch(0.55 0.01 205);
+    --input: oklch(0.55 0.01 205);
+    --primary: oklch(0.18 0.01 205);
+    --info: oklch(0.18 0.01 205);
+    --ring: oklch(0.18 0.01 205);
+  }
+}
