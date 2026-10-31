@@ -1,10 +1,10 @@
 ---
 change_id: summary-share-r2
 title: Summary, share card, active-link list and created-link page in the new design
-status: impl_reviewed
+status: archived
 created: 2026-10-31
 updated: 2026-10-31
-archived_at: null
+archived_at: 2026-10-31T22:42:13Z
 ---
 
 ## Notes
