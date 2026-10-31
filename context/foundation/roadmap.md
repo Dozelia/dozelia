@@ -9,7 +9,7 @@ main_goal: quality
 top_blocker: decisions
 milestone_id: trends-and-sharing
 milestone_seq: 11
-milestone_status: open
+milestone_status: done
 ---
 
 # Roadmap: Dozelia
@@ -20,7 +20,7 @@ milestone_status: open
 
 ## Milestone
 
-**M-11: Trends and sharing** — Status: open
+**M-11: Trends and sharing** — Status: done
 
 - **Intent:** Make the data M-10 collected easier to read and easier to take to a doctor: the weight history gets a trend chart, doses, weight and nausea days can be seen together, and the user can export or share them without printing.
 - **Source materials:** user description (anchors below). The PRD has no requirement for any of these (see Open Roadmap Questions 13 and 16); the nearest are FR-007, FR-009 and the M-10 `/summary` page.
@@ -216,6 +216,7 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 - **M-8: Dose history** (`dose-history`) — closed 2026-10-12. Every saved dose is now reachable: the dashboard lists the newest 52 doses (S-29), and the owner can correct (S-30) or delete (S-31, behind a second tap) any listed dose, with the cycle day, next-dose-due and meal plan still derived from whichever dose is the latest. No migration was needed. The live checks for S-31 (smoke run and curl rows) were skipped, so its new smoke steps have never been executed, and browser and native-speaker checks for S-29 to S-31 still need a human.
 - **M-9: Small cleanups** (`small-cleanups`) — closed 2026-10-12. The tapering page shows doses with a pl-PL decimal comma (S-32) and the unused `LibBadge.astro` is deleted (S-33). The shared site header and the dose-history polish were parked, not delivered, because they wait on the user's decision and browser checks. S-32's browser and curl checks (rows 1.6–1.9) still need a human, and the local smoke test was not run.
 - **M-10: Weight and symptom log** (`weight-and-symptom-log`) — closed 2026-10-13. The dose journal now connects to outcomes: the user keeps a weight history with the change since the previous entry on a new `/weight` page (S-36), the protein target follows the latest logged weight with the profile weight as fallback and the existing limits unchanged (S-37), "nausea today" is saved per day and pre-selects the light meal plan on return (S-38), each dose in the history shows the nausea days that followed it (S-39), and a printable `/summary` page collects doses, weight and nausea days for a doctor (S-40). Two migrations (`20261012140000_create_weight_entries`, `20261012150000_create_nausea_days`) reach production only by a human step, until then the new data shows an error or falls back softly. Browser checks (S-36 3.6, S-37 2.8, S-38 3.6, S-39 2.7, S-40 2.7 and 2.8) and a native-speaker read of the new Polish strings still need a human; the summary page renders the meal-plan disclaimer, whose body names a meal plan, and needs a summary-specific, clinician-reviewed wording decision. CSV export and other symptoms stay parked.
+- **M-11: Trends and sharing** (`trends-and-sharing`) — closed 2026-10-31. The data M-10 collected is now easier to read and to take to a doctor: a weight trend chart with its own colour tokens and neutral wording (S-41), a CSV download of doses, weight and nausea days (S-42), a combined date-ordered timeline (S-43), and a time-limited, read-only share link that a doctor opens without an account (S-44) with a list of active links and early revoke (S-45). Sharing was allowed on 2026-10-14 under written guardrails (1, 7 or 14 days, facts only, hashed token, database-set expiry, rate limit, explicit consent). Not yet done by a human: the privacy notice update, the data-protection impact assessment and legal review before the share link reaches production (Open Roadmap Question 8); the three share-link migrations (`20261015120000`, `20261031120000`, plus M-10's two) and `wrangler deploy` for the rate-limit binding; browser checks and a native-speaker read of all new Polish strings for S-41 to S-45; a clean `supabase db reset` run for S-45 row 1.1. PDF export, other symptoms, injection-site log and missed-dose guidance stay parked.
 
 ## Done
 
