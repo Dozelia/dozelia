@@ -304,6 +304,19 @@ describe("share copy", () => {
     expect(SHARE_COPY.creating).toBe("Tworzenie linku...");
   });
 
+  // Native-speaker read of these three new strings is pending (S-50).
+  it("pins the copy-link button wording", () => {
+    expect({
+      copyLink: SHARE_COPY.copyLink,
+      copied: SHARE_COPY.copied,
+      copiedStatus: SHARE_COPY.copiedStatus,
+    }).toEqual({
+      copyLink: "Kopiuj link",
+      copied: "Skopiowano",
+      copiedStatus: "Link skopiowany do schowka.",
+    });
+  });
+
   it("keeps the truncation note in step with the list cap", () => {
     expect(SHARE_COPY.activeTruncated).toContain(String(ACTIVE_SHARE_LIST_LIMIT));
   });
