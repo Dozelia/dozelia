@@ -61,3 +61,13 @@ FOLLOW-UP: Owner-side "Link działa do" vs doctor-side "Link ważny do" label mi
 - 3.2 — Anyone with a working local Supabase (`npx supabase stop && npx supabase start`, then `npm run build && npm run preview -- --port 4321` with `.env`/`.dev.vars` from `supabase status`): sign up account A and B; A creates two links; `/summary` HTML for A lists both with created/lifetime/expiry and contains no `/shared/` and no 64-hex string; A posts link 1's `share_id` to `/api/summary/shares/revoke` → 302 `/summary?success=share_revoked`; anonymous `/shared/<token 1>` → 404, same body as an unknown token, `Cache-Control: no-store`; `/shared/<token 2>` → 200; link 1 gone from the list; B posting link 2's id → 302 `?error=share_not_active` and link 2 still 200; repeat end of link 1 → `share_not_active`; garbage id → `share_invalid`; anonymous POST changes nothing (`not_signed_in`).
 - 3.3 — Browser user: `/summary` share card with two active links at ~375 px, light and dark: list readable, "Zakończ link" toggle and the destructive confirm button usable by keyboard with visible focus, green success alert after ending.
 - 3.4 — Native Polish speaker: `SHARE_COPY.explanation` and `SHARE_COPY.consent` (changed), new `SHARE_COPY` keys `activeHeading`, `activeEmpty`, `activeTruncated`, `activeFailed`, `createdLabel`, `lifetimeLabel`, `revokeToggle`, `revokeConfirm` ("Zakończ link z dnia" + date), `revokeNote`; `ERROR_MESSAGES` `share_invalid`, `share_not_active`, `share_revoke_failed`; `SUCCESS_MESSAGES.share_revoked`. Legal reviewer: the changed `explanation` and `consent` before production.
+- implement — Phase 4 smoke (4.1, 4.2) → steps written in `scripts/smoke.mjs` (second link, list without URL and with 2 rows, end the first via its `share_id` = last row, ended link 404 + `no-store`, other link 200, post-deletion check now uses link 2) but NOT run: same blocked local gateway as 3.2. Syntax (`node --check`) and Prettier pass. 4.3 full local gate run and green: lint, 385 unit tests, `astro check` 0 errors, build, `test:db` 203 tests PASS.
+
+## NEEDS HUMAN CHECK (implement, Phase 4)
+
+- 4.1 / 4.2 — With a working local Supabase (see 3.2): `BASE_URL=http://localhost:4321 npm run smoke` (server needs `SUPABASE_SERVICE_ROLE_KEY`) — all steps PASS, including the new share steps; afterwards `select count(*) from public.summary_shares;` is 0.
+- 1.1 — see above (clean `supabase db reset`).
+
+## FOLLOW-UP
+
+- FOLLOW-UP: `supabase_kong_dozelia` cannot start — its bind mounts reference the deleted worktree `slice-polish-auth-emails`; the shared local stack needs `npx supabase stop && npx supabase start` from a live worktree before anyone can run smoke or curl checks.
