@@ -45,3 +45,11 @@ Unattended run. Every question below was auto-answered with the "(Recommended)" 
 - Phase 2 — Break-check: removed `formatPlDecimal` from taper doses -> `formats every dose through formatPlDecimal` red; removed the `value !== CONFIRM_TEXT ||` gate -> `keeps the typed DELETE confirmation gate` red; both restored via `git checkout --`.
 - Phase 2 — 2.5: after-capture `taper-selected.html` has "7,5 mg" (1), "7.5 mg" (0), disclaimer text (1). 2.6: harness: `confirm=delete` -> `/profile?delete_error=confirm_delete`; `confirm=DELETE` -> `/?deleted=1` for all 12 accounts; smoke "signin is rejected after account deletion" PASS.
 - Phase 3 — 3.1: `diff -r` of the 24 `.txt` files (main + page, 12 states) before/after is empty; no clock-dependent lines. 3.3: `npm run smoke` on port 4361 passes. 3.4: local `master` is stale (does not contain S-46), so `git diff master` lists S-46 files; `git diff HEAD` on the listed paths is empty, i.e. this slice touches none of them.
+
+## Implementation review (auto-answered)
+
+- impl-review — Sub-agent fan-out? → Reviewed inline (diff is 3 source files, ~85 lines; skill budgets pattern work to scope).
+- impl-review — Proceed option? → Triage findings now (no human; triage rule from the orchestrator).
+- impl-review — Verdict APPROVED: 0 critical, 0 warnings, 2 observations (F1 brittle busy-script regex, F2 missing sha on Progress 3.3) → both SKIPPED: observations whose class is not in lessons.md or another slice's review.
+- impl-review — Gates re-run 2026-11-01: `npm test` 432/432, `npm run lint` 0 errors, `npx astro check` 0 errors, `npm run build` OK; `.txt` captures before/after identical.
+- impl-review — Accepted as risk: none.

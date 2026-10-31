@@ -1,9 +1,9 @@
 ---
 change_id: profile-taper-r2
 title: Profile, account deletion and tapering plan in the round 2 design (S-52)
-status: implemented
+status: impl_reviewed
 created: 2026-10-31
-updated: 2026-10-31
+updated: 2026-11-01
 archived_at: null
 ---
 
