@@ -15,7 +15,7 @@ Unattended run. Questions the skills would have asked were answered with the "(R
 - plan — Consent check → keep native `required` + server redirect alert (no inline client validation from the prototype) — behaviour is frozen; smallest scope.
 - plan — Second tap to end a link → keep native `<details>`/`<summary>` styled as an outline button (no JS `aria-expanded` button) — it works without JS, and behaviour and aria-label stay the same.
 - plan — Error/success notices → keep the top query-string alerts; no in-card create-fail alert or retry buttons — smallest scope; the README lists retry buttons as removed after review.
-- plan — Two-column split → container query at 860 px content width (prototype `@container`), share column first in the DOM — follows the prototype's `.g2.w75` + `.rev`.
+- plan — Two-column split → container query at 860 px content width (prototype `@container`), share column first in the DOM — follows the prototype's `.g2.w75` + `.rev`. — SUPERSEDED by the plan-review decision below: share column is first and on the left, no `.rev`.
 - plan — `SummarySections.astro` (shared with `/shared/[token]`) → restyle its classes here — part of the summary screen; the prototype's `R2Sections` is shared the same way; the `shared` capture must show the text unchanged.
 - plan — Once-notice on the created-link page → `Alert variant="warning"` with `role="note"`, the `onceNote` string unchanged (not split into bold title + body) — keeps the wording byte-identical and meets the warning colour rule.
 - plan — Select-on-focus of the link field → not added — belongs with S-50's copy feature (README decision 3).
@@ -60,3 +60,8 @@ Not verified (browser/native speaker needed); rows left unticked in plan.md:
 - 3.5 — `BASE_URL=http://localhost:4351 npm run smoke`: all steps passed.
 - FOLLOW-UP: prototype's `R2Sections` hint count in `astro check` (15 hints from `context/design` prototype files) is pre-existing, not from this slice.
 - Autonomy note: one Bash call (with `rm -rf` of the generated `after/` dir) was denied; redone without deleting.
+
+## Implementation review (10x-impl-review)
+
+- impl-review — Triage rule applied → 0 CRITICAL; F1 (WARNING, LOW) fixed (decisions.md line 18 annotated as superseded); F2/F3 (OBSERVATION) skipped — F2's class is already in lessons.md and followed, F3 has no class match. Nothing accepted as risk. Verdict APPROVED.
+- impl-review — Gates re-run: npm test 405/405, lint 0 errors, astro check 0 errors, build complete.
