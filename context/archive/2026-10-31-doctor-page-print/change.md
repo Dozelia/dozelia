@@ -1,10 +1,10 @@
 ---
 change_id: doctor-page-print
 title: Shared doctor page and print view in the new design
-status: impl_reviewed
+status: archived
 created: 2026-10-31
-updated: 2026-11-01
-archived_at: null
+updated: 2026-10-31
+archived_at: 2026-10-31T23:16:47Z
 ---
 
 ## Notes
