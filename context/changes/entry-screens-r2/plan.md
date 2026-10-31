@@ -246,11 +246,11 @@ None.
 
 #### Automated
 
-- [ ] 2.1 `npm test` passes, including the new `entry-screens.repo.test.ts`, `app-shell.repo.test.ts`, the colour scan and the copy scan
-- [ ] 2.2 `npm run lint` passes
-- [ ] 2.3 `npx astro check` passes with no new errors
-- [ ] 2.4 `npm run build` passes
-- [ ] 2.5 `git diff --stat ee4107f` over API routes, middleware, layouts, navigation, config-status, Banner, auth components and styles is empty
+- [x] 2.1 `npm test` passes, including the new `entry-screens.repo.test.ts`, `app-shell.repo.test.ts`, the colour scan and the copy scan
+- [x] 2.2 `npm run lint` passes
+- [x] 2.3 `npx astro check` passes with no new errors
+- [x] 2.4 `npm run build` passes
+- [x] 2.5 `git diff --stat ee4107f` over API routes, middleware, layouts, navigation, config-status, Banner, auth components and styles is empty
 
 ### Phase 3: After capture and proof
 
