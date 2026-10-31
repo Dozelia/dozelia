@@ -273,18 +273,18 @@ None. No database or API change; token values change in place.
 
 #### Automated
 
-- [x] 1.1 "Before" captured for all 7 states from unmodified source (`git status --short src/` empty at capture time)
-- [x] 1.2 Every synthetic account deleted (harness exits 0)
-- [x] 1.3 `npm run lint` passes (includes the harness)
+- [x] 1.1 "Before" captured for all 7 states from unmodified source (`git status --short src/` empty at capture time) — 356af52
+- [x] 1.2 Every synthetic account deleted (harness exits 0) — 356af52
+- [x] 1.3 `npm run lint` passes (includes the harness) — 356af52
 
 ### Phase 2: Chart tokens, contrast test and chart
 
 #### Automated
 
-- [ ] 2.1 `npm test` passes, including `contrast.test.ts`, `chart-tokens.repo.test.ts` and the new `trend-chart.test.ts` cases
-- [ ] 2.2 Weakening check: temporarily setting light `--chart-axis` to `oklch(0.7 0.02 205)` makes `chart-tokens.repo.test.ts` fail (recorded in `decisions.md`, then reverted)
-- [ ] 2.3 `npm run lint` and `npx astro check` pass
-- [ ] 2.4 `npm run build` completes
+- [x] 2.1 `npm test` passes, including `contrast.test.ts`, `chart-tokens.repo.test.ts` and the new `trend-chart.test.ts` cases
+- [x] 2.2 Weakening check: temporarily setting light `--chart-axis` to `oklch(0.7 0.02 205)` makes `chart-tokens.repo.test.ts` fail (recorded in `decisions.md`, then reverted)
+- [x] 2.3 `npm run lint` and `npx astro check` pass
+- [x] 2.4 `npm run build` completes
 
 #### Manual
 

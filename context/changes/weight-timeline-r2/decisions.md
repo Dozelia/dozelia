@@ -29,3 +29,10 @@ Unattended run. Every question was auto-answered with the "(Recommended)" option
 - implement p1 — Exec mode for each phase? → Implement in this context — the unattended orchestrator has no use for the subagent handoff; gates/commit stay here either way.
 - implement p1 — Before capture date (Europe/Warsaw): 2026-10-31, from unmodified `src/` (`git status --short src/` empty), 7 states, all accounts deleted.
 - implement p1 — Roadmap S-48 flipped planning → in-progress in the working tree only (file had pre-existing uncommitted edits, not staged).
+- implement p2 — Weakening check (2.2): light `--chart-axis` set to `oklch(0.7 0.02 205)` → `chart-tokens.repo.test.ts` "(light)" contrast test went red (1 failed | 5 passed); value restored.
+- implement p2 — Test fix: plan example "0.4 kg spread" as 80.2–80.6 gives span 3→4 by the even rule; used 80–80.4 (span 2) in the test. Rule unchanged.
+- implement p2 — Manual 2.5 not verified (browser-only) → NEEDS HUMAN CHECK below.
+
+## NEEDS HUMAN CHECK
+
+- 2.5 (browser user): open `/weight` with 3 entries at 360 px and 1280 px, light and dark; gridlines quiet, axis labels legible (13 px), markers round, nothing clipped, no horizontal scroll.
