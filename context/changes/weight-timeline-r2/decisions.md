@@ -39,7 +39,6 @@ Unattended run. Every question was auto-answered with the "(Recommended)" option
 - implement p3 — Capture harness fix: the S-46 tag regexes split at a `>` inside a quoted attribute (e.g. `has-[>svg]:px-3` on shell buttons), leaking class text into lines. Made the tag patterns quote-aware and re-captured "before" from the untouched source (src at 356af52, temp checkout restored afterwards), then "after". Text diff: empty over all 7 states (`<main>` and `<body>`).
 - implement p3 — Chart HTML check (weight-three, timeline-full): 2 `aria-hidden="true" focusable="false"` SVGs, 3 `<text>` ticks with `fill-chart-axis`, 3 `stroke-chart-grid` lines, 1 `<figcaption>` (text identical via diff).
 - implement p3 — Tile markup uses `<div>` + two `<p>` so the first/last lines stay on separate captured lines like the original `<br>`.
-- FOLLOW-UP: `src/components/WeightHistory.astro` / `TimelineList.astro` show `{formatWeightKg}` via `toLocaleString`? not re-audited; pre-existing "81 kg" vs pl-PL decimals unchanged — leave to a wording change.
 - NEEDS HUMAN CHECK 3.5 (browser user): `/weight` at 360 px and ≥860 px, light and dark: form/chart stacked on phone, 5:7 side by side from 860 px; history rows, outline icon buttons, muted open panel look right.
 - NEEDS HUMAN CHECK 3.6 (browser user): `/timeline` at 360 px and desktop, light and dark: day headings with rule, round icon badges, bold labels; empty and since-note states match `/weight`.
 - NEEDS HUMAN CHECK 3.7 (browser user): Tab to "Popraw ten pomiar" / "Usuń", Enter and Space open/close, focus ring visible.
