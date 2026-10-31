@@ -71,3 +71,13 @@ FOLLOW-UP: Owner-side "Link działa do" vs doctor-side "Link ważny do" label mi
 ## FOLLOW-UP
 
 - FOLLOW-UP: `supabase_kong_dozelia` cannot start — its bind mounts reference the deleted worktree `slice-polish-auth-emails`; the shared local stack needs `npx supabase stop && npx supabase start` from a live worktree before anyone can run smoke or curl checks.
+
+## Verification round 2 (stack restored; 2026-10-31)
+
+- implement — Setup → local Supabase API answered 200; migration `20261031120000` already applied (column `revoked_at` present, `summary_shares` empty); `.env`/`.dev.vars` (gitignored) written from `supabase status`; `npm run build` then `npm run preview -- --port 4321`.
+- implement — 4.1 EVIDENCE → `BASE_URL=http://localhost:4321 npm run smoke`: all steps PASS, including the new ones (second link created, `/summary` lists both without a URL, first link ended → 302 `/summary?success=share_revoked`, ended link 404 with `no-store`, other link 200, link 2 404 after account deletion): "All smoke steps passed". Row ticked.
+- implement — 4.2 EVIDENCE → after smoke `select count(*) from public.summary_shares` = 0. Row ticked.
+- implement — 3.2 EVIDENCE → ad-hoc script (two accounts A and B, against the preview), all PASS: two links created; A's `/summary` lists 2 rows with "Aktywne linki", "Utworzono", "Ważność", "Link działa do", "7 dni" and contains no `/shared/`, no 64-hex string and neither token; B posting A's link-2 id → 302 `/summary?error=share_not_active` and link 2 still 200; B's list shows none of A's ids; anonymous POST → `/summary?error=not_signed_in`, link 2 still 200; garbage id → `?error=share_invalid`; A ends link 1 → 302 `/summary?success=share_revoked`; `/shared/<token 1>` → 404, body identical to an unknown token, `Cache-Control: no-store`; `/shared/<token 2>` → 200; link 1 gone from the list and the success alert "Link został zakończony" shown on `/summary?success=share_revoked`; repeat end of link 1 → `share_not_active`; accounts deleted afterwards, table empty. (One script check first failed only because it fetched `/summary` without the `?success=` parameter; fixed in the script, not the app.) Row ticked.
+- implement — `npm run test:db` rerun: 7 files, 203 tests, PASS.
+- implement — A broad `pkill` of the preview was denied by the classifier; stopped only the listener on :4321 instead.
+- Still unticked (NEEDS HUMAN CHECK above): 1.1, 3.3, 3.4.

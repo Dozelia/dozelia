@@ -321,7 +321,7 @@ Additive: one nullable column, one trigger, one policy, grant changes and a func
 #### Automated
 
 - [x] 3.1 Lint, unit tests, type check and build pass — 4fd4ec3
-- [ ] 3.2 Preview + local Supabase curl checks: list without URL/hash, end → 404 (no-store) for that link only, other account and repeat end → `share_not_active`, garbage id → `share_invalid`, anonymous POST changes nothing
+- [x] 3.2 Preview + local Supabase curl checks: list without URL/hash, end → 404 (no-store) for that link only, other account and repeat end → `share_not_active`, garbage id → `share_invalid`, anonymous POST changes nothing
 
 #### Manual
 
@@ -332,6 +332,6 @@ Additive: one nullable column, one trigger, one policy, grant changes and a func
 
 #### Automated
 
-- [ ] 4.1 Smoke passes against `npm run preview` with local Supabase
-- [ ] 4.2 After smoke, `public.summary_shares` is empty on the local DB
+- [x] 4.1 Smoke passes against `npm run preview` with local Supabase
+- [x] 4.2 After smoke, `public.summary_shares` is empty on the local DB
 - [x] 4.3 Full local gate passes: lint, unit tests, type check, build, `test:db` — 9a69c79
