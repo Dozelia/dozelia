@@ -69,3 +69,9 @@ Browser-only rows (plan 3.11–3.15), untouched in Progress. Start: `npm run dev
 - FOLLOW-UP: `src/pages/auth/*.astro` and `src/pages/shared/[token].astro` keep a page-level `min-h-screen` wrapper; S-51/S-53 decide on them.
 - FOLLOW-UP: the `weight`/`timeline`/`summary`/`profile`/`taper` pages still wrap content in their own `div.bg-background` with the page font; S-48/S-52 can move that into the shell when they restyle.
 - FOLLOW-UP: `astro check` reports 15 hints in `context/design/redesign-round-2/` prototype files (pre-existing, not from this slice).
+
+## Impl review (auto-answered)
+
+- impl-review — Verdict APPROVED, 0 critical, 0 warnings, 2 observations; gates re-run green (test 400, lint, astro check, build).
+- impl-review — F1 (Menu panel not closed on outside click) → SKIPPED — observation, no matching class in lessons.md or other slice reviews.
+- impl-review — F2 (duplicate "Główna nawigacja" label on phone) → ACCEPTED as risk — depends on the native-speaker wording check (3.15), an external decision.
