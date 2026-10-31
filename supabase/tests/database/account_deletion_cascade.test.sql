@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(23);
+select plan(25);
 
 -- Detector (a)+(b): FKs in public that point at auth.users, or at a public table already
 -- reachable from auth.users through cascading FKs, without ON DELETE CASCADE.
@@ -113,8 +113,8 @@ select is_empty($$select * from public.cascade_test_unlinked_user_columns()$$,
 
 select set_has(
   $$select tbl from public.cascade_test_user_tables()$$,
-  $$values ('public.profiles'), ('public.doses'), ('public.weight_entries'), ('public.nausea_days')$$,
-  'catalog discovery finds profiles, doses, weight entries and nausea days');
+  $$values ('public.profiles'), ('public.doses'), ('public.weight_entries'), ('public.nausea_days'), ('public.summary_shares')$$,
+  'catalog discovery finds profiles, doses, weight entries, nausea days and summary shares');
 
 select diag('Tapering has no table: its deletion is covered only through doses.');
 
@@ -141,6 +141,11 @@ values
   ('cccccccc-0000-0000-0000-00000000000c', '2026-01-01'),
   ('dddddddd-0000-0000-0000-00000000000d', '2026-01-02');
 
+insert into public.summary_shares (id, user_id, token_hash, lifetime_days)
+values
+  ('cccccccc-3333-0000-0000-00000000000c', 'cccccccc-0000-0000-0000-00000000000c', repeat('c', 64), 7),
+  ('dddddddd-3333-0000-0000-00000000000d', 'dddddddd-0000-0000-0000-00000000000d', repeat('d', 64), 7);
+
 -- Precondition: both accounts have a row in every discovered table (a new user table nobody seeded fails here).
 select is_empty($$select * from public.cascade_test_tables_without_rows('cccccccc-0000-0000-0000-00000000000c')$$,
   'precondition: A has a row in every discovered user table (seed any new table here)');
@@ -166,6 +171,11 @@ select is((select array_agg(id) from public.weight_entries where user_id = 'dddd
   array['dddddddd-2222-0000-0000-00000000000d']::uuid[], 'B weight entry survives A deletion');
 select is((select array_agg(day_date) from public.nausea_days where user_id = 'dddddddd-0000-0000-0000-00000000000d'),
   array['2026-01-02']::date[], 'B nausea day survives A deletion');
+
+select is((select array_agg(id) from public.summary_shares where user_id = 'dddddddd-0000-0000-0000-00000000000d'),
+  array['dddddddd-3333-0000-0000-00000000000d']::uuid[], 'B share survives A deletion');
+select is((select count(*)::int from public.summary_shares where user_id = 'cccccccc-0000-0000-0000-00000000000c'), 0,
+  'A shares are gone');
 
 select is((select count(*)::int from public.profiles where id = 'cccccccc-0000-0000-0000-00000000000c'), 0,
   'A profile is gone');

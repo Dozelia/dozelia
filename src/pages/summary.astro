@@ -3,36 +3,38 @@ import Layout from "@/layouts/Layout.astro";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { DRUG_LABELS } from "@/lib/drugs";
-import {
-  DOSE_HISTORY_COPY,
-  DOSE_NAUSEA_COPY,
-  SUMMARY_COPY,
-  WEIGHT_LOG_COPY,
-  errorMessage,
-  nauseaCountLabel,
-} from "@/lib/errors";
+import SummarySections from "@/components/SummarySections.astro";
+import { SHARE_COPY, SUMMARY_COPY, errorMessage, successMessage } from "@/lib/errors";
 import { todayInWarsaw } from "@/lib/services/cycle";
 import { doseHistoryQuery, doseHistoryView, formatDoseDate } from "@/lib/services/doses";
 import { MEAL_PLAN_DISCLAIMER } from "@/lib/services/mealplan";
 import { loadNauseaCounts, nauseaDaysView, nauseaListQuery } from "@/lib/services/nausea";
-import { formatWeightKg, weightHistoryQuery, weightHistoryView } from "@/lib/services/weights";
+import {
+  DEFAULT_SHARE_LIFETIME_DAYS,
+  SHARE_LIFETIME_DAYS,
+  activeSharesQuery,
+  activeSharesView,
+} from "@/lib/services/summary-share";
+import { weightHistoryQuery, weightHistoryView } from "@/lib/services/weights";
 import { createClient } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 
 const { user } = Astro.locals;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 const todayIso = todayInWarsaw(new Date());
 const error = errorMessage(Astro.url.searchParams.get("error"));
+const success = successMessage(Astro.url.searchParams.get("success"));
 
 let doseView = doseHistoryView(null);
 let weightView = weightHistoryView(null);
 let nauseaView = nauseaDaysView(null);
+let shareView = activeSharesView(null);
 let nauseaCounts: Map<string, number> | null = null;
 let dosesFailed = false;
 let weightsFailed = false;
 let nauseaFailed = false;
+let sharesFailed = false;
 
 // A failed lookup is logged and its section says it could not be loaded, never "none".
 function logLookup(what: string, error: { code?: string; message: string }) {
@@ -41,10 +43,11 @@ function logLookup(what: string, error: { code?: string; message: string }) {
 }
 
 if (supabase && user) {
-  const [dosesResult, weightsResult, nauseaResult] = await Promise.all([
+  const [dosesResult, weightsResult, nauseaResult, sharesResult] = await Promise.all([
     doseHistoryQuery(supabase),
     weightHistoryQuery(supabase),
     nauseaListQuery(supabase),
+    activeSharesQuery(supabase, new Date().toISOString()),
   ]);
   if (dosesResult.error) {
     dosesFailed = true;
@@ -64,17 +67,24 @@ if (supabase && user) {
   } else {
     nauseaView = nauseaDaysView(nauseaResult.data);
   }
+  if (sharesResult.error) {
+    sharesFailed = true;
+    logLookup("shares", sharesResult.error);
+  } else {
+    shareView = activeSharesView(sharesResult.data);
+  }
   if (!dosesFailed) nauseaCounts = await loadNauseaCounts(supabase, doseView.doses, todayIso);
 } else {
-  dosesFailed = weightsFailed = nauseaFailed = true;
+  dosesFailed = weightsFailed = nauseaFailed = sharesFailed = true;
 }
 
 const FOCUS =
   "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring";
+const SUMMARY_TOGGLE = cn(
+  "text-primary hover:text-foreground flex min-h-11 cursor-pointer items-center rounded-md font-semibold",
+  FOCUS,
+);
 const BACK = `text-primary hover:text-foreground inline-flex min-h-11 items-center gap-2 rounded-md font-semibold print:hidden ${FOCUS}`;
-const EMPTY = "border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]";
-const LIST = "divide-border flex flex-col divide-y";
-const ROW = "py-2 text-[15px] first:pt-0 last:pb-0";
 ---
 
 <Layout title={SUMMARY_COPY.heading} colorScheme="system">
@@ -86,6 +96,11 @@ const ROW = "py-2 text-[15px] first:pt-0 last:pb-0";
       </a>
       <h1 class="text-foreground text-2xl leading-tight font-bold tracking-tight">{SUMMARY_COPY.heading}</h1>
 
+      {success ? (
+        <Alert variant="success" role={undefined}>
+          <AlertDescription className="text-card-foreground">{success}</AlertDescription>
+        </Alert>
+      ) : null}
       {error ? (
         <Alert variant="destructive" role={undefined}>
           <AlertDescription className="text-card-foreground">{error}</AlertDescription>
@@ -117,83 +132,106 @@ const ROW = "py-2 text-[15px] first:pt-0 last:pb-0";
         </div>
       </div>
 
-      <Card className="rounded-xl p-5 shadow-none">
-        <h2 class="text-foreground mb-3 text-[15px] font-semibold">{DOSE_HISTORY_COPY.heading}</h2>
-        {dosesFailed ? (
-          <p class:list={EMPTY}>{SUMMARY_COPY.dosesFailed}</p>
-        ) : doseView.doses.length === 0 ? (
-          <p class:list={EMPTY}>{SUMMARY_COPY.dosesEmpty}</p>
-        ) : (
-          <ol class:list={LIST}>
-            {doseView.doses.map((dose) => (
-              <li class:list={ROW}>
-                <div class="flex items-baseline justify-between gap-3">
-                  <span class="text-foreground font-medium">{DRUG_LABELS[dose.drug]}</span>
-                  <time datetime={dose.dose_date} class="text-muted-foreground">
-                    {formatDoseDate(dose.dose_date)}
-                  </time>
-                </div>
-                {nauseaCounts ? (
-                  <p class="text-muted-foreground">
-                    {(nauseaCounts.get(dose.id) ?? 0) > 0
-                      ? nauseaCountLabel(nauseaCounts.get(dose.id) ?? 0)
-                      : DOSE_NAUSEA_COPY.none}
-                  </p>
-                ) : null}
-              </li>
-            ))}
-          </ol>
-        )}
-        {doseView.truncated && !dosesFailed ? (
-          <p class="text-muted-foreground mt-3 text-sm">{DOSE_HISTORY_COPY.truncated}</p>
-        ) : null}
-      </Card>
+      <SummarySections
+        doseView={doseView}
+        nauseaCounts={nauseaCounts}
+        weightView={weightView}
+        nauseaView={nauseaView}
+        dosesFailed={dosesFailed}
+        weightsFailed={weightsFailed}
+        nauseaFailed={nauseaFailed}
+        emptyCopy={{
+          doses: SUMMARY_COPY.dosesEmpty,
+          weights: SUMMARY_COPY.weightsEmpty,
+          nausea: SUMMARY_COPY.nauseaEmpty,
+        }}
+      />
 
-      <Card className="rounded-xl p-5 shadow-none">
-        <h2 class="text-foreground mb-3 text-[15px] font-semibold">{SUMMARY_COPY.weightsHeading}</h2>
-        {weightsFailed ? (
-          <p class:list={EMPTY}>{SUMMARY_COPY.weightsFailed}</p>
-        ) : weightView.entries.length === 0 ? (
-          <p class:list={EMPTY}>{SUMMARY_COPY.weightsEmpty}</p>
-        ) : (
-          <ol class:list={LIST}>
-            {weightView.entries.map((entry) => (
-              <li class:list={ROW}>
-                <div class="flex items-baseline justify-between gap-3">
-                  <span class="text-foreground font-medium tabular-nums">{formatWeightKg(entry.weight_kg)}</span>
-                  <time datetime={entry.entry_date} class="text-muted-foreground">
-                    {formatDoseDate(entry.entry_date)}
-                  </time>
-                </div>
-              </li>
-            ))}
-          </ol>
-        )}
-        {weightView.truncated && !weightsFailed ? (
-          <p class="text-muted-foreground mt-3 text-sm">{WEIGHT_LOG_COPY.truncated}</p>
-        ) : null}
-      </Card>
+      <Card className="rounded-xl p-5 shadow-none print:hidden">
+        <h2 class="text-foreground mb-2 text-[15px] font-semibold">{SHARE_COPY.heading}</h2>
+        <p class="text-muted-foreground mb-4 text-[15px]">{SHARE_COPY.explanation}</p>
+        <form method="POST" action="/summary/share" class="flex flex-col gap-4">
+          <fieldset class="flex flex-col gap-2">
+            <legend class="text-foreground mb-2 text-[15px] font-semibold">{SHARE_COPY.lifetimeLegend}</legend>
+            <div class="grid grid-cols-3 gap-2">
+              {SHARE_LIFETIME_DAYS.map((days) => (
+                <label class="group border-input bg-card text-foreground hover:border-foreground not-has-[:checked]:hover:bg-secondary has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:outline-ring relative flex min-h-[52px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border px-2 py-3 text-base font-medium has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid">
+                  <input
+                    type="radio"
+                    name="lifetime_days"
+                    value={days}
+                    checked={days === DEFAULT_SHARE_LIFETIME_DAYS}
+                    required
+                    class="absolute inset-0 m-0 size-full min-h-[52px] cursor-pointer appearance-none opacity-0"
+                  />
+                  <Check aria-hidden="true" className="hidden size-5 shrink-0 group-has-[:checked]:block" />
+                  {SHARE_COPY.lifetimeOptions[String(days) as keyof typeof SHARE_COPY.lifetimeOptions]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label class="text-foreground flex cursor-pointer items-start gap-3 text-[15px]">
+            <input
+              type="checkbox"
+              name="consent"
+              value="1"
+              required
+              class="border-input accent-primary mt-0.5 size-6 shrink-0 cursor-pointer rounded"
+            />
+            {SHARE_COPY.consent}
+          </label>
+          <Button type="submit" size="touch" className="w-full">
+            {SHARE_COPY.submit}
+          </Button>
+        </form>
 
-      <Card className="rounded-xl p-5 shadow-none">
-        <h2 class="text-foreground mb-3 text-[15px] font-semibold">{SUMMARY_COPY.nauseaHeading}</h2>
-        {nauseaFailed ? (
-          <p class:list={EMPTY}>{SUMMARY_COPY.nauseaFailed}</p>
-        ) : nauseaView.days.length === 0 ? (
-          <p class:list={EMPTY}>{SUMMARY_COPY.nauseaEmpty}</p>
+        <h3 class="text-foreground mt-6 mb-3 text-[15px] font-semibold">{SHARE_COPY.activeHeading}</h3>
+        {sharesFailed ? (
+          <p class="text-muted-foreground text-[15px]">{SHARE_COPY.activeFailed}</p>
+        ) : shareView.shares.length === 0 ? (
+          <p class="text-muted-foreground text-[15px]">{SHARE_COPY.activeEmpty}</p>
         ) : (
-          <ol class:list={LIST}>
-            {nauseaView.days.map((day) => (
-              <li class:list={ROW}>
-                <time datetime={day} class="text-foreground">
-                  {formatDoseDate(day)}
-                </time>
+          <ul class="divide-border divide-y">
+            {shareView.shares.map((share) => (
+              <li class="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+                <dl class="grid gap-1 text-[15px]">
+                  <div class="flex flex-wrap gap-x-2">
+                    <dt class="text-muted-foreground">{SHARE_COPY.createdLabel}:</dt>
+                    <dd class="text-foreground">{share.createdAt}</dd>
+                  </div>
+                  <div class="flex flex-wrap gap-x-2">
+                    <dt class="text-muted-foreground">{SHARE_COPY.lifetimeLabel}:</dt>
+                    <dd class="text-foreground">{share.lifetimeLabel}</dd>
+                  </div>
+                  <div class="flex flex-wrap gap-x-2">
+                    <dt class="text-muted-foreground">{SHARE_COPY.expiryLabel}:</dt>
+                    <dd class="text-foreground">{share.expiresAt}</dd>
+                  </div>
+                </dl>
+                <details>
+                  <summary aria-label={`${SHARE_COPY.revokeToggle}: ${share.createdAt}`} class:list={SUMMARY_TOGGLE}>
+                    {SHARE_COPY.revokeToggle}
+                  </summary>
+                  <div class="flex flex-col gap-3 pt-3">
+                    <p class="text-muted-foreground text-[15px]">{SHARE_COPY.revokeNote}</p>
+                    <form method="POST" action="/api/summary/shares/revoke">
+                      <input type="hidden" name="share_id" value={share.id} />
+                      <Button
+                        type="submit"
+                        variant="destructive"
+                        size="touch"
+                        className="w-full whitespace-normal dark:bg-destructive"
+                      >
+                        {`${SHARE_COPY.revokeConfirm} ${share.createdAt}`}
+                      </Button>
+                    </form>
+                  </div>
+                </details>
               </li>
             ))}
-          </ol>
+          </ul>
         )}
-        {nauseaView.truncated && !nauseaFailed ? (
-          <p class="text-muted-foreground mt-3 text-sm">{SUMMARY_COPY.nauseaTruncated}</p>
-        ) : null}
+        {shareView.truncated ? <p class="text-muted-foreground mt-3 text-sm">{SHARE_COPY.activeTruncated}</p> : null}
       </Card>
     </main>
   </div>

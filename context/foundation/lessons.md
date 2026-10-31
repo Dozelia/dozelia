@@ -71,3 +71,10 @@
 - **Problem**: A network or database failure becomes `null` and the user sees a fallback or a misleading message, with nothing logged. dose-edit impl-review F1: a failed latest-dose lookup showed `dose_invalid`. protein-target-from-log impl-review F1: a failed latest-weight lookup silently used the profile weight for the protein target.
 - **Rule**: Destructure `error` from every such lookup and log its code and message; when the fallback feeds a clinical figure, state in the plan that the fallback is deliberate.
 - **Applies to**: plan, implement, impl-review
+
+## Cap user-created rows at or below the list that is the only place to act on them
+
+- **Context**: Owner pages that list user-created rows with a capped query and offer the only way to end or delete them (e.g. the "Aktywne linki" list on `src/pages/summary.astro` via `activeSharesQuery`, `ACTIVE_SHARE_LIST_LIMIT = 20`), when creation of those rows is not capped.
+- **Problem**: Rows beyond the cap cannot be acted on until newer ones are removed, so a privacy control (ending a leaked share link) silently stops covering the oldest rows. Raised twice: summary-share-link impl-review F2 (link creation uncapped) and summary-share-revoke impl-review F1 (list shows only the 20 newest active links).
+- **Rule**: When a capped list is the only place to end or delete a user's rows, cap creation of active rows at or below that list cap (or paginate the list) in the same change.
+- **Applies to**: plan, plan-review, implement, impl-review

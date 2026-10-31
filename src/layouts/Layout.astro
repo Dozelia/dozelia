@@ -7,9 +7,10 @@ import { missingConfigs } from "@/lib/config-status";
 interface Props {
   title?: string;
   colorScheme?: "system";
+  privateLink?: boolean;
 }
 
-const { title = "Dozelia", colorScheme } = Astro.props;
+const { title = "Dozelia", colorScheme, privateLink = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -18,6 +19,8 @@ const { title = "Dozelia", colorScheme } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/png" href="/favicon.png" />
+    {privateLink && <meta name="robots" content="noindex, nofollow" />}
+    {privateLink && <meta name="referrer" content="no-referrer" />}
     {colorScheme === "system" && <meta name="color-scheme" content="light dark" />}
     {colorScheme === "system" && <script is:inline>
       // Runs before first paint: sets the dark class on the root element from the OS preference and follows its changes.

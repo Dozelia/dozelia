@@ -3,13 +3,13 @@ project: "Dozelia"
 version: 1
 status: draft
 created: 2026-09-23
-updated: 2026-10-13
+updated: 2026-10-31
 prd_version: 1
 main_goal: quality
 top_blocker: decisions
 milestone_id: trends-and-sharing
 milestone_seq: 11
-milestone_status: open
+milestone_status: done
 ---
 
 # Roadmap: Dozelia
@@ -20,7 +20,7 @@ milestone_status: open
 
 ## Milestone
 
-**M-11: Trends and sharing** — Status: open
+**M-11: Trends and sharing** — Status: done
 
 - **Intent:** Make the data M-10 collected easier to read and easier to take to a doctor: the weight history gets a trend chart, doses, weight and nausea days can be seen together, and the user can export or share them without printing.
 - **Source materials:** user description (anchors below). The PRD has no requirement for any of these (see Open Roadmap Questions 13 and 16); the nearest are FR-007, FR-009 and the M-10 `/summary` page.
@@ -42,13 +42,13 @@ People on GLP-1 therapy (Ozempic, Mounjaro, Wegovy) in Poland face daily appetit
 
 ## At a glance
 
-| ID   | Change ID            | Outcome (user can …)                                                                             | Prerequisites | PRD refs      | Status   |
-| ---- | -------------------- | ------------------------------------------------------------------------------------------------ | ------------- | ------------- | -------- |
-| S-41 | weight-trend-chart   | see their weight history as a small trend chart on the weight page, in neutral wording           | —             | MS-01, FR-009 | done     |
-| S-42 | summary-csv-export   | download their doses, weight entries and nausea days as a CSV file                               | —             | MS-03         | done     |
-| S-43 | combined-timeline    | see doses, weight entries and nausea days together in one date-ordered timeline                  | S-41          | MS-02, FR-007 | done     |
-| S-44 | summary-share-link   | create a time-limited, read-only link to their summary that a doctor can open without an account | —             | MS-04         | proposed |
-| S-45 | summary-share-revoke | see their active share links and end one before it expires                                       | S-44          | MS-04         | proposed |
+| ID   | Change ID            | Outcome (user can …)                                                                             | Prerequisites | PRD refs      | Status |
+| ---- | -------------------- | ------------------------------------------------------------------------------------------------ | ------------- | ------------- | ------ |
+| S-41 | weight-trend-chart   | see their weight history as a small trend chart on the weight page, in neutral wording           | —             | MS-01, FR-009 | done   |
+| S-42 | summary-csv-export   | download their doses, weight entries and nausea days as a CSV file                               | —             | MS-03         | done   |
+| S-43 | combined-timeline    | see doses, weight entries and nausea days together in one date-ordered timeline                  | S-41          | MS-02, FR-007 | done   |
+| S-44 | summary-share-link   | create a time-limited, read-only link to their summary that a doctor can open without an account | —             | MS-04         | done   |
+| S-45 | summary-share-revoke | see their active share links and end one before it expires                                       | S-44          | MS-04         | done   |
 
 **Parallel waves** (slices whose Prerequisites are all met run together):
 
@@ -139,7 +139,7 @@ Nothing below needs re-scaffolding.
   - The Polish consent and notice wording has not been read by a human: list it under NEEDS HUMAN CHECK. A privacy notice update, a data-protection impact assessment and legal review must be done before the feature reaches production (Open Roadmap Question 8); they gate release, not building. — Owner: user. Block: no.
   - PDF as well? Recommended: no, the print page already saves as PDF from the browser; PDF stays parked. — Owner: user. Block: no.
 - **Risk:** This is the only slice that opens data outside sign-in. The token must be unguessable, stored hashed, expire on the server, expose only the summary content, and be removed with the account; the new table must pass the owner-only isolation test and the deletion-cascade test, and the public route must be read-only and carry the same "does not replace a doctor" notice.
-- **Status:** proposed
+- **Status:** done
 
 ### S-45: End a share link early
 
@@ -151,7 +151,7 @@ Nothing below needs re-scaffolding.
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** A revoked link must stop working immediately, including for a page already cached, and another account must not be able to list or revoke it.
-- **Status:** proposed
+- **Status:** done
 
 ## Backlog Handoff
 
@@ -161,7 +161,7 @@ Nothing below needs re-scaffolding.
 | S-42       | summary-csv-export   | Add a CSV download of doses, weight and nausea days     | yes                   | Run `/10x-plan summary-csv-export` |
 | S-43       | combined-timeline    | Add a combined dose, weight and nausea timeline         | no                    | Needs S-41                         |
 | S-44       | summary-share-link   | Add a time-limited read-only share link for the summary | yes                   | Run `/10x-plan summary-share-link` |
-| S-45       | summary-share-revoke | Let the user see and end active share links             | no                    | Needs S-44                         |
+| S-45       | summary-share-revoke | Let the user see and end active share links             | no                    | Done and archived                  |
 
 This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 
@@ -216,6 +216,7 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 - **M-8: Dose history** (`dose-history`) — closed 2026-10-12. Every saved dose is now reachable: the dashboard lists the newest 52 doses (S-29), and the owner can correct (S-30) or delete (S-31, behind a second tap) any listed dose, with the cycle day, next-dose-due and meal plan still derived from whichever dose is the latest. No migration was needed. The live checks for S-31 (smoke run and curl rows) were skipped, so its new smoke steps have never been executed, and browser and native-speaker checks for S-29 to S-31 still need a human.
 - **M-9: Small cleanups** (`small-cleanups`) — closed 2026-10-12. The tapering page shows doses with a pl-PL decimal comma (S-32) and the unused `LibBadge.astro` is deleted (S-33). The shared site header and the dose-history polish were parked, not delivered, because they wait on the user's decision and browser checks. S-32's browser and curl checks (rows 1.6–1.9) still need a human, and the local smoke test was not run.
 - **M-10: Weight and symptom log** (`weight-and-symptom-log`) — closed 2026-10-13. The dose journal now connects to outcomes: the user keeps a weight history with the change since the previous entry on a new `/weight` page (S-36), the protein target follows the latest logged weight with the profile weight as fallback and the existing limits unchanged (S-37), "nausea today" is saved per day and pre-selects the light meal plan on return (S-38), each dose in the history shows the nausea days that followed it (S-39), and a printable `/summary` page collects doses, weight and nausea days for a doctor (S-40). Two migrations (`20261012140000_create_weight_entries`, `20261012150000_create_nausea_days`) reach production only by a human step, until then the new data shows an error or falls back softly. Browser checks (S-36 3.6, S-37 2.8, S-38 3.6, S-39 2.7, S-40 2.7 and 2.8) and a native-speaker read of the new Polish strings still need a human; the summary page renders the meal-plan disclaimer, whose body names a meal plan, and needs a summary-specific, clinician-reviewed wording decision. CSV export and other symptoms stay parked.
+- **M-11: Trends and sharing** (`trends-and-sharing`) — closed 2026-10-31. The data M-10 collected is now easier to read and to take to a doctor: a weight trend chart with its own colour tokens and neutral wording (S-41), a CSV download of doses, weight and nausea days (S-42), a combined date-ordered timeline (S-43), and a time-limited, read-only share link that a doctor opens without an account (S-44) with a list of active links and early revoke (S-45). Sharing was allowed on 2026-10-14 under written guardrails (1, 7 or 14 days, facts only, hashed token, database-set expiry, rate limit, explicit consent). Not yet done by a human: the privacy notice update, the data-protection impact assessment and legal review before the share link reaches production (Open Roadmap Question 8); the two share-link migrations (`20261015120000`, `20261031120000`) and M-10's two (`20261012140000`, `20261012150000`) and `wrangler deploy` for the rate-limit binding; browser checks and a native-speaker read of all new Polish strings for S-41 to S-45; a clean `supabase db reset` run for S-45 row 1.1. PDF export, other symptoms, injection-site log and missed-dose guidance stay parked.
 
 ## Done
 
@@ -259,3 +260,5 @@ This table is the clean handoff to Jira/Linear or any MCP-backed backlog.
 - **S-41: user can see their weight history as a small trend chart on the weight page, in neutral wording** — Archived 2026-10-13 → `context/archive/2026-10-13-weight-trend-chart/`. Lesson: —. Note: new `--chart-line` and `--chart-grid` tokens in both themes; the chart states first value, last value and entry count only (no direction word, Open Question 14); fewer than two entries shows one sentence. Manual rows 2.8 (light/dark), 2.9 (320–375 px), 2.10 (screen reader) and 2.11 (native Polish speaker) still need a human. On a failed weight lookup the chart card shows the "fewer than two entries" sentence (plan choice; the error is now logged). Follow-up: S-43 can reuse the tokens.
 - **S-42: user can download their doses, weight entries and nausea days as a CSV file** — Archived 2026-10-13 → `context/archive/2026-10-13-summary-csv-export/`. Lesson: —. Note: `GET /api/summary/export` returns one file with a row per event (`rodzaj;data;lek;waga_kg`, semicolon, UTF-8 with BOM, weight with a decimal comma), reads every row in pages, filters by `user_id` on top of row-level security (added by the impl review), and sends no file when any lookup fails. Manual rows 1.4 (native speaker reads the new Polish strings), 2.9 (a broken lookup gives the error banner and no file), 2.10 (the file opens correctly in a Polish-locale spreadsheet) and 2.11 (the "Pobierz CSV" link in light/dark, phone width, print preview) still need a human. The PRD has no requirement for it (Open Roadmap Question 16).
 - **S-43: user can see doses, weight entries and nausea days together in one date-ordered timeline** — Archived 2026-10-13 → `context/archive/2026-10-13-combined-timeline/`. Lesson: —. Note: a new protected page `/timeline` (linked from the dashboard) shows the S-41 weight chart above a day-grouped list, newest first, of dose events (drug and date only, no strength), weights and nausea days, stating facts and no cause. When a list is cut off, days older than the oldest shown date of every cut-off list are left out and a note says from which date; a failed lookup shows one sentence instead of a partial view. The dashboard diff is only the nav link and import. Manual rows 1.4 (native speaker reads the new Polish strings), 2.10 (dashboard cycle day, next-dose-due and meal plan text identical before and after, compared against a master build), 2.11 (light/dark, 320–375 px) and 2.12 (screen reader) still need a human. Dose strength is not stored, so a "dose increase" cannot be shown (Open Roadmap Question 17).
+- **S-44: user can create a time-limited, read-only link to their summary that a doctor can open without an account** — Archived 2026-10-31 → `context/archive/2026-10-15-summary-share-link/`. Lesson: —. Note: link lifetime 1, 7 (default) or 14 days, set by a database trigger; the public page `/shared/<token>` reads through one `security definer` function (`shared_summary`, empty search path) with no session and no service-role key, shows facts only plus the "does not replace a doctor" notice, and sends `noindex`, `no-store` and no-referrer headers with a 30 requests/minute limit that fails closed. Only the token hash is stored; the table is covered by the isolation and deletion-cascade tests. An Opus review round fixed a limiter-failure response, the consent wording about live data, and a missing search-path test. Manual rows 3.5 (browser: consent card, created-link page and shared page in light/dark at phone width) and 3.6 (native-speaker read of every new Polish string; legal read of the consent text) still need a human. Before production: the migration `20261015120000_create_summary_shares` is a human step, `wrangler deploy` creates the rate-limit binding, and the privacy notice, impact assessment and legal review are required (Open Roadmap Question 8). Follow-ups: the token appears in Cloudflare request logs, direct Supabase RPC calls skip the Worker limit, expired rows are never deleted, link creation is not capped, and the labels "Link działa do" and "Link ważny do" differ.
+- **S-45: user can see their active share links and end one before it expires** — Archived 2026-10-31 → `context/archive/2026-10-31-summary-share-revoke/`. Lesson: cap user-created rows at or below the list that is the only place to act on them (`context/foundation/lessons.md`). Note: the database stamps `revoked_at` itself (no un-revoking), only that column can be updated by the owner, and `shared_summary` treats an ended link like an expired or unknown one (same 404). `/summary` lists the 20 newest active links with creation time, expiry and lifetime (never a token or URL) and each row ends its link behind a second tap; another account or a repeat gets one neutral error. The earlier "a link cannot be ended early" wording is replaced. Verified: lint, type check, build, 385 unit tests, 203 database tests, live curl checks and the smoke test against a local preview (the local Supabase stack had to be restarted first). Manual rows 1.1 (clean `supabase db reset` applies both share migrations), 3.3 (browser: list and end confirmation in light/dark at phone width, keyboard focus) and 3.4 (native-speaker read of all new and changed Polish strings; legal read of the changed explanation and consent) still need a human. The migration `20261031120000_summary_shares_revoke` reaches production only by a human step, together with S-44. Follow-ups: only the 20 newest active links are listed while creation is uncapped, Supabase default `TRUNCATE` rights on user tables should be checked in a hardening change, expired and ended rows are never deleted, and a direct database insert can set its own `revoked_at` (harmless).
