@@ -58,3 +58,7 @@ Unattended run. Questions the skills would have asked were answered with the "(R
 
 - FOLLOW-UP: the prototype disables "Zaloguj się" / "Załóż konto" on home when Supabase is not configured (`r2-screens.jsx:132`); the app keeps them active. A separate behaviour change if wanted.
 - FOLLOW-UP: the prototype renders the missing-config notice inside the page content under the header; the app renders it in `Layout.astro` above all content on every page. Moving it would touch every page.
+
+## Impl review
+
+- impl-review — Triage of F1 (brand classes duplicate AppShell) and F2 (self-link brand) → SKIPPED — OBSERVATIONs, class not in lessons.md or another slice's review; 0 critical, 0 warnings, nothing accepted as risk.
