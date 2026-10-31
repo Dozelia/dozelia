@@ -179,6 +179,11 @@ describe("checkShareRateLimit", () => {
     expect(await checkShareRateLimit(undefined, "1.2.3.4")).toBe("unavailable");
   });
 
+  it("is unavailable when the limiter throws (fails closed)", async () => {
+    const limit = vi.fn().mockRejectedValue(new Error("binding error"));
+    expect(await checkShareRateLimit({ limit }, "1.2.3.4")).toBe("unavailable");
+  });
+
   it("pins the limit", () => {
     expect(SHARE_RATE_LIMIT).toEqual({ limit: 30, periodSeconds: 60 });
   });

@@ -131,10 +131,11 @@ export const SUMMARY_COPY = {
 export const SHARE_COPY = {
   heading: "Udostępnij lekarzowi",
   explanation:
-    "Możesz utworzyć link do tego podsumowania, który lekarz otworzy bez konta. Lekarz zobaczy dawki, pomiary wagi i dni z nudnościami oraz datę ważności linku. Nie zobaczy Twojego imienia, adresu e-mail ani innych danych konta. Każdy, kto ma link, może otworzyć podsumowanie do końca jego ważności. Linku nie można zakończyć wcześniej, dopiero po upływie wybranego czasu przestaje działać.",
+    "Możesz utworzyć link do tego podsumowania, który lekarz otworzy bez konta. Lekarz zobaczy dawki, pomiary wagi i dni z nudnościami oraz datę ważności linku, także wpisy dodane już po utworzeniu linku. Nie zobaczy Twojego imienia, adresu e-mail ani innych danych konta. Każdy, kto ma link, może otworzyć podsumowanie do końca jego ważności. Linku nie można zakończyć wcześniej. Przestaje działać po upływie wybranego czasu albo po usunięciu konta.",
   lifetimeLegend: "Jak długo link ma być ważny",
   lifetimeOptions: { "1": "1 dzień", "7": "7 dni", "14": "14 dni" },
-  consent: "Zgadzam się na udostępnienie tego podsumowania każdemu, kto otworzy link, do czasu jego wygaśnięcia.",
+  consent:
+    "Zgadzam się na udostępnienie mojego podsumowania, także wpisów dodanych później, każdemu, kto otworzy link, do czasu jego wygaśnięcia.",
   submit: "Utwórz link",
   createdHeading: "Link dla lekarza jest gotowy",
   linkLabel: "Link do podsumowania",

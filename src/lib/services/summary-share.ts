@@ -96,8 +96,13 @@ export async function checkShareRateLimit(
   ip: string | null,
 ): Promise<"ok" | "limited" | "unavailable"> {
   if (!limiter) return "unavailable";
-  const { success } = await limiter.limit({ key: ip ?? "unknown" });
-  return success ? "ok" : "limited";
+  try {
+    const { success } = await limiter.limit({ key: ip ?? "unknown" });
+    return success ? "ok" : "limited";
+  } catch {
+    // A failing limiter fails closed too, so the page still answers 503 with its privacy headers.
+    return "unavailable";
+  }
 }
 
 export function formatShareExpiry(iso: string): string {

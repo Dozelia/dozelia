@@ -38,8 +38,8 @@ if (limit === "limited") {
   Astro.response.status = 429;
   Astro.response.headers.set("Retry-After", "60");
 } else if (limit === "unavailable") {
-  // eslint-disable-next-line no-console -- missing binding fails closed
-  console.error("share rate limiter binding missing");
+  // eslint-disable-next-line no-console -- missing or failing binding fails closed
+  console.error("share rate limiter unavailable");
   outcome = "unavailable";
   Astro.response.status = 503;
 } else if (!token || !isValidShareToken(token)) {

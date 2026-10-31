@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(29);
+select plan(33);
 
 -- Setup as superuser: two accounts, each with a dose, weight entry and nausea day.
 insert into auth.users (id, instance_id, aud, role, email, created_at, updated_at)
@@ -82,6 +82,17 @@ select is(public.shared_summary(''), null, 'empty token returns null');
 select is((select count(*)::int from public.summary_shares), 0, 'anon sees no summary_shares rows');
 select is(has_function_privilege('anon', 'public.shared_summary(text)', 'execute'), true, 'anon may execute shared_summary');
 select is(has_function_privilege('anon', 'public.summary_shares_set_expiry()', 'execute'), false, 'anon cannot execute the expiry trigger function');
+
+-- search_path is pinned empty on both functions (a security definer without it can be hijacked
+-- through objects created earlier on the caller's path); only shared_summary runs as definer.
+select is((select prosecdef from pg_proc where oid = 'public.shared_summary(text)'::regprocedure), true,
+  'shared_summary is security definer');
+select is((select proconfig from pg_proc where oid = 'public.shared_summary(text)'::regprocedure),
+  array['search_path=""'], 'shared_summary has search_path pinned empty');
+select is((select prosecdef from pg_proc where oid = 'public.summary_shares_set_expiry()'::regprocedure), false,
+  'summary_shares_set_expiry is not security definer');
+select is((select proconfig from pg_proc where oid = 'public.summary_shares_set_expiry()'::regprocedure),
+  array['search_path=""'], 'summary_shares_set_expiry has search_path pinned empty');
 
 -- ===== Hash parity with the TS test vector =====
 reset role;
