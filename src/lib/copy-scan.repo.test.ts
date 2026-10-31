@@ -17,7 +17,7 @@ function inScope(file: string): boolean {
   if (rel.startsWith("src/pages/api/") || rel.startsWith("src/components/ui/")) return false;
   if (/^src\/(pages|layouts)\/.*\.astro$/.test(rel)) return true;
   if (/^src\/components\/.*\.(astro|tsx)$/.test(rel)) return true;
-  return /^src\/lib\/(services\/(mealplan|protein|cycle|taper)|drugs|errors)\.ts$/.test(rel);
+  return /^src\/lib\/(services\/(mealplan|protein|cycle|taper)|drugs|errors|navigation)\.ts$/.test(rel);
 }
 
 const files = walk(join(ROOT, "src")).filter(inScope);

@@ -264,18 +264,18 @@ None (no data or API change). Rollback = revert the commits.
 
 #### Automated
 
-- [x] 1.1 "Before" captured for all 14 states from unmodified source (`git status --short src/` empty at capture time)
-- [x] 1.2 Every synthetic account deleted (each delete returned a redirect to `/`)
-- [x] 1.3 `npm run lint` passes (harness linted)
+- [x] 1.1 "Before" captured for all 14 states from unmodified source (`git status --short src/` empty at capture time) — 564525b
+- [x] 1.2 Every synthetic account deleted (each delete returned a redirect to `/`) — 564525b
+- [x] 1.3 `npm run lint` passes (harness linted) — 564525b
 
 ### Phase 2: Tokens, navigation module and AppShell
 
 #### Automated
 
-- [ ] 2.1 New unit and repo tests pass: `npm test`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Type check passes: `npx astro check`
-- [ ] 2.4 Build passes: `npm run build`
+- [x] 2.1 New unit and repo tests pass: `npm test`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Type check passes: `npx astro check`
+- [x] 2.4 Build passes: `npm run build`
 
 ### Phase 3: Move signed-in pages into the shell
 

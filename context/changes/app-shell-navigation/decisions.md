@@ -38,6 +38,11 @@ Unattended run. Questions the skills would have asked were answered with the "(R
 - implement P1 — `.dev.vars` created from `supabase status -o env` (local keys only) so the dev server and the capture can run in this worktree; it is gitignored.
 - implement P1 — `roadmap.md` already had uncommitted edits (milestone open); flipped S-46 to `in-progress` in the working tree, NOT staged in any commit.
 
+- implement P2 — Exec mode → in this context — same reason as phase 1; the shell is one file I need to see rendered anyway.
+- implement P2 — `class={…}` vs `class:list={…}` in `AppShell.astro` → `class:list={<cn() string>}` — `astro/prefer-class-list-directive` warns on dynamic `class`; the value is still a single `cn()` string (Topbar's pattern), never an array, so the lesson holds.
+- implement P2 — Removed `select-none` from the Menu summary — the English copy scan reads it as the word "select"; it was cosmetic only. Not weakening the scan.
+- implement P2 — Added `print:block!` on the shell root — otherwise the 248 px grid column stays empty when printing at a wide paper width; part of the plan's "print: no navigation".
+
 ## NEEDS HUMAN CHECK
 
 (Filled in during implementation; see plan Progress manual rows.)
