@@ -1,7 +1,7 @@
 ---
 change_id: app-shell-navigation
 title: Shared signed-in navigation shell and new tokens (S-46)
-status: implemented
+status: impl_reviewed
 created: 2026-10-31
 updated: 2026-10-31
 archived_at: null
