@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(71);
+select plan(78);
 
 -- Helper (rolled back with the transaction): rows affected by a DML statement.
 create function public.rls_test_affected(stmt text)
@@ -47,6 +47,10 @@ insert into public.summary_shares (id, user_id, token_hash, lifetime_days)
 values
   ('aaaaaaaa-3333-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-00000000000a', repeat('a', 64), 7),
   ('bbbbbbbb-3333-0000-0000-00000000000b', 'bbbbbbbb-0000-0000-0000-00000000000b', repeat('b', 64), 7);
+-- A second share of A, ended only by A's own positive control; the first stays active for the
+-- update canary at the end.
+insert into public.summary_shares (id, user_id, token_hash, lifetime_days)
+values ('aaaaaaaa-3334-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-00000000000a', repeat('d', 64), 7);
 
 select diag('Tapering has no table: its isolation is covered only through doses.');
 
@@ -101,8 +105,18 @@ select is((select count(*)::int from public.summary_shares where user_id = 'aaaa
 select throws_ok(
   $$insert into public.summary_shares (user_id, token_hash, lifetime_days) values ('aaaaaaaa-0000-0000-0000-00000000000a', repeat('e', 64), 7)$$, '42501', null,
   'B cannot insert a share as A');
-select is(public.rls_test_affected($$update public.summary_shares set lifetime_days = 1 where id = 'aaaaaaaa-3333-0000-0000-00000000000a'$$), 0,
-  'B update of A share affects 0 rows');
+select is(public.rls_test_affected($$update public.summary_shares set revoked_at = now() where id = 'aaaaaaaa-3333-0000-0000-00000000000a'$$), 0,
+  'B ending A share affects 0 rows');
+-- Column privilege is checked before any row: B has no update right on lifetime_days at all.
+select throws_ok(
+  $$update public.summary_shares set lifetime_days = 1 where id = 'aaaaaaaa-3333-0000-0000-00000000000a'$$, '42501', null,
+  'B cannot change lifetime_days of A share (column privilege)');
+-- The filtered updates above are also blocked by summary_shares_select_own, so they do not prove
+-- the update policy alone. With no WHERE and no RETURNING the statement reads no column, so only
+-- summary_shares_update_own decides: B may end exactly its own share, never A's (checked as
+-- superuser below: 'A share still active after B attacks').
+select is(public.rls_test_affected($$update public.summary_shares set revoked_at = now()$$), 1,
+  'B unfiltered update ends only B own share (update policy using clause)');
 select is(public.rls_test_affected($$delete from public.summary_shares where id = 'aaaaaaaa-3333-0000-0000-00000000000a'$$), 0,
   'B delete of A share affects 0 rows');
 
@@ -123,6 +137,8 @@ reset role;
 
 select is((select lifetime_days from public.summary_shares where id = 'aaaaaaaa-3333-0000-0000-00000000000a'), 7::smallint,
   'A share unchanged after B attacks');
+select is((select revoked_at from public.summary_shares where id = 'aaaaaaaa-3333-0000-0000-00000000000a'), null,
+  'A share still active after B attacks');
 
 select is((select count(*)::int from public.nausea_days where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a'), 1,
   'A nausea day still exists after B attacks');
@@ -153,11 +169,17 @@ select is((select array_agg(user_id) from public.weight_entries), array['aaaaaaa
 
 select is((select array_agg(user_id) from public.nausea_days), array['aaaaaaaa-0000-0000-0000-00000000000a']::uuid[],
   'A sees exactly own nausea day');
-select is((select array_agg(user_id) from public.summary_shares), array['aaaaaaaa-0000-0000-0000-00000000000a']::uuid[],
-  'A sees exactly own share');
--- There is no update or delete policy (revoking is S-45): even the owner changes 0 rows.
-select is(public.rls_test_affected($$update public.summary_shares set lifetime_days = 1 where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a'$$), 0,
-  'A update of own share affects 0 rows (no update policy)');
+select is((select array_agg(user_id) from public.summary_shares),
+  array['aaaaaaaa-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-00000000000a']::uuid[],
+  'A sees exactly own two shares');
+-- Ending a link is an update of revoked_at by its owner (positive control: the 0-row results for B
+-- above are due to ownership); nothing else is updatable.
+select is(public.rls_test_affected($$update public.summary_shares set revoked_at = now() where id = 'aaaaaaaa-3334-0000-0000-00000000000a'$$), 1,
+  'A ends own share (1 row)');
+select throws_ok(
+  $$update public.summary_shares set lifetime_days = 1 where id = 'aaaaaaaa-3333-0000-0000-00000000000a'$$, '42501', null,
+  'A cannot change lifetime_days of own share (column privilege)');
+-- There is no delete policy; ending a link is an update of revoked_at, never a delete.
 select is(public.rls_test_affected($$delete from public.summary_shares where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a'$$), 0,
   'A delete of own share affects 0 rows (no delete policy)');
 -- There is no update policy: even the owner changes 0 rows (a day is saved or cleared, never edited).
@@ -180,6 +202,8 @@ select throws_ok(
   'A cannot hand own weight entry to B (blocked by WITH CHECK and by the select policy)');
 
 reset role;
+select is((select revoked_at is not null from public.summary_shares where id = 'aaaaaaaa-3334-0000-0000-00000000000a'), true,
+  'A own share is ended after A ended it');
 select is((select user_id from public.weight_entries where id = 'aaaaaaaa-2222-0000-0000-00000000000a'), 'aaaaaaaa-0000-0000-0000-00000000000a'::uuid,
   'A weight entry still belongs to A after the re-assignment attempt');
 select is((select user_id from public.doses where id = 'aaaaaaaa-1111-0000-0000-00000000000a'), 'aaaaaaaa-0000-0000-0000-00000000000a'::uuid,
@@ -314,8 +338,8 @@ reset role;
 create policy rls_isolation_canary_shares_select on public.summary_shares
   for select to authenticated using (true);
 set local role authenticated;
-select is((select count(*)::int from public.summary_shares where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a'), 1,
-  'canary: open select policy on summary shares makes A share visible to B');
+select is((select count(*)::int from public.summary_shares where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a'), 2,
+  'canary: open select policy on summary shares makes A shares visible to B');
 reset role;
 drop policy rls_isolation_canary_shares_select on public.summary_shares;
 
@@ -329,6 +353,23 @@ select lives_ok(
   'canary: open insert policy on summary shares lets B insert a share as A');
 reset role;
 drop policy rls_isolation_canary_shares_insert on public.summary_shares;
+
+-- Update canary: an open update policy lets B end A's link. The statement has no WHERE and no
+-- RETURNING, so it reads no column and only the update policy applies (with a WHERE, the owner-only
+-- select policy would block B as well and the canary would stay green for the wrong reason). The
+-- already-ended 3334 share was stamped with this transaction's now(), so B's value equals the
+-- stored one and the revoke trigger does not raise.
+create policy rls_isolation_canary_shares_update on public.summary_shares
+  for update to authenticated using (true) with check (true);
+select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-00000000000b","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok(
+  $$update public.summary_shares set revoked_at = now()$$,
+  'canary: open update policy on summary shares lets B end links');
+reset role;
+drop policy rls_isolation_canary_shares_update on public.summary_shares;
+select is((select revoked_at is not null from public.summary_shares where id = 'aaaaaaaa-3333-0000-0000-00000000000a'), true,
+  'canary: A share was actually ended by B (proves summary_shares_update_own using)');
 
 select * from finish();
 rollback;
