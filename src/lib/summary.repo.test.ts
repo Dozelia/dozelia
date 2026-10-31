@@ -35,3 +35,17 @@ describe("shared summary page", () => {
     expect(shared).toContain("no-referrer");
   });
 });
+
+// The owner page lists links without ever showing a URL, token or hash (only the hash is stored).
+describe("owner share list on the summary page", () => {
+  it("loads the active links and posts to the revoke route", () => {
+    expect(page).toContain("activeSharesQuery");
+    expect(page).toContain("/api/summary/shares/revoke");
+  });
+
+  it("never renders a share URL or hash", () => {
+    expect(page).not.toContain("token_hash");
+    expect(page).not.toContain("shareUrl");
+    expect(page).not.toContain("/shared/");
+  });
+});

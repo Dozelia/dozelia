@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { DOSE_HISTORY_LIMIT } from "@/lib/services/doses";
+import { ACTIVE_SHARE_LIST_LIMIT } from "@/lib/services/summary-share";
 import { WEIGHT_HISTORY_LIMIT } from "@/lib/services/weights";
 import {
   DOSE_DELETE_COPY,
@@ -9,6 +10,7 @@ import {
   DOSE_HISTORY_COPY,
   DOSE_NAUSEA_COPY,
   ERROR_MESSAGES,
+  SHARE_COPY,
   SUCCESS_MESSAGES,
   TIMELINE_COPY,
   authErrorCode,
@@ -60,6 +62,9 @@ describe("ERROR_MESSAGES", () => {
       share_consent_required: "Zaznacz zgodę na udostępnienie podsumowania, aby utworzyć link.",
       share_lifetime_invalid: "Wybierz, na ile dni link ma być ważny.",
       share_failed: "Nie udało się utworzyć linku. Spróbuj ponownie.",
+      share_invalid: "Nie wybrano linku do zakończenia.",
+      share_not_active: "Ten link nie jest już aktywny.",
+      share_revoke_failed: "Nie udało się zakończyć linku. Spróbuj ponownie.",
       email_required: "Podaj adres e-mail.",
       password_required: "Podaj hasło.",
       password_confirm_required: "Powtórz hasło.",
@@ -233,6 +238,7 @@ describe("success messages and dose edit copy", () => {
       weight_deleted: "Usunięto pomiar.",
       nausea_saved: "Zapisano nudności na dziś.",
       nausea_cleared: "Usunięto nudności z dzisiaj.",
+      share_revoked: "Link został zakończony. Przestał działać.",
     });
     expect(DOSE_EDIT_COPY).toEqual({ toggle: "Popraw tę dawkę", submit: "Zapisz zmiany" });
     expect(DOSE_DELETE_COPY).toEqual({ toggle: "Usuń", confirm: "Usuń dawkę" });
@@ -258,6 +264,43 @@ describe("success messages and dose edit copy", () => {
     expect(successMessage(null)).toBeNull();
     expect(successMessage(undefined)).toBeNull();
     expect(successMessage("")).toBeNull();
+  });
+});
+
+describe("share copy", () => {
+  it("says the link can be ended earlier, never that it cannot", () => {
+    expect(SHARE_COPY.explanation).not.toContain("nie można zakończyć");
+    expect(SHARE_COPY.explanation).toContain("Link możesz zakończyć wcześniej na tej stronie.");
+    expect(SHARE_COPY.explanation).toContain("po jego zakończeniu przez Ciebie");
+    expect(SHARE_COPY.consent).toContain("do czasu jego wygaśnięcia albo zakończenia.");
+  });
+
+  it("pins the active-link list and end-link wording", () => {
+    expect({
+      activeHeading: SHARE_COPY.activeHeading,
+      activeEmpty: SHARE_COPY.activeEmpty,
+      activeTruncated: SHARE_COPY.activeTruncated,
+      activeFailed: SHARE_COPY.activeFailed,
+      createdLabel: SHARE_COPY.createdLabel,
+      lifetimeLabel: SHARE_COPY.lifetimeLabel,
+      revokeToggle: SHARE_COPY.revokeToggle,
+      revokeConfirm: SHARE_COPY.revokeConfirm,
+      revokeNote: SHARE_COPY.revokeNote,
+    }).toEqual({
+      activeHeading: "Aktywne linki",
+      activeEmpty: "Nie masz aktywnych linków.",
+      activeTruncated: "Pokazujemy 20 najnowszych linków.",
+      activeFailed: "Nie udało się wczytać aktywnych linków.",
+      createdLabel: "Utworzono",
+      lifetimeLabel: "Ważność",
+      revokeToggle: "Zakończ link",
+      revokeConfirm: "Zakończ link z dnia",
+      revokeNote: "Link przestanie działać od razu. Tego nie można cofnąć.",
+    });
+  });
+
+  it("keeps the truncation note in step with the list cap", () => {
+    expect(SHARE_COPY.activeTruncated).toContain(String(ACTIVE_SHARE_LIST_LIMIT));
   });
 });
 

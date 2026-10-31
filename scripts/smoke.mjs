@@ -60,6 +60,8 @@ const MEAL_PLAN_DISCLAIMER_BODY_START = "nie zastępuje porady dietetyka ani lek
 
 // Share token captured from the created-link page; read by the anonymous steps below.
 let shareToken = "";
+let shareToken2 = "";
+let shareIdToEnd = "";
 
 function tamper(token) {
   return token.slice(0, -1) + (token.endsWith("A") ? "B" : "A");
@@ -345,6 +347,50 @@ const steps = [
     () => request(`/shared/${tamper(shareToken)}`, { anonymous: true }),
     { status: 404, check: (actual) => actual.headers.get("x-robots-tag") === "noindex, nofollow" },
   ],
+  [
+    "second share link is created",
+    async () => {
+      const actual = await request("/summary/share", { method: "POST", form: { lifetime_days: "7", consent: "1" } });
+      shareToken2 = actual.body.match(/\/shared\/([A-Za-z0-9_-]{43})/)?.[1] ?? "";
+      return actual;
+    },
+    { status: 200, check: () => shareToken2.length === 43 && shareToken2 !== shareToken },
+  ],
+  [
+    "summary lists both active links without a URL",
+    async () => {
+      const actual = await request("/summary");
+      // Newest first: the first link is the last row of the list.
+      const ids = [...actual.body.matchAll(/name="share_id"\s+value="([0-9a-f-]{36})"/g)].map((m) => m[1]);
+      shareIdToEnd = ids.at(-1) ?? "";
+      actual.shareRows = ids.length;
+      return actual;
+    },
+    {
+      status: 200,
+      bodyIncludes: "Aktywne linki",
+      check: (actual) =>
+        actual.shareRows === 2 &&
+        shareIdToEnd !== "" &&
+        !actual.body.includes(shareToken) &&
+        !actual.body.includes(shareToken2),
+    },
+  ],
+  [
+    "the first share link is ended",
+    () => request("/api/summary/shares/revoke", { method: "POST", form: { share_id: shareIdToEnd } }),
+    { status: 302, location: "/summary?success=share_revoked" },
+  ],
+  [
+    "the ended share link answers 404 at once",
+    () => request(`/shared/${shareToken}`, { anonymous: true }),
+    { status: 404, check: (actual) => actual.headers.get("cache-control") === "no-store" },
+  ],
+  [
+    "the other share link still works",
+    () => request(`/shared/${shareToken2}`, { anonymous: true }),
+    { status: 200, bodyIncludes: "82,5" },
+  ],
   ["timeline lists the weight entry", () => request("/timeline"), { status: 200, bodyIncludes: "Waga: 82,5 kg" }],
   [
     "summary export lists the weight entry",
@@ -380,7 +426,7 @@ const steps = [
   ],
   [
     "shared summary is gone after account deletion",
-    () => request(`/shared/${shareToken}`, { anonymous: true }),
+    () => request(`/shared/${shareToken2}`, { anonymous: true }),
     { status: 404, bodyExcludes: "82,5" },
   ],
   [

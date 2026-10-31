@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { NAUSEA_QUERY_MAX_ROWS } from "./nausea";
 import {
+  ACTIVE_SHARE_LIST_LIMIT,
   SHARE_RATE_LIMIT,
   SHARE_TOKEN_PATTERN,
   ShareCreateSchema,
+  ShareRevokeSchema,
+  activeSharesView,
   checkShareRateLimit,
   formatShareExpiry,
   generateShareToken,
@@ -195,4 +198,67 @@ describe("formatShareExpiry", () => {
     expect(formatShareExpiry("2026-10-22T10:30:00Z")).toContain("12:30");
     expect(formatShareExpiry("2026-10-22T10:30:00Z")).toContain("2026");
   });
+});
+
+describe("activeSharesView", () => {
+  const row = (n: number, lifetime = 7) => ({
+    id: `id-${n}`,
+    lifetime_days: lifetime,
+    created_at: "2026-10-31T10:30:00Z",
+    expires_at: "2026-11-07T10:30:00Z",
+  });
+
+  it("returns an empty list for null and for no rows", () => {
+    expect(activeSharesView(null)).toEqual({ shares: [], truncated: false });
+    expect(activeSharesView([])).toEqual({ shares: [], truncated: false });
+  });
+
+  it("keeps all rows up to the cap without truncating", () => {
+    const view = activeSharesView(Array.from({ length: ACTIVE_SHARE_LIST_LIMIT }, (_, i) => row(i)));
+    expect(view.shares).toHaveLength(ACTIVE_SHARE_LIST_LIMIT);
+    expect(view.truncated).toBe(false);
+  });
+
+  it("caps at 20 and sets truncated for 21 rows", () => {
+    const view = activeSharesView(Array.from({ length: ACTIVE_SHARE_LIST_LIMIT + 1 }, (_, i) => row(i)));
+    expect(view.shares).toHaveLength(20);
+    expect(view.shares.at(-1)?.id).toBe("id-19");
+    expect(view.truncated).toBe(true);
+  });
+
+  it.each([
+    [1, "1 dzień"],
+    [7, "7 dni"],
+    [14, "14 dni"],
+  ])("labels a %s-day link as %s", (days, label) => {
+    expect(activeSharesView([row(1, days)]).shares[0]?.lifetimeLabel).toBe(label);
+  });
+
+  it("formats created and expiry dates in Warsaw time", () => {
+    const [share] = activeSharesView([row(1)]).shares;
+    expect(share.createdAt).toBe(formatShareExpiry("2026-10-31T10:30:00Z"));
+    expect(share.createdAt).toContain("11:30");
+    expect(share.expiresAt).toBe(formatShareExpiry("2026-11-07T10:30:00Z"));
+    expect(share.expiresAt).toContain("11:30");
+  });
+
+  it("exposes nothing but id, label and dates", () => {
+    const [share] = activeSharesView([row(1)]).shares;
+    expect(Object.keys(share).sort()).toEqual(["createdAt", "expiresAt", "id", "lifetimeLabel"]);
+  });
+});
+
+describe("ShareRevokeSchema", () => {
+  it("accepts a uuid", () => {
+    expect(ShareRevokeSchema.safeParse({ share_id: "aaaaaaaa-3333-4000-8000-00000000000a" }).success).toBe(true);
+  });
+
+  it.each([{}, { share_id: "" }, { share_id: "not-a-uuid" }, { share_id: 5 }])(
+    "rejects %j with share_invalid",
+    (input) => {
+      const result = ShareRevokeSchema.safeParse(input);
+      expect(result.success).toBe(false);
+      expect(firstCode(result)).toBe("share_invalid");
+    },
+  );
 });
