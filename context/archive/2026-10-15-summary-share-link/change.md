@@ -1,10 +1,10 @@
 ---
 change_id: summary-share-link
 title: Summary share link
-status: impl_reviewed
+status: archived
 created: 2026-10-15
 updated: 2026-10-31
-archived_at: null
+archived_at: 2026-10-31T09:00:40Z
 ---
 
 ## Notes
