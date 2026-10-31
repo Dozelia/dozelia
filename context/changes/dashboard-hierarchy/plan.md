@@ -275,23 +275,23 @@ None. No data or schema change.
 
 #### Automated
 
-- [x] 2.1 `npm test` passes incl. `dashboard-hierarchy.repo.test.ts`, colour scan, copy scan and notice pins
-- [x] 2.2 Repo test turns red for a notice moved into `<details>` and for history moved above the plan (reverted, recorded)
-- [x] 2.3 `npm run lint` passes
-- [x] 2.4 `npx astro check` reports 0 errors
-- [x] 2.5 `npm run build` passes and built CSS contains the 860 px `@container` rule
+- [x] 2.1 `npm test` passes incl. `dashboard-hierarchy.repo.test.ts`, colour scan, copy scan and notice pins — 37e4eed
+- [x] 2.2 Repo test turns red for a notice moved into `<details>` and for history moved above the plan (reverted, recorded) — 37e4eed
+- [x] 2.3 `npm run lint` passes — 37e4eed
+- [x] 2.4 `npx astro check` reports 0 errors — 37e4eed
+- [x] 2.5 `npm run build` passes and built CSS contains the 860 px `@container` rule — 37e4eed
 
 ### Phase 3: After capture and proof
 
 #### Automated
 
-- [ ] 3.1 After capture exits 0 on the same Warsaw date, every account deleted
-- [ ] 3.2 `compare.mjs before after` exits 0: sorted `<main>` lines identical in all 14 states
-- [ ] 3.3 Figure lines (cycle day, next dose, overdue, missed, protein grams, basis, meals) identical, listed in decisions.md
-- [ ] 3.4 After HTML: section order increasing and no notice inside `<details>` in any state
-- [ ] 3.5 `<body>` text outside `<main>` identical before/after in every state
-- [ ] 3.6 `npm run smoke` passes against port 4331
-- [ ] 3.7 `npm test`, `npm run lint`, `npx astro check`, `npm run build` green on the final tree
+- [x] 3.1 After capture exits 0 on the same Warsaw date, every account deleted
+- [x] 3.2 `compare.mjs before after` exits 0: sorted `<main>` lines identical in all 14 states
+- [x] 3.3 Figure lines (cycle day, next dose, overdue, missed, protein grams, basis, meals) identical, listed in decisions.md
+- [x] 3.4 After HTML: section order increasing and no notice inside `<details>` in any state
+- [x] 3.5 `<body>` text outside `<main>` identical before/after in every state
+- [x] 3.6 `npm run smoke` passes against port 4331
+- [x] 3.7 `npm test`, `npm run lint`, `npx astro check`, `npm run build` green on the final tree
 
 #### Manual
 

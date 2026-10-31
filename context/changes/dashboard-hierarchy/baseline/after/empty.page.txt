@@ -1,0 +1,36 @@
+Dozelia
+svg]:px-3 min-h-11 px-3.5 text-base font-medium focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring hover:bg-secondary hover:text-secondary-foreground dark:hover:bg-secondary cursor-pointer list-none [&::-webkit-details-marker]:hidden"> Menu
+Panel
+Dziennik wagi
+Oś czasu
+Podsumowanie dla lekarza
+Profil
+Plan zakończenia terapii
+<EMAIL>
+svg]:px-3 min-h-11 px-3.5 text-base font-medium focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring hover:bg-secondary hover:text-secondary-foreground dark:hover:bg-secondary w-full justify-center"> Wyloguj się
+Dozelia
+Panel
+Dziennik wagi
+Oś czasu
+Podsumowanie dla lekarza
+Profil
+Plan zakończenia terapii
+<EMAIL>
+svg]:px-3 min-h-11 px-3.5 text-base font-medium focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring hover:bg-secondary hover:text-secondary-foreground dark:hover:bg-secondary w-full justify-center"> Wyloguj się
+Panel
+Witaj, <EMAIL>
+Lek
+Ozempic
+Mounjaro
+Wegovy
+Data dawki
+Zapisz dawkę
+Ustaw swoją wagę w
+profilu
+i zobacz cel białkowy oraz plan posiłków.
+Historia dawek
+Nie masz jeszcze zapisanych dawek.
+Panel
+Dziennik wagi
+Oś czasu
+Podsumowanie dla lekarza

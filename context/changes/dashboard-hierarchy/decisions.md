@@ -33,7 +33,12 @@ Unattended run. Questions the skills would have asked were answered with the "(R
 
 ## NEEDS HUMAN CHECK
 
-(Filled in during implementation; see plan Progress manual rows 3.8–3.11.)
+All need a browser; left unticked. Owner: browser user.
+
+- 3.8 — Open /dashboard at 360 px, light and dark, account with weight 82.5 kg and a dose today. Check the order dose log → cycle card → plan → nausea toggle → history, the dose log is the first card under the header, touch targets unchanged, nothing hidden behind the bottom bar.
+- 3.9 — At ≥1172 px viewport (248 px nav + 64 px padding + 860 px content): dose log and cycle card side by side; in the plan, protein box left, phase and meals right. Between 860 and 1172 px: single column.
+- 3.10 — Log doses 7, 9, 13 and 22 days ago (one at a time): every notice visible without opening anything; "Popraw tę dawkę" sits below the notices.
+- 3.11 — Tick "Mam dziś nudności…": plan greys while saving, after reload the plan is calm and the box ticked, toggle directly under the plan.
 
 ## FOLLOW-UP
 
@@ -47,3 +52,10 @@ Unattended run. Questions the skills would have asked were answered with the "(R
 - implement — Phase 1 evidence: before capture run 2026-10-31 (Warsaw), `BASE_URL=http://localhost:4331 node context/changes/dashboard-hierarchy/baseline/capture.mjs context/changes/dashboard-hierarchy/baseline/before --html`; 14 states, every account `delete … ok`; markers present (due-today, overdue, missed, long-gap, low-weight, doctor-advised).
 - implement — Phase 2 break-check (recorded): moving `<DoseHistory` above `data-plan` turned the order test red; adding `CYCLE_DISCLAIMER.body` inside the edit `<details>` turned the "never inside a <details>" test red; both reverted (file diff-identical to the staged version).
 - implement — Phase 2 gates: `npm test` 421 passed, `npm run lint` clean (after fixing 2 array-type errors in the new test), `npx astro check` 0 errors, `npm run build` ok, built CSS contains `@container (width>=860px …)`.
+
+## Phase 3 evidence (2026-10-31, same Warsaw date as before)
+
+- Before/after: `compare.mjs before after` exit 0; "multiset equal" in all 14 states (empty, weight-no-dose, dose-no-weight, on-track, success, error, due-today, overdue, missed, long-gap, nausea, low-weight, doctor-advised, two-doses). Figure lines (Dzień …, Termin następnej dawki, Opóźnienie, window/missed sentences, protein grams, basis line, meals) are inside the multiset check, hence identical. Ordered moves: dose log moved above plan; cycle card beside it; weight prompt after the dose row; nausea toggle moved out of the plan to after it; edit `<details>` moved after the notices.
+- 3.4 — after HTML: data-dose-row < data-plan < data-nausea-form < "Historia dawek" in every state; no notice text in any `<details>`.
+- 3.5 — `<body>` text outside `<main>` identical before/after in all 14 states.
+- 3.6 — `npm run smoke` (port 4331) passed. 3.7 — npm test 421 passed, lint clean, astro check 0 errors, build ok.

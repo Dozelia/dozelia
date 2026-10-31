@@ -1,0 +1,13 @@
+Panel
+Witaj, <EMAIL>
+Lek
+Ozempic
+Mounjaro
+Wegovy
+Data dawki
+Zapisz dawkę
+Ustaw swoją wagę w
+profilu
+i zobacz cel białkowy oraz plan posiłków.
+Historia dawek
+Nie masz jeszcze zapisanych dawek.

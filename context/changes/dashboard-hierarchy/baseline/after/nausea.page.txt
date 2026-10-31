@@ -1,0 +1,79 @@
+Dozelia
+svg]:px-3 min-h-11 px-3.5 text-base font-medium focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring hover:bg-secondary hover:text-secondary-foreground dark:hover:bg-secondary cursor-pointer list-none [&::-webkit-details-marker]:hidden"> Menu
+Panel
+Dziennik wagi
+Oś czasu
+Podsumowanie dla lekarza
+Profil
+Plan zakończenia terapii
+<EMAIL>
+svg]:px-3 min-h-11 px-3.5 text-base font-medium focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring hover:bg-secondary hover:text-secondary-foreground dark:hover:bg-secondary w-full justify-center"> Wyloguj się
+Dozelia
+Panel
+Dziennik wagi
+Oś czasu
+Podsumowanie dla lekarza
+Profil
+Plan zakończenia terapii
+<EMAIL>
+svg]:px-3 min-h-11 px-3.5 text-base font-medium focus-visible:ring-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring hover:bg-secondary hover:text-secondary-foreground dark:hover:bg-secondary w-full justify-center"> Wyloguj się
+Panel
+Witaj, <EMAIL>
+Lek
+Ozempic
+Mounjaro
+Wegovy
+Data dawki
+Zapisz kolejną dawkę
+Lek
+Ozempic
+Dzień 1 / 7
+Termin następnej dawki: sob., 7 lis
+Popraw tę dawkę
+Lek
+Ozempic
+Mounjaro
+Wegovy
+Data dawki
+Zapisz zmiany
+Tylko informacyjnie — to nie jest porada medyczna. Ten plan posiłków nie zastępuje porady dietetyka ani lekarza. Propozycje posiłków według fazy cyklu mają charakter ogólny i nie zostały zweryfikowane przez dietetyka. Stosuj się do zaleceń lekarza, który przepisał lek, oraz dietetyka.
+Dzisiejszy cel białkowy
+99g
+1,2 g białka na kg Twojej masy ciała (82,5 kg).
+Źródło:
+Wspólne stanowisko ACLM, ASN, OMA i TOS, Am J Clin Nutr 2025
+.
+Dla porównania, polska norma RDA dla dorosłych wynosi 0,83 g/kg (
+Polska norma RDA dla dorosłych, NIZP PZH-PIB
+).
+Źródła opierają ten cel na skorygowanej masie ciała osób z otyłością; ta aplikacja używa Twojej rzeczywistej masy ciała.
+To ogólne wskazówki z opublikowanych źródeł. Nie zostały zweryfikowane przez dietetyka.
+Po wstrzyknięciu · dni 1–2
+Posiłki na dziś
+Miska jogurtu greckiego z twarogiem i orzechami — 28 g białka
+Kremowe połączenie jogurtu greckiego, twarogu i orzechów – lekkie i sycące śniadanie białkowe.
+Koktajl proteinowy bananowy — 30 g białka
+Koktajl proteinowy na bazie mleka migdałowego, banana i roślinnego białka w proszku.
+Omlet z żółtym serem i szpinakiem — 26 g białka
+Puszysty omlet z żółtym serem i świeżym szpinakiem, podany na ciepło.
+Pieczony łosoś z młodymi ziemniakami — 35 g białka
+Pieczony łosoś norweski z młodymi ziemniakami i koperkiem.
+Twarożek wiejski ze szczypiorkiem i pomidorem — 24 g białka
+Twarożek wiejski ze szczypiorkiem, pomidorem i szczyptą soli.
+Mam dziś nudności (pokaż tylko lżejsze posiłki)
+Historia dawek
+Ozempic 31 października 2026
+Nudności: 1 dzień po dawce
+Popraw tę dawkę
+Lek
+Ozempic
+Mounjaro
+Wegovy
+Data dawki
+Zapisz zmiany
+Usuń
+Usuń dawkę: Ozempic, 31 października 2026
+Panel
+Dziennik wagi
+Oś czasu
+Podsumowanie dla lekarza
