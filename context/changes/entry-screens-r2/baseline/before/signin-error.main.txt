@@ -1,0 +1,7 @@
+Logowanie
+E-mail
+Hasło
+Nieprawidłowy adres e-mail lub hasło.
+Zaloguj się
+Nie masz konta?
+Załóż konto

@@ -1,4 +1,5 @@
 ---
+import AuthHeader from "@/components/AuthHeader.astro";
 import Layout from "@/layouts/Layout.astro";
 import { errorMessage } from "@/lib/errors";
 import SignInForm from "@/components/auth/SignInForm";
@@ -9,6 +10,7 @@ const error = errorMessage(Astro.url.searchParams.get("error"));
 
 <Layout title="Logowanie" colorScheme="system">
   <div class="bg-background text-foreground min-h-screen font-sans">
+    <AuthHeader />
     <main class="mx-auto grid max-w-[440px] gap-5 px-4 pt-6 pb-12 md:pt-14">
       <h1 class="text-foreground text-2xl font-bold">Logowanie</h1>
       <Card className="border-border gap-4 rounded-xl p-5 shadow-none">

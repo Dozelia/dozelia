@@ -1,0 +1,9 @@
+Dozelia
+Rejestracja
+E-mail
+Hasło
+Powtórz hasło
+Konto z tym adresem e-mail już istnieje.
+Załóż konto
+Masz już konto?
+Zaloguj się
