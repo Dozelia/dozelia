@@ -1,0 +1,26 @@
+Dozelia
+Menu
+Panel
+Dziennik wagi
+Oś czasu
+Podsumowanie dla lekarza
+Profil
+Plan zakończenia terapii
+Wyloguj się
+Dozelia
+Panel
+Dziennik wagi
+Oś czasu
+Podsumowanie dla lekarza
+Profil
+Plan zakończenia terapii
+Wyloguj się
+Link dla lekarza jest gotowy
+Link do podsumowania
+Link działa do: 7 listopada 2026 23:34
+Link wyświetlamy tylko raz. Skopiuj go teraz, bo później nie będzie można go odczytać.
+Wróć do podsumowania
+Panel
+Dziennik wagi
+Oś czasu
+Podsumowanie dla lekarza

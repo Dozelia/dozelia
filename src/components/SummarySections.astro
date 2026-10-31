@@ -25,11 +25,11 @@ const { doseView, nauseaCounts, weightView, nauseaView, dosesFailed, weightsFail
 
 const EMPTY = "border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]";
 const LIST = "divide-border flex flex-col divide-y";
-const ROW = "py-2 text-[15px] first:pt-0 last:pb-0";
+const ROW = "min-h-14 py-3 text-[15px] first:pt-0 last:pb-0";
 ---
 
 <Card className="rounded-xl p-5 shadow-none">
-  <h2 class="text-foreground mb-3 text-[15px] font-semibold">{DOSE_HISTORY_COPY.heading}</h2>
+  <h2 class="text-foreground mb-3 text-xl leading-snug font-semibold">{DOSE_HISTORY_COPY.heading}</h2>
   {dosesFailed ? (
     <p class:list={EMPTY}>{SUMMARY_COPY.dosesFailed}</p>
   ) : doseView.doses.length === 0 ? (
@@ -40,7 +40,7 @@ const ROW = "py-2 text-[15px] first:pt-0 last:pb-0";
         <li class:list={ROW}>
           <div class="flex items-baseline justify-between gap-3">
             <span class="text-foreground font-medium">{DRUG_LABELS[dose.drug]}</span>
-            <time datetime={dose.dose_date} class="text-muted-foreground">
+            <time datetime={dose.dose_date} class="text-muted-foreground tabular-nums">
               {formatDoseDate(dose.dose_date)}
             </time>
           </div>
@@ -61,7 +61,7 @@ const ROW = "py-2 text-[15px] first:pt-0 last:pb-0";
 </Card>
 
 <Card className="rounded-xl p-5 shadow-none">
-  <h2 class="text-foreground mb-3 text-[15px] font-semibold">{SUMMARY_COPY.weightsHeading}</h2>
+  <h2 class="text-foreground mb-3 text-xl leading-snug font-semibold">{SUMMARY_COPY.weightsHeading}</h2>
   {weightsFailed ? (
     <p class:list={EMPTY}>{SUMMARY_COPY.weightsFailed}</p>
   ) : weightView.entries.length === 0 ? (
@@ -72,7 +72,7 @@ const ROW = "py-2 text-[15px] first:pt-0 last:pb-0";
         <li class:list={ROW}>
           <div class="flex items-baseline justify-between gap-3">
             <span class="text-foreground font-medium tabular-nums">{formatWeightKg(entry.weight_kg)}</span>
-            <time datetime={entry.entry_date} class="text-muted-foreground">
+            <time datetime={entry.entry_date} class="text-muted-foreground tabular-nums">
               {formatDoseDate(entry.entry_date)}
             </time>
           </div>
@@ -86,7 +86,7 @@ const ROW = "py-2 text-[15px] first:pt-0 last:pb-0";
 </Card>
 
 <Card className="rounded-xl p-5 shadow-none">
-  <h2 class="text-foreground mb-3 text-[15px] font-semibold">{SUMMARY_COPY.nauseaHeading}</h2>
+  <h2 class="text-foreground mb-3 text-xl leading-snug font-semibold">{SUMMARY_COPY.nauseaHeading}</h2>
   {nauseaFailed ? (
     <p class:list={EMPTY}>{SUMMARY_COPY.nauseaFailed}</p>
   ) : nauseaView.days.length === 0 ? (
@@ -95,7 +95,7 @@ const ROW = "py-2 text-[15px] first:pt-0 last:pb-0";
     <ol class:list={LIST}>
       {nauseaView.days.map((day) => (
         <li class:list={ROW}>
-          <time datetime={day} class="text-foreground">
+          <time datetime={day} class="text-foreground tabular-nums">
             {formatDoseDate(day)}
           </time>
         </li>
