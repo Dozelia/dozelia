@@ -301,20 +301,20 @@ Additive: one nullable column, one trigger, one policy, grant changes and a func
 #### Automated
 
 - [ ] 1.1 Migration applies on a clean local database: `npx supabase db reset`
-- [x] 1.2 All pgTAP suites pass, including the new revoke suite and the unchanged cascade suite: `npm run test:db`
-- [x] 1.3 Lint and unit tests still pass: `npm run lint && npm test`
+- [x] 1.2 All pgTAP suites pass, including the new revoke suite and the unchanged cascade suite: `npm run test:db` — 7b0b158
+- [x] 1.3 Lint and unit tests still pass: `npm run lint && npm test` — 7b0b158
 
 #### Manual
 
-- [x] 1.4 Each new guard was seen red when only its own rule was weakened and green after, recorded once in `decisions.md`
+- [x] 1.4 Each new guard was seen red when only its own rule was weakened and green after, recorded once in `decisions.md` — 7b0b158
 
 ### Phase 2: List/revoke logic and Polish copy
 
 #### Automated
 
-- [ ] 2.1 Unit and repo tests pass: `npm test`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Type check passes: `npx astro check`
+- [x] 2.1 Unit and repo tests pass: `npm test`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Type check passes: `npx astro check`
 
 ### Phase 3: Revoke route and the active-link list on /summary
 

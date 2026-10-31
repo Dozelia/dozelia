@@ -51,3 +51,4 @@ FOLLOW-UP: Owner-side "Link działa do" vs doctor-side "Link ważny do" label mi
 ## NEEDS HUMAN CHECK (implement)
 
 - 1.1 — Anyone with an unshared local Supabase: run `npx supabase db reset` and confirm `20261031120000_summary_shares_revoke.sql` applies cleanly after the earlier migrations, then `npm run test:db` is green.
+- implement — Phase 2 exec mode → implemented in this context (Phase 1 delegation was denied by the classifier; Phase 2 is small and pure TS/copy) — gates, staging and commit unchanged.

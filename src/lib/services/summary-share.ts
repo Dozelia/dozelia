@@ -1,7 +1,11 @@
 import { z } from "zod";
 import { DRUGS } from "@/lib/drugs";
+import { SHARE_COPY } from "@/lib/errors";
 import { NAUSEA_QUERY_MAX_ROWS, nauseaDaysAfterDose } from "@/lib/services/nausea";
+import type { createClient } from "@/lib/supabase";
 import type { Dose, WeightEntry } from "@/types";
+
+type SupabaseClient = NonNullable<ReturnType<typeof createClient>>;
 
 // Same set as the CHECK on summary_shares.lifetime_days: change both together.
 export const SHARE_LIFETIME_DAYS = [1, 7, 14] as const;
@@ -114,4 +118,51 @@ export function formatShareExpiry(iso: string): string {
     minute: "2-digit",
     timeZone: "Europe/Warsaw",
   });
+}
+
+export const ACTIVE_SHARE_LIST_LIMIT = 20;
+
+export const ShareRevokeSchema = z.object({
+  share_id: z.uuid({ error: "share_invalid" }),
+});
+
+// The owner's active links (not ended, not expired), newest first, one extra row to detect a cut-off.
+// Selects explicit columns: never the hash. nowIso is an instant used only to hide expired rows from
+// the list; the database still enforces expiry on the public path.
+export function activeSharesQuery(supabase: SupabaseClient, nowIso: string) {
+  return supabase
+    .from("summary_shares")
+    .select("id, lifetime_days, created_at, expires_at")
+    .is("revoked_at", null)
+    .gt("expires_at", nowIso)
+    .order("created_at", { ascending: false })
+    .limit(ACTIVE_SHARE_LIST_LIMIT + 1);
+}
+
+export interface ActiveShareRow {
+  id: string;
+  lifetime_days: number;
+  created_at: string;
+  expires_at: string;
+}
+
+export interface ActiveShare {
+  id: string;
+  lifetimeLabel: string;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export function activeSharesView(rows: ActiveShareRow[] | null): { shares: ActiveShare[]; truncated: boolean } {
+  const list = rows ?? [];
+  const labels: Record<string, string> = SHARE_COPY.lifetimeOptions;
+  return {
+    shares: list.slice(0, ACTIVE_SHARE_LIST_LIMIT).map((row) => ({
+      id: row.id,
+      lifetimeLabel: labels[String(row.lifetime_days)] ?? `${row.lifetime_days} dni`,
+      createdAt: formatShareExpiry(row.created_at),
+      expiresAt: formatShareExpiry(row.expires_at),
+    })),
+    truncated: list.length > ACTIVE_SHARE_LIST_LIMIT,
+  };
 }
