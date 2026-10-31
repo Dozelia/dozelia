@@ -1,10 +1,10 @@
 ---
 change_id: weight-timeline-r2
 title: Weight and timeline screens in the round 2 design
-status: impl_reviewed
+status: archived
 created: 2026-10-31
 updated: 2026-10-31
-archived_at: null
+archived_at: 2026-10-31T22:48:41Z
 ---
 
 ## Notes
