@@ -85,6 +85,17 @@ function captureWeightIds(body) {
   ].map((match) => match[1]);
 }
 
+// Visible text of a page: tags stripped, entities for nbsp decoded, whitespace collapsed. Label/value pairs
+// rendered as separate elements (<b>Waga:</b> <span>82,5 kg</span>) then compare like the reader sees them.
+function pageText(html) {
+  return html
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 // "checked" / "unchecked" for the dashboard's nausea checkbox, null when it is not rendered (no plan shown).
 function nauseaCheckbox(body) {
   const input = body.match(/<input[^>]*name="nausea"[^>]*>/)?.[0];
@@ -217,7 +228,7 @@ const steps = [
       status: 200,
       bodyIncludes: "Oś czasu",
       check: (actual) =>
-        actual.body.includes("Dawka: Mounjaro") &&
+        pageText(actual.body).includes("Dawka: Mounjaro") &&
         actual.body.includes("Dzień z nudnościami") &&
         actual.body.includes(`datetime="${warsawDateDaysAgo(0)}"`),
     },
@@ -391,7 +402,11 @@ const steps = [
     () => request(`/shared/${shareToken2}`, { anonymous: true }),
     { status: 200, bodyIncludes: "82,5" },
   ],
-  ["timeline lists the weight entry", () => request("/timeline"), { status: 200, bodyIncludes: "Waga: 82,5 kg" }],
+  [
+    "timeline lists the weight entry",
+    () => request("/timeline"),
+    { status: 200, check: (actual) => pageText(actual.body).includes("Waga: 82,5 kg") },
+  ],
   [
     "summary export lists the weight entry",
     () => request("/api/summary/export"),
