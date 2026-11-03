@@ -28,16 +28,22 @@ export const POST: APIRoute = async (context) => {
     return context.redirect("/weight?error=not_signed_in");
   }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("weight_entries")
     .delete()
     .eq("id", parsed.data.weight_id)
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .select("id");
 
   if (error) {
     // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the URL
     console.error("weight delete failed", { code: error.code, message: error.message });
     return context.redirect("/weight?error=weight_delete_failed");
+  }
+
+  // Another account's id, or an entry already gone, deletes nothing: never report that as deleted.
+  if (data.length === 0) {
+    return context.redirect("/weight?error=weight_invalid");
   }
 
   return context.redirect("/weight?success=weight_deleted");

@@ -211,7 +211,7 @@ Four small fixes. Each one has its own red-green step.
 
 **File**: `src/pages/api/doses/delete.ts`, `src/pages/api/weights/delete.ts`, tests in `doses.route.test.ts` / `weights.route.test.ts`
 
-**Intent**: Never tell the user something was deleted when nothing was. Use the same 0-rows rule and codes as the update routes.
+**Intent**: Never tell the user something was deleted when nothing was. Use the same 0-rows rule and codes as the update routes. Resolves observability audit finding **D1** (`context/audits/observability/2026-11-03_dose-log.md`, §5 dose-log); the middleware log in item 4 resolves finding **D2**.
 
 **Contract**:
 
@@ -447,15 +447,15 @@ No database migration. The new date floor applies to new writes and edits only.
 
 #### Automated
 
-- [x] 1.1 `npx vitest run src/test/routes/doses.route.test.ts` passes
-- [x] 1.2 `npm test` passes (existing suite plus the new tests)
-- [x] 1.3 `npm run lint` passes
-- [x] 1.4 `npx astro check` passes
-- [x] 1.5 `npm run build` passes, and `dist/` contains no `route-harness` or `.route.test` entry
+- [x] 1.1 `npx vitest run src/test/routes/doses.route.test.ts` passes — 414c4b2
+- [x] 1.2 `npm test` passes (existing suite plus the new tests) — 414c4b2
+- [x] 1.3 `npm run lint` passes — 414c4b2
+- [x] 1.4 `npx astro check` passes — 414c4b2
+- [x] 1.5 `npm run build` passes, and `dist/` contains no `route-harness` or `.route.test` entry — 414c4b2
 
 #### Manual
 
-- [x] 1.6 Deliberate break: dose route error branch redirects success / log removed, and only the matching tests go red; reverted (result: success-redirect break → 2 of 3 red, the save_failed and dose_duplicate cases; log-line removal → the same 2 red; happy path stayed green; doses.ts restored, no diff)
+- [x] 1.6 Deliberate break: dose route error branch redirects success / log removed, and only the matching tests go red; reverted (result: success-redirect break → 2 of 3 red, the save_failed and dose_duplicate cases; log-line removal → the same 2 red; happy path stayed green; doses.ts restored, no diff) — 414c4b2
 
 ### Phase 2: Remaining routes — forced-failure tests
 
@@ -472,13 +472,13 @@ No database migration. The new date floor applies to new writes and edits only.
 
 #### Automated
 
-- [ ] 3.1 Each new test was seen red before its fix
-- [ ] 3.2 `npx vitest run src/test/routes` passes
-- [ ] 3.3 `npm test`, `npm run lint` and `npx astro check` pass
+- [x] 3.1 Each new test was seen red before its fix (red first: dose-delete 0 rows → got success, weight-delete 0 rows → got success, signout and account-delete signOut → no log with code, middleware getUser → no log; each failed on its assertion before the fix)
+- [x] 3.2 `npx vitest run src/test/routes` passes
+- [x] 3.3 `npm test`, `npm run lint` and `npx astro check` pass
 
 #### Manual
 
-- [ ] 3.4 Deliberate break: weight-delete 0-rows branch and middleware session guard removed, and only the matching tests go red; reverted
+- [x] 3.4 Deliberate break: weight-delete 0-rows branch and middleware session guard removed, and only the matching tests go red; reverted (result: weight-delete 0-rows branch + select removed → only "weight_invalid when no row was deleted" red, 1 of 3; middleware guard removed → only "logs nothing when there is simply no session" red, 1 of 2; also dose-delete 0-rows → success → only the dose_invalid case red, 1 of 6; signout log removed → only the signout case red, 1 of 2; every file restored with git checkout, no diff)
 
 ### Phase 4: Server-side input limits (test-first)
 
