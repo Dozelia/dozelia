@@ -509,8 +509,8 @@ No database migration. The new date floor applies to new writes and edits only.
 
 #### Automated
 
-- [x] 6.1 `npx prettier --check context/foundation/test-plan.md` passes (break: §6.6 heading reverted to the TBD text → 6.2 grep printed 1 instead of 0; restored → 0. Recipe "prove it" step run on doses/delete.ts: console.error removed → only "dose_delete_failed and logs the code" red, 1 of 6; restored)
-- [x] 6.2 `grep -c "TBD, see §4 Phase 4" context/foundation/test-plan.md` prints 0
+- [x] 6.1 `npx prettier --check context/foundation/test-plan.md` passes (break: §6.6 heading reverted to the TBD text → 6.2 grep printed 1 instead of 0; restored → 0. Recipe "prove it" step run on doses/delete.ts: console.error removed → only "dose_delete_failed and logs the code" red, 1 of 6; restored) — 7ff5f06
+- [x] 6.2 `grep -c "TBD, see §4 Phase 4" context/foundation/test-plan.md` prints 0 — 7ff5f06
 
 #### Manual
 
