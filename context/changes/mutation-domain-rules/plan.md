@@ -514,13 +514,13 @@ Not applicable.
 
 #### Automated
 
-- [x] 4.1 `npx vitest related src/lib/services/mealplan.ts --run` passes
-- [x] 4.2 `npm run test:mutation -- --mutate "src/lib/services/mealplan.ts"` shows the `every → some` mutant and every other phase-4 `real gap` killed; `triage.md` updated
-- [x] 4.3 `npm run lint` passes
+- [x] 4.1 `npx vitest related src/lib/services/mealplan.ts --run` passes — 883a0c8
+- [x] 4.2 `npm run test:mutation -- --mutate "src/lib/services/mealplan.ts"` shows the `every → some` mutant and every other phase-4 `real gap` killed; `triage.md` updated — 883a0c8
+- [x] 4.3 `npm run lint` passes — 883a0c8
 
 #### Manual
 
-- [x] 4.4 Deliberate break: change `exclusions.every` to `exclusions.some` in `filterMeals`; exactly the multi-exclusion tests fail; revert
+- [x] 4.4 Deliberate break: change `exclusions.every` to `exclusions.some` in `filterMeals`; exactly the multi-exclusion tests fail; revert — 883a0c8
 
 ### Phase 5: Cycle, dose validation and protein pins (R3)
 
@@ -542,9 +542,9 @@ Not applicable.
 
 #### Automated
 
-- [ ] 6.1 `npx prettier --check context/foundation/test-plan.md CLAUDE.md` passes
-- [ ] 6.2 `grep -n "test:mutation" CLAUDE.md context/foundation/test-plan.md` finds the new bullet and §6.8
-- [ ] 6.3 `npm test` and `npm run lint` pass
+- [x] 6.1 `npx prettier --check context/foundation/test-plan.md CLAUDE.md` passes
+- [x] 6.2 `grep -n "test:mutation" CLAUDE.md context/foundation/test-plan.md` finds the new bullet and §6.8
+- [x] 6.3 `npm test` and `npm run lint` pass
 
 #### Manual
 

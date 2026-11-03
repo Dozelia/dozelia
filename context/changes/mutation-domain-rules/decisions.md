@@ -11,6 +11,8 @@
 
 - 1.5 (browser user): open `reports/mutation/mutation.html` after `npm run test:mutation` and confirm it lists only `cycle.ts`, `doses.ts`, `protein.ts`, `mealplan.ts` and `taper.ts`.
 
+- 6.4 (someone who has not read this change): follow `context/foundation/test-plan.md` §6.8 alone. Run `npm run test:mutation -- --mutate "src/lib/services/taper.ts"` and classify one survivor using only that text.
+
 ## Phase 4
 
 - ADAPT (skill gate): `/10x-tdd` stops when the production code already exists (`filterMeals`, `mealplan.ts:31-46`), so phase 4 ran under `/10x-implement`. The proof is the deliberate break, not a red-first test.
