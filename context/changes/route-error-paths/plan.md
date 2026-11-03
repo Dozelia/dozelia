@@ -461,57 +461,57 @@ No database migration. The new date floor applies to new writes and edits only.
 
 #### Automated
 
-- [ ] 2.1 `npx vitest run src/test/routes` passes
-- [ ] 2.2 `npm test` and `npm run lint` pass
+- [ ] 2.1 `npx vitest run src/test/routes` passes — deferred (follow-up): minimal delivery for the course lessons
+- [ ] 2.2 `npm test` and `npm run lint` pass — deferred (follow-up): minimal delivery for the course lessons
 
 #### Manual
 
-- [ ] 2.3 Deliberate break: nausea redirects swapped and export ignores `nausea.error`, and only the matching tests go red; reverted
+- [ ] 2.3 Deliberate break: nausea redirects swapped and export ignores `nausea.error`, and only the matching tests go red; reverted — deferred (follow-up): minimal delivery for the course lessons
 
 ### Phase 3: Route errors that reach neither the response nor the logs (test-first)
 
 #### Automated
 
-- [x] 3.1 Each new test was seen red before its fix (red first: dose-delete 0 rows → got success, weight-delete 0 rows → got success, signout and account-delete signOut → no log with code, middleware getUser → no log; each failed on its assertion before the fix)
-- [x] 3.2 `npx vitest run src/test/routes` passes
-- [x] 3.3 `npm test`, `npm run lint` and `npx astro check` pass
+- [x] 3.1 Each new test was seen red before its fix (red first: dose-delete 0 rows → got success, weight-delete 0 rows → got success, signout and account-delete signOut → no log with code, middleware getUser → no log; each failed on its assertion before the fix) — bd917f3
+- [x] 3.2 `npx vitest run src/test/routes` passes — bd917f3
+- [x] 3.3 `npm test`, `npm run lint` and `npx astro check` pass — bd917f3
 
 #### Manual
 
-- [x] 3.4 Deliberate break: weight-delete 0-rows branch and middleware session guard removed, and only the matching tests go red; reverted (result: weight-delete 0-rows branch + select removed → only "weight_invalid when no row was deleted" red, 1 of 3; middleware guard removed → only "logs nothing when there is simply no session" red, 1 of 2; also dose-delete 0-rows → success → only the dose_invalid case red, 1 of 6; signout log removed → only the signout case red, 1 of 2; every file restored with git checkout, no diff)
+- [x] 3.4 Deliberate break: weight-delete 0-rows branch and middleware session guard removed, and only the matching tests go red; reverted (result: weight-delete 0-rows branch + select removed → only "weight_invalid when no row was deleted" red, 1 of 3; middleware guard removed → only "logs nothing when there is simply no session" red, 1 of 2; also dose-delete 0-rows → success → only the dose_invalid case red, 1 of 6; signout log removed → only the signout case red, 1 of 2; every file restored with git checkout, no diff) — bd917f3
 
 ### Phase 4: Server-side input limits (test-first)
 
 #### Automated
 
-- [ ] 4.1 The `2026-02-31` dose test and the `1999-12-31` dose and weight tests were seen red before the schema change
-- [ ] 4.2 `npx vitest run src/lib/services src/test/routes` passes
-- [ ] 4.3 `npm test` and `npm run lint` pass
+- [ ] 4.1 The `2026-02-31` dose test and the `1999-12-31` dose and weight tests were seen red before the schema change — deferred (follow-up): minimal delivery for the course lessons
+- [ ] 4.2 `npx vitest run src/lib/services src/test/routes` passes — deferred (follow-up): minimal delivery for the course lessons
+- [ ] 4.3 `npm test` and `npm run lint` pass — deferred (follow-up): minimal delivery for the course lessons
 
 #### Manual
 
-- [ ] 4.4 Deliberate break 1: `EARLIEST_ENTRY_DATE` moved to 1900-01-01, and only the `1999-12-31` cases go red; reverted
-- [ ] 4.5 Deliberate break 2: UTC date instead of `todayInWarsaw`, and only the 00:30-Warsaw case goes red; reverted
+- [ ] 4.4 Deliberate break 1: `EARLIEST_ENTRY_DATE` moved to 1900-01-01, and only the `1999-12-31` cases go red; reverted — deferred (follow-up): minimal delivery for the course lessons
+- [ ] 4.5 Deliberate break 2: UTC date instead of `todayInWarsaw`, and only the 00:30-Warsaw case goes red; reverted — deferred (follow-up): minimal delivery for the course lessons
 
 ### Phase 5: CSV formula neutralisation (test-first)
 
 #### Automated
 
-- [ ] 5.1 The `=` test was seen red before the change
-- [ ] 5.2 `npx vitest run src/lib/services/summary-export.test.ts` passes
-- [ ] 5.3 `npm test` and `npm run lint` pass
+- [ ] 5.1 The `=` test was seen red before the change — deferred (follow-up): minimal delivery for the course lessons
+- [ ] 5.2 `npx vitest run src/lib/services/summary-export.test.ts` passes — deferred (follow-up): minimal delivery for the course lessons
+- [ ] 5.3 `npm test` and `npm run lint` pass — deferred (follow-up): minimal delivery for the course lessons
 
 #### Manual
 
-- [ ] 5.4 Deliberate break: `@` removed from the neutralised set, and only the `@SUM` case goes red; reverted
+- [ ] 5.4 Deliberate break: `@` removed from the neutralised set, and only the `@SUM` case goes red; reverted — deferred (follow-up): minimal delivery for the course lessons
 
 ### Phase 6: Route-handler recipe and test-plan status
 
 #### Automated
 
-- [ ] 6.1 `npx prettier --check context/foundation/test-plan.md` passes
-- [ ] 6.2 `grep -c "TBD, see §4 Phase 4" context/foundation/test-plan.md` prints 0
+- [x] 6.1 `npx prettier --check context/foundation/test-plan.md` passes (break: §6.6 heading reverted to the TBD text → 6.2 grep printed 1 instead of 0; restored → 0. Recipe "prove it" step run on doses/delete.ts: console.error removed → only "dose_delete_failed and logs the code" red, 1 of 6; restored)
+- [x] 6.2 `grep -c "TBD, see §4 Phase 4" context/foundation/test-plan.md` prints 0
 
 #### Manual
 
-- [ ] 6.3 A reader can add a test for a new route from §6.6 alone
+- [ ] 6.3 A reader can add a test for a new route from §6.6 alone — NEEDS HUMAN CHECK (decisions.md)
