@@ -542,9 +542,9 @@ Not applicable.
 
 #### Automated
 
-- [x] 6.1 `npx prettier --check context/foundation/test-plan.md CLAUDE.md` passes
-- [x] 6.2 `grep -n "test:mutation" CLAUDE.md context/foundation/test-plan.md` finds the new bullet and §6.8
-- [x] 6.3 `npm test` and `npm run lint` pass
+- [x] 6.1 `npx prettier --check context/foundation/test-plan.md CLAUDE.md` passes — 923d43f
+- [x] 6.2 `grep -n "test:mutation" CLAUDE.md context/foundation/test-plan.md` finds the new bullet and §6.8 — 923d43f
+- [x] 6.3 `npm test` and `npm run lint` pass — 923d43f
 
 #### Manual
 
