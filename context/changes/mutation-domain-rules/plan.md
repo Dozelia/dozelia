@@ -473,10 +473,10 @@ Not applicable.
 
 #### Automated
 
-- [x] 1.1 `npm ci` succeeds and `npx stryker --version` prints the pinned version
-- [x] 1.2 `npm run test:mutation -- --dryRunOnly` (or the version's equivalent) passes its initial test run with the Vitest 5 runner
-- [x] 1.3 `npm run test:mutation -- --mutate "src/lib/services/taper.ts"` completes and reports the `taperScheduleFor` mutants as NoCoverage (proves the scope and the report are real)
-- [x] 1.4 `npm test`, `npm run lint` and `npx astro check` pass, and `git status` shows no files under `.stryker-tmp/` or `reports/`
+- [x] 1.1 `npm ci` succeeds and `npx stryker --version` prints the pinned version — 78c8ba1
+- [x] 1.2 `npm run test:mutation -- --dryRunOnly` (or the version's equivalent) passes its initial test run with the Vitest 5 runner — 78c8ba1
+- [x] 1.3 `npm run test:mutation -- --mutate "src/lib/services/taper.ts"` completes and reports the `taperScheduleFor` mutants as NoCoverage (proves the scope and the report are real) — 78c8ba1
+- [x] 1.4 `npm test`, `npm run lint` and `npx astro check` pass, and `git status` shows no files under `.stryker-tmp/` or `reports/` — 78c8ba1
 
 #### Manual
 
@@ -486,15 +486,17 @@ Not applicable.
 
 #### Automated
 
-- [ ] 2.1 `npm run test:mutation -- --force` completes; its totals are copied into `triage.md`
-- [ ] 2.2 `triage.md` has a class and a reason for every survived and no-coverage mutant in the JSON report (count of rows equals the report's survived + no-coverage count)
-- [ ] 2.3 `git diff --stat` shows no change under `src/`
+- [x] 2.1 `npm run test:mutation -- --force` completes; its totals are copied into `triage.md`
+- [x] 2.2 `triage.md` has a class and a reason for every survived and no-coverage mutant in the JSON report (count of rows equals the report's survived + no-coverage count)
+- [x] 2.3 `git diff --stat` shows no change under `src/`
 
 #### Manual
 
-- [ ] 2.4 Every `real gap` row names an oracle from the PRD, `protein-rule-sources.md` or an archived rule contract, never "current output"
+- [x] 2.4 Every `real gap` row names an oracle from the PRD, `protein-rule-sources.md` or an archived rule contract, never "current output"
 
 ### Phase 3: Taper schedule and ladder pins
+
+> Deferred (follow-up), coordinator decision 2026-11-03: the taper ladder and 4-week step are clinician-unreviewed placeholders and must not be pinned yet. 27 real-gap taper mutants stay open in `triage.md`.
 
 #### Automated
 
@@ -521,6 +523,8 @@ Not applicable.
 - [ ] 4.4 Deliberate break: change `exclusions.every` to `exclusions.some` in `filterMeals`; exactly the multi-exclusion tests fail; revert
 
 ### Phase 5: Cycle, dose validation and protein pins (R3)
+
+> Deferred (follow-up), coordinator decision 2026-11-03: trimmed for the simplest delivery; `DoseFieldsSchema` moves to the route-error-paths change. Open gaps in `triage.md`: Wegovy window literal, `cycle.ts:20` time zone, two protein citation labels.
 
 #### Automated
 
