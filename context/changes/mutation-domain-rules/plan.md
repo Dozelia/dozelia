@@ -473,10 +473,10 @@ Not applicable.
 
 #### Automated
 
-- [ ] 1.1 `npm ci` succeeds and `npx stryker --version` prints the pinned version
-- [ ] 1.2 `npm run test:mutation -- --dryRunOnly` (or the version's equivalent) passes its initial test run with the Vitest 5 runner
-- [ ] 1.3 `npm run test:mutation -- --mutate "src/lib/services/taper.ts"` completes and reports the `taperScheduleFor` mutants as NoCoverage (proves the scope and the report are real)
-- [ ] 1.4 `npm test`, `npm run lint` and `npx astro check` pass, and `git status` shows no files under `.stryker-tmp/` or `reports/`
+- [x] 1.1 `npm ci` succeeds and `npx stryker --version` prints the pinned version
+- [x] 1.2 `npm run test:mutation -- --dryRunOnly` (or the version's equivalent) passes its initial test run with the Vitest 5 runner
+- [x] 1.3 `npm run test:mutation -- --mutate "src/lib/services/taper.ts"` completes and reports the `taperScheduleFor` mutants as NoCoverage (proves the scope and the report are real)
+- [x] 1.4 `npm test`, `npm run lint` and `npx astro check` pass, and `git status` shows no files under `.stryker-tmp/` or `reports/`
 
 #### Manual
 

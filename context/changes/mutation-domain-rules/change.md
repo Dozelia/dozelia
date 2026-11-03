@@ -1,7 +1,7 @@
 ---
 change_id: mutation-domain-rules
 title: Mutation-test the cycle, dose, protein, meal-plan and taper rules (test-plan Phase 2)
-status: planned
+status: implementing
 created: 2026-11-03
 updated: 2026-11-03
 archived_at: null
