@@ -486,13 +486,13 @@ Not applicable.
 
 #### Automated
 
-- [x] 2.1 `npm run test:mutation -- --force` completes; its totals are copied into `triage.md`
-- [x] 2.2 `triage.md` has a class and a reason for every survived and no-coverage mutant in the JSON report (count of rows equals the report's survived + no-coverage count)
-- [x] 2.3 `git diff --stat` shows no change under `src/`
+- [x] 2.1 `npm run test:mutation -- --force` completes; its totals are copied into `triage.md` — 083341f
+- [x] 2.2 `triage.md` has a class and a reason for every survived and no-coverage mutant in the JSON report (count of rows equals the report's survived + no-coverage count) — 083341f
+- [x] 2.3 `git diff --stat` shows no change under `src/` — 083341f
 
 #### Manual
 
-- [x] 2.4 Every `real gap` row names an oracle from the PRD, `protein-rule-sources.md` or an archived rule contract, never "current output"
+- [x] 2.4 Every `real gap` row names an oracle from the PRD, `protein-rule-sources.md` or an archived rule contract, never "current output" — 083341f
 
 ### Phase 3: Taper schedule and ladder pins
 
@@ -514,13 +514,13 @@ Not applicable.
 
 #### Automated
 
-- [ ] 4.1 `npx vitest related src/lib/services/mealplan.ts --run` passes
-- [ ] 4.2 `npm run test:mutation -- --mutate "src/lib/services/mealplan.ts"` shows the `every → some` mutant and every other phase-4 `real gap` killed; `triage.md` updated
-- [ ] 4.3 `npm run lint` passes
+- [x] 4.1 `npx vitest related src/lib/services/mealplan.ts --run` passes
+- [x] 4.2 `npm run test:mutation -- --mutate "src/lib/services/mealplan.ts"` shows the `every → some` mutant and every other phase-4 `real gap` killed; `triage.md` updated
+- [x] 4.3 `npm run lint` passes
 
 #### Manual
 
-- [ ] 4.4 Deliberate break: change `exclusions.every` to `exclusions.some` in `filterMeals`; exactly the multi-exclusion tests fail; revert
+- [x] 4.4 Deliberate break: change `exclusions.every` to `exclusions.some` in `filterMeals`; exactly the multi-exclusion tests fail; revert
 
 ### Phase 5: Cycle, dose validation and protein pins (R3)
 

@@ -13,7 +13,7 @@ Baseline: 2026-11-03, `npx -y node@22 node_modules/.bin/stryker run --force` (No
 
 Counts (70 survived + no coverage): **48 real gap** (taper 27 → phase 3 deferred; `DoseFieldsSchema` 18 → route-error-paths change; cycle 1 and protein 2 → phase 5 deferred), **3 equivalent**, **19 not worth pinning**.
 
-Weakly killed, added for phase 4: mutant 149 (`mealplan.ts:39`, `every` → `some`) is killed, but only by a test with an empty exclusion list (`[].some()` is false). No test has two exclusions, so a rule that honours just one of them still passes (R5). Real gap → phase 4.
+Weakly killed, added for phase 4: mutant 149 (`mealplan.ts:39`, `every` → `some`) is killed, but only by a test with an empty exclusion list (`[].some()` is false). No test has two exclusions, so a rule that honours just one of them still passes (R5). Real gap → phase 4. **Closed in phase 4**: `filterMeals with two exclusions` (6 cases) went red under a break that honours one exclusion (`exclusions.length === 0 || exclusions.some(...)`) while every other test stayed green. The mealplan score is unchanged at 96.61 because Stryker already counted mutant 149 as killed; the 2 survivors left are equivalent.
 
 Research predictions: confirmed: taper no-coverage, empty ladders, `DoseFieldsSchema`, the query-order mutants, the protein labels, and `cycle.ts:29` equivalent. Wrong: `every → some` was not a survivor (see above). Not predicted: `cycle.ts:20` (time zone), and two mealplan equivalents.
 
