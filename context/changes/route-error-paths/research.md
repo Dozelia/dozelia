@@ -9,6 +9,7 @@ tags: [research, api-routes, supabase, error-handling, zod, csv, vitest, test-se
 status: complete
 last_updated: 2026-11-03
 last_updated_by: Claude (10x-research, unattended)
+last_updated_note: "Follow-up: delete routes report success on 0 rows (R6); DoseFieldsSchema tests moved here; page states deferred"
 ---
 
 # Research: Route error paths (R6) and server-side input limits / CSV injection (R8)
@@ -159,3 +160,9 @@ Not applicable — no earlier research on route-handler testing.
 1. Lower bound for dose/weight dates — PRD is silent. Candidate floors: a fixed date (e.g. 2000-01-01), the drug's first approval date, or "no older than N years". Product decision; the plan records a default.
 2. Whether a dashboard lookup failure should show an explicit failed message per section or a single page-level alert — UI copy decision.
 3. Whether the share-link creation cap belongs in this change (R8 "duplicate rows past caps") or stays the existing FOLLOW-UP (needs a DB trigger + pgTAP, i.e. local Supabase).
+
+## Follow-up (2026-11-03, coordinator input from the cross-account research)
+
+- **Supersedes the "R1/no-op concern, not R6" note in the §1 table.** `src/pages/api/doses/delete.ts:31-39` and `src/pages/api/weights/delete.ts:31-43` do not count deleted rows. When the id belongs to another account or no longer exists, they redirect with `success=dose_deleted` / `success=weight_deleted` even though nothing was deleted. This is also R6: the user is told "success" when nothing happened. The plan fixes it test-first by chaining `.select("id")` and treating 0 rows as an error, the same way the update routes already do (`doses/update.ts:49-51`, `weights/update.ts:49-51`).
+- `DoseFieldsSchema` (drug, date format, today in Warsaw accepted and tomorrow rejected under a fixed clock) currently has no tests of its own. The mutation change dropped them, so they move into this change's R8 phase.
+- Scope: the coordinator asked for the smallest delivery. Page-level failed states (the §2 dashboard, weight and profile findings) are deferred to a follow-up change.
