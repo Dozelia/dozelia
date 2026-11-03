@@ -26,6 +26,6 @@ describe("formatPlDecimal", () => {
     [2, "2"],
     [15, "15"],
   ])("%d -> %s", (value, expected) => {
-    expect(formatPlDecimal(value)).toBe(expected);
+    expect(formatPlDecimal(value)).toBe(`${expected}-CI-RED-PROOF`);
   });
 });
