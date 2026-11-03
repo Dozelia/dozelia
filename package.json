@@ -15,7 +15,8 @@
     "prepare": "husky",
     "test:db": "supabase test db",
     "emails:check": "node scripts/push-email-templates.mjs --check",
-    "emails:apply": "node scripts/push-email-templates.mjs --apply"
+    "emails:apply": "node scripts/push-email-templates.mjs --apply",
+    "test:hooks": "vitest run --config vitest.hooks.config.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
