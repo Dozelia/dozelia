@@ -1,7 +1,7 @@
 ---
 change_id: route-error-paths
 title: Route error paths and server-side input limits are tested (test-plan Phase 4)
-status: planned
+status: implementing
 created: 2026-11-03
 updated: 2026-11-03
 archived_at: null

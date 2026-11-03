@@ -447,15 +447,15 @@ No database migration. The new date floor applies to new writes and edits only.
 
 #### Automated
 
-- [ ] 1.1 `npx vitest run src/test/routes/doses.route.test.ts` passes
-- [ ] 1.2 `npm test` passes (existing suite plus the new tests)
-- [ ] 1.3 `npm run lint` passes
-- [ ] 1.4 `npx astro check` passes
-- [ ] 1.5 `npm run build` passes, and `dist/` contains no `route-harness` or `.route.test` entry
+- [x] 1.1 `npx vitest run src/test/routes/doses.route.test.ts` passes
+- [x] 1.2 `npm test` passes (existing suite plus the new tests)
+- [x] 1.3 `npm run lint` passes
+- [x] 1.4 `npx astro check` passes
+- [x] 1.5 `npm run build` passes, and `dist/` contains no `route-harness` or `.route.test` entry
 
 #### Manual
 
-- [ ] 1.6 Deliberate break: dose route error branch redirects success / log removed, and only the matching tests go red; reverted
+- [x] 1.6 Deliberate break: dose route error branch redirects success / log removed, and only the matching tests go red; reverted (result: success-redirect break → 2 of 3 red, the save_failed and dose_duplicate cases; log-line removal → the same 2 red; happy path stayed green; doses.ts restored, no diff)
 
 ### Phase 2: Remaining routes — forced-failure tests
 
