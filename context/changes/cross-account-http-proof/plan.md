@@ -320,7 +320,7 @@ None. No schema change; the pgTAP suite rolls back.
 - [x] 1.2 `npm test` and `npx astro check` pass — cb4e85d
 - [x] 1.3 `npm run smoke` and `npm run smoke:isolation` both exit 0 against local Supabase — cb4e85d
 - [x] 1.4 6-table empty-DB loop prints 0 rows after both scripts — cb4e85d
-- [ ] 1.5 CI `smoke` job green with the three split steps
+- [x] 1.5 CI `smoke` job green with the three split steps — 8ce296c
 
 #### Manual
 
@@ -334,7 +334,7 @@ None. No schema change; the pgTAP suite rolls back.
 
 - [x] 2.1 `npm run lint` passes — 270d083
 - [x] 2.2 `npm run smoke:isolation` exits 0 locally — 270d083
-- [ ] 2.3 CI `smoke` job green
+- [x] 2.3 CI `smoke` job green — 8ce296c
 
 #### Manual
 
@@ -348,7 +348,7 @@ None. No schema change; the pgTAP suite rolls back.
 
 - [x] 3.1 `npm run lint` passes — 5c63c3d
 - [x] 3.2 `npm run smoke:isolation` exits 0 locally — 5c63c3d
-- [ ] 3.3 CI `smoke` job green
+- [x] 3.3 CI `smoke` job green — 8ce296c
 
 #### Manual
 
@@ -363,7 +363,7 @@ None. No schema change; the pgTAP suite rolls back.
 - [x] 4.1 `npm run test:db` passes with the new suite — 3269373
 - [x] 4.2 `npm run smoke:isolation` exits 0 and empty-DB loop prints 0 — 3269373
 - [x] 4.3 `npm run lint` passes — 3269373
-- [ ] 4.4 CI `smoke` job green
+- [x] 4.4 CI `smoke` job green — 8ce296c
 
 #### Manual
 
@@ -374,9 +374,9 @@ None. No schema change; the pgTAP suite rolls back.
 
 #### Automated
 
-- [x] 5.1 Prettier check passes on test-plan.md and CLAUDE.md
-- [x] 5.2 §6.9 present in test-plan.md
+- [x] 5.1 Prettier check passes on test-plan.md and CLAUDE.md — 8ce296c
+- [x] 5.2 §6.9 present in test-plan.md — 8ce296c
 
 #### Manual
 
-- [x] 5.3 Reviewer can add a cross-account step from §6.9 alone
+- [x] 5.3 Reviewer can add a cross-account step from §6.9 alone — 8ce296c

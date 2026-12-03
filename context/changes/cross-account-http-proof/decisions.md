@@ -49,6 +49,17 @@ The green run had 60 steps, with 5/8 auth requests and 9/10 anonymous `/shared/`
 
 `.sql` files are not formatted by Prettier (it has no SQL parser) or by lint-staged, so the "prettier --check" on the new suite does not apply.
 
+## Impl-review fixes (2026-12-03, `reviews/impl-review.md`)
+
+- **F1, local guard.** The guard now refuses a file that sets `SUPABASE_URL` twice. It strips an unquoted inline `# comment` and scans every `.dev.vars*` / `.env*` file in cwd except `*.example`. Its header, §6.4 and CLAUDE.md now say it sees only the script's directory. Checked with 9 fake-env cases. Env variant of the 1.6 break re-run: see below.
+- **F2, D6 for share links.** A now has a third **lifecycle** link, and Phase 4's revoke and its 404 check use it, so they no longer touch the target link that B's revoke attack aims at. The 2.6 revoke break (admin client, no owner filter, in `summary/shares/revoke.ts`) was re-run on the full script (61 steps). Exactly "B tries to revoke A's target share link" and "A's target share link unchanged after B's revoke" FAIL; 59 PASS. Before this fix, A's own revoke step also went red, which the original 2.6 result could not show because it was recorded before Phase 4 existed.
+- **F3, D4 resolved.** Since route-error-paths (bd917f3, already before the plan commit), `doses/delete` and `weights/delete` check the row count, so a foreign id answers `error=dose_invalid` / `error=weight_invalid`. The delete attacks now pin those codes, not just the page prefix. The plan's "open product question" about `success=…_deleted` no longer applies.
+- **F6, mass-assignment read-back (Phase 2 adaptation, recorded late).** The plan said "A's /dashboard has exactly A's 2 dose ids" after B posts a dose with `user_id`. The step instead checks that A's list is non-empty, that every id is A's target or witness, and that B's extra date is absent. With "exactly 2", the 2.4 delete break would also turn this step red, breaking D6. B's dashboard is checked separately for exactly B's 2 doses.
+- **F7, nausea clear.** The code comment now marks `success=nausea_cleared` for a 0-row delete as a deliberate idempotent exception to §6.6. The route takes no id, so B cannot address A's row.
+- **F8, stop after a failed seed step.** `runStep` returns its verdict. When a `seedA`/`seedB` step fails, the main loop prints `STOP` and goes straight to cleanup. Proof: setting A's dose-id capture to expect 99 ids gives exactly that FAIL, then `STOP`, no attack steps, A deleted, B skipped (never signed up), and `auth.users` = 0. Effect on the recorded 1.8 break: a wrong seed expectation now stops the run there instead of continuing, and cleanup in `finally` is still what the break proves.
+- **F9, robustness.** The script fixes the Warsaw date once per run (`WARSAW_TODAY`), so every date it posts or expects refers to the same day. The server still stamps nausea with its own "today", so a run that crosses Warsaw midnight can still fail, but only for the few seconds of a run. In CI the isolation step has `if: ${{ !cancelled() }}`, so a red smoke no longer hides the R1/R2 signal. This takes effect on the next CI run.
+- **Final check after all fixes.** Lint, Prettier and `npm test` pass. Env variant of the guard break: both scripts exit 2 before any request. `smoke` passes. `smoke:isolation` passes 61/61 (auth 5/8, `/shared/` 9/10), and all 6 tables are at 0.
+
 ## NEEDS HUMAN CHECK
 
-- 1.5, 2.3, 3.3, 4.4: CI `smoke` job green. Needs the branch pushed (browser or `gh`); run by the user.
+- Resolved 2026-12-03: 1.5, 2.3, 3.3, 4.4 — CI run 47208520373 on PR #30 (head 8ce296c) green; `smoke` job shows the three split steps and the empty-DB check passed.

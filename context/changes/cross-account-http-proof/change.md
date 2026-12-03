@@ -1,7 +1,7 @@
 ---
 change_id: cross-account-http-proof
 title: Prove cross-account isolation and share-link lifecycle at the HTTP layer
-status: implementing
+status: impl_reviewed
 created: 2026-11-03
 updated: 2026-12-03
 archived_at: null

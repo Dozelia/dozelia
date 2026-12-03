@@ -55,7 +55,9 @@ jobs:
           curl -sf -o /dev/null http://localhost:4321/ || { cat preview.log; echo "::error::preview did not start"; exit 1; }
       - name: Run smoke test
         run: BASE_URL=http://localhost:4321 npm run smoke
+      # Runs even when the smoke step failed, so a red smoke does not hide the R1/R2 signal.
       - name: Run cross-account isolation smoke
+        if: ${{ !cancelled() }}
         run: BASE_URL=http://localhost:4321 npm run smoke:isolation
       - name: Preview server log
         if: failure()
