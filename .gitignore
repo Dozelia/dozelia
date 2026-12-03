@@ -33,3 +33,7 @@ ds-bundle/
 .design-sync/.cache/
 .design-sync/learnings/
 .design-sync/node_modules
+
+# mutation testing (Stryker sandbox and reports)
+.stryker-tmp/
+reports/

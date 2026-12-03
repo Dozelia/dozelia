@@ -34,14 +34,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: supabase/setup-cli@v1
-        with:
-          version: latest
+      # Supabase CLI comes from package-lock.json (npx), never `latest`: an unpinned CLI release
+      # started rejecting supabase/config.toml ([inbucket]) on 2026-11-03 and broke this job.
       - run: npm ci
       - name: Start local Supabase
         run: |
-          supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,supavisor
-          supabase status -o env | grep -E '^(API_URL|DB_URL|ANON_KEY|SERVICE_ROLE_KEY)=' > supabase.env
+          npx --no-install supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,supavisor
+          npx --no-install supabase status -o env | grep -E '^(API_URL|DB_URL|ANON_KEY|SERVICE_ROLE_KEY)=' > supabase.env
       - run: npm run test:db
       - name: Configure secrets for build and preview
         run: |
@@ -70,4 +69,4 @@ jobs:
             [ "$n" = "0" ] || { echo "::error::$t is not empty after account deletion"; exit 1; }
           done
       - if: always()
-        run: supabase stop --no-backup
+        run: npx --no-install supabase stop --no-backup

@@ -39,7 +39,16 @@ export const POST: APIRoute = async (context) => {
     return context.redirect("/profile?delete_error=account_delete_failed");
   }
 
-  await supabase.auth.signOut();
+  // The account is already gone, so the redirect stays; a failed sign-out is still logged.
+  const { error: signOutError } = await supabase.auth.signOut();
+  if (signOutError) {
+    // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the URL
+    console.error("account delete signout failed", {
+      code: signOutError.code,
+      status: signOutError.status,
+      message: signOutError.message,
+    });
+  }
 
   return context.redirect("/?deleted=1");
 };

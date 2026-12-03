@@ -28,12 +28,22 @@ export const POST: APIRoute = async (context) => {
     return context.redirect("/dashboard?error=not_signed_in");
   }
 
-  const { error } = await supabase.from("doses").delete().eq("id", parsed.data.dose_id).eq("user_id", user.id);
+  const { data, error } = await supabase
+    .from("doses")
+    .delete()
+    .eq("id", parsed.data.dose_id)
+    .eq("user_id", user.id)
+    .select("id");
 
   if (error) {
     // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the URL
     console.error("dose delete failed", { code: error.code, message: error.message });
     return context.redirect("/dashboard?error=dose_delete_failed");
+  }
+
+  // Another account's id, or a dose already gone, deletes nothing: never report that as deleted.
+  if (data.length === 0) {
+    return context.redirect("/dashboard?error=dose_invalid");
   }
 
   return context.redirect("/dashboard?success=dose_deleted");
