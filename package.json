@@ -18,7 +18,8 @@
     "test:db": "supabase test db",
     "emails:check": "node scripts/push-email-templates.mjs --check",
     "emails:apply": "node scripts/push-email-templates.mjs --apply",
-    "test:hooks": "vitest run --config vitest.hooks.config.ts"
+    "test:hooks": "vitest run --config vitest.hooks.config.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
@@ -48,6 +49,7 @@
   "devDependencies": {
     "@eslint/compat": "^2.1.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.1",
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
     "eslint": "^10.10.0",

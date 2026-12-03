@@ -57,6 +57,13 @@ const reactConfig = defineConfig({
   },
 });
 
+// Playwright fixtures hand their value to a callback named `use(...)`, which rules-of-hooks mistakes for React's `use`
+// hook (verified on a fixture). Only that rule is off here; type-checked rules stay on.
+const playwrightConfig = defineConfig({
+  files: ["tests/e2e/**/*.ts", "playwright.config.ts"],
+  rules: { "react-hooks/rules-of-hooks": "off" },
+});
+
 const astroConfig = defineConfig({
   files: ["**/*.astro"],
   languageOptions: {
@@ -82,6 +89,7 @@ export default defineConfig(
   { ignores: [".claude/**", "context/design/**"] },
   baseConfig,
   reactConfig,
+  playwrightConfig,
   eslintPluginAstro.configs["flat/recommended"],
   eslintPluginAstro.configs["flat/jsx-a11y-recommended"],
   astroConfig,

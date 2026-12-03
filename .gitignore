@@ -37,3 +37,9 @@ ds-bundle/
 # mutation testing (Stryker sandbox and reports)
 .stryker-tmp/
 reports/
+
+# Playwright (reports, traces and saved session cookies)
+test-results/
+playwright-report/
+blob-report/
+playwright/.auth/
