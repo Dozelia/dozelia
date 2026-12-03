@@ -1,9 +1,12 @@
-// Local-data guard for scripts that create accounts (smoke, smoke-isolation, later Playwright): test-plan §7.
-// Call it before the first request. It exits with code 2 unless the server under test and every SUPABASE_URL it
-// could be using point at this machine. Zero dependencies on purpose.
+// Local-data guard for scripts that create accounts (smoke, smoke-isolation, Playwright via
+// tests/e2e/global-setup.ts): test-plan §7. Call it before the first request. It exits with code 2 unless the server
+// under test and every SUPABASE_URL it could be using point at this machine. Zero dependencies on purpose.
 //
-// Limit: it checks the environment of the directory the SCRIPT runs in (process.env and the env files in cwd). It
-// cannot see which database a server started elsewhere uses, so start the preview from the same directory.
+// Sources: process.env, the env files in cwd, and dist/server/.dev.vars, the copy `npm run build` makes and
+// `npm run preview` serves (so a stale build against a hosted project is refused too).
+//
+// Limit: it checks the environment of the directory the SCRIPT runs in. It cannot see which database a server started
+// elsewhere uses, so build and start the preview from the same directory.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -12,6 +15,9 @@ const LOCAL_HOSTNAMES = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
 // Env files wrangler and Vite may load: .dev.vars, .dev.vars.<env>, .env, .env.local, .env.<mode>[.local].
 // Templates (*.example) are never loaded, so they are skipped.
 const ENV_FILE = /^\.(dev\.vars|env)(\..+)?$/;
+
+// The secrets file of the built worker, relative to cwd; read only when it exists.
+const BUILT_DEV_VARS = path.join("dist", "server", ".dev.vars");
 
 function envFilesIn(dir) {
   return readdirSync(dir)
@@ -58,8 +64,8 @@ export function assertLocalSupabase({ baseUrl }) {
   const cwd = process.cwd();
   const sources = [];
   if (process.env.SUPABASE_URL) sources.push(["process.env SUPABASE_URL", process.env.SUPABASE_URL]);
-  for (const name of envFilesIn(cwd)) {
-    const file = path.join(cwd, name);
+  const files = [...envFilesIn(cwd).map((name) => path.join(cwd, name)), path.join(cwd, BUILT_DEV_VARS)];
+  for (const file of files) {
     const values = readEnvFileValues(file, "SUPABASE_URL").filter((value) => value !== "");
     // dotenv keeps the last of duplicate keys; refuse instead of guessing which one the server reads.
     if (values.length > 1) refuse(`${file} sets SUPABASE_URL ${values.length} times; keep exactly one.`);
@@ -67,7 +73,9 @@ export function assertLocalSupabase({ baseUrl }) {
   }
 
   if (sources.length === 0) {
-    refuse("no SUPABASE_URL found in the environment or the env files in this directory, so the target is unknown.");
+    refuse(
+      `no SUPABASE_URL found in the environment, the env files in this directory or ${BUILT_DEV_VARS}, so the target is unknown.`,
+    );
   }
   for (const [source, value] of sources) {
     if (!isLocalUrl(value)) refuse(`${source} is ${value}, which is not local.`);
