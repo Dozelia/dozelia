@@ -80,7 +80,9 @@ jobs:
       - name: Preview server log
         if: failure()
         run: cat preview.log
+      # Runs after a failed smoke or E2E step too: their cleanup paths must still leave no rows behind.
       - name: Database is empty after the smoke and E2E accounts were deleted
+        if: ${{ !cancelled() }}
         run: |
           source supabase.env
           for t in auth.users public.profiles public.doses public.weight_entries public.nausea_days public.summary_shares; do

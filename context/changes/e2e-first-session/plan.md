@@ -489,19 +489,19 @@ Not applicable — no schema or data changes.
 
 #### Automated
 
-- [x] 4.1 Workflow parses and lint passes
-- [ ] 4.2 CI green on the PR with E2E and empty-DB check
+- [x] 4.1 Workflow parses and lint passes — ef8936d
+- [x] 4.2 CI green on the PR with E2E and empty-DB check — ef8936d
 
 #### Manual
 
-- [ ] 4.3 Throwaway PR with an inverted assertion goes red and uploads the report
+- [x] 4.3 Throwaway PR with an inverted assertion goes red and uploads the report — 7e75b1c
 
 ### Phase 5: Documentation
 
 #### Automated
 
-- [ ] 5.1 Formatting passes
+- [x] 5.1 Formatting passes — 1c2750a
 
 #### Manual
 
-- [ ] 5.2 §6.7 recipe followed from scratch produces a green run
+- [x] 5.2 §6.7 recipe followed from scratch produces a green run — 1c2750a
