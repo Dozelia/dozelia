@@ -448,29 +448,29 @@ Not applicable — no schema or data changes.
 
 #### Automated
 
-- [x] 1.1 Lint passes
-- [x] 1.2 Unit tests pass
-- [x] 1.3 Type check passes
-- [x] 1.4 Hook tests pass
-- [x] 1.5 Seed spec passes from a cold server
-- [x] 1.6 Guard refuses a hosted SUPABASE_URL in dist/server/.dev.vars; existing guard cases pass
+- [x] 1.1 Lint passes — 7cc1715
+- [x] 1.2 Unit tests pass — 7cc1715
+- [x] 1.3 Type check passes — 7cc1715
+- [x] 1.4 Hook tests pass — 7cc1715
+- [x] 1.5 Seed spec passes from a cold server — 7cc1715
+- [x] 1.6 Guard refuses a hosted SUPABASE_URL in dist/server/.dev.vars; existing guard cases pass — 7cc1715
 
 #### Manual
 
-- [x] 1.7 Deliberate break: unprotected /dashboard turns the seed spec red
+- [x] 1.7 Deliberate break: unprotected /dashboard turns the seed spec red — 7cc1715
 
 ### Phase 2: Per-run user and first-session spec
 
 #### Automated
 
-- [ ] 2.1 Lint, unit tests and type check pass
-- [ ] 2.2 All specs pass from a cold server
-- [ ] 2.3 User tables empty after the run
+- [x] 2.1 Lint, unit tests and type check pass
+- [x] 2.2 All specs pass from a cold server
+- [x] 2.3 User tables empty after the run
 
 #### Manual
 
-- [ ] 2.4 Deliberate break: nausea auto-submit removed turns the spec red
-- [ ] 2.5 Deliberate break: profile save broken turns the spec red
+- [x] 2.4 Deliberate break: nausea auto-submit removed turns the spec red
+- [x] 2.5 Deliberate break: profile save broken turns the spec red
 
 ### Phase 3: Share-link spec
 

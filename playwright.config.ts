@@ -23,7 +23,16 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    // Creates the per-run user over HTTP and saves its session; `teardown` deletes it after every dependent project.
+    { name: "setup", testMatch: /.*\.setup\.ts/, teardown: "teardown" },
+    { name: "teardown", testMatch: /.*\.teardown\.ts/ },
+    {
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"], storageState: "playwright/.auth/user.json" },
+      dependencies: ["setup"],
+    },
+  ],
   webServer: {
     command: "npm run build && npm run preview -- --port 4321",
     url: baseURL,
