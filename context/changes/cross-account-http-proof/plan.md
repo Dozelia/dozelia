@@ -360,23 +360,23 @@ None. No schema change; the pgTAP suite rolls back.
 
 #### Automated
 
-- [x] 4.1 `npm run test:db` passes with the new suite
-- [x] 4.2 `npm run smoke:isolation` exits 0 and empty-DB loop prints 0
-- [x] 4.3 `npm run lint` passes
+- [x] 4.1 `npm run test:db` passes with the new suite — 3269373
+- [x] 4.2 `npm run smoke:isolation` exits 0 and empty-DB loop prints 0 — 3269373
+- [x] 4.3 `npm run lint` passes — 3269373
 - [ ] 4.4 CI `smoke` job green
 
 #### Manual
 
-- [x] 4.5 `shared_summary` owner-filter break reddens exactly the two link-content steps
-- [x] 4.6 Boundary break (`>=`) fails the boundary assertion
+- [x] 4.5 `shared_summary` owner-filter break reddens exactly the two link-content steps — 3269373
+- [x] 4.6 Boundary break (`>=`) fails the boundary assertion — 3269373
 
 ### Phase 5: Cookbook and test-plan sync
 
 #### Automated
 
-- [ ] 5.1 Prettier check passes on test-plan.md and CLAUDE.md
-- [ ] 5.2 §6.9 present in test-plan.md
+- [x] 5.1 Prettier check passes on test-plan.md and CLAUDE.md
+- [x] 5.2 §6.9 present in test-plan.md
 
 #### Manual
 
-- [ ] 5.3 Reviewer can add a cross-account step from §6.9 alone
+- [x] 5.3 Reviewer can add a cross-account step from §6.9 alone
