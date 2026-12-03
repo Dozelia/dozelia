@@ -316,31 +316,31 @@ None. No schema change; the pgTAP suite rolls back.
 
 #### Automated
 
-- [x] 1.1 `npm run lint` passes (new `.mjs` files included)
-- [x] 1.2 `npm test` and `npx astro check` pass
-- [x] 1.3 `npm run smoke` and `npm run smoke:isolation` both exit 0 against local Supabase
-- [x] 1.4 6-table empty-DB loop prints 0 rows after both scripts
+- [x] 1.1 `npm run lint` passes (new `.mjs` files included) — cb4e85d
+- [x] 1.2 `npm test` and `npx astro check` pass — cb4e85d
+- [x] 1.3 `npm run smoke` and `npm run smoke:isolation` both exit 0 against local Supabase — cb4e85d
+- [x] 1.4 6-table empty-DB loop prints 0 rows after both scripts — cb4e85d
 - [ ] 1.5 CI `smoke` job green with the three split steps
 
 #### Manual
 
-- [x] 1.6 Guard break: non-local `SUPABASE_URL` → exit 2, no request sent, for both scripts
-- [x] 1.7 Cleanup break: skipped B deletion shows `auth.users rows: 1`, restored to 0
-- [x] 1.8 `finally` break: one failing step, both accounts still deleted
+- [x] 1.6 Guard break: non-local `SUPABASE_URL` → exit 2, no request sent, for both scripts — cb4e85d
+- [x] 1.7 Cleanup break: skipped B deletion shows `auth.users rows: 1`, restored to 0 — cb4e85d
+- [x] 1.8 `finally` break: one failing step, both accounts still deleted — cb4e85d
 
 ### Phase 2: R1 writes — B targets A's rows
 
 #### Automated
 
-- [ ] 2.1 `npm run lint` passes
-- [ ] 2.2 `npm run smoke:isolation` exits 0 locally
+- [x] 2.1 `npm run lint` passes
+- [x] 2.2 `npm run smoke:isolation` exits 0 locally
 - [ ] 2.3 CI `smoke` job green
 
 #### Manual
 
-- [ ] 2.4 Doses delete break (code filter + policy) reddens exactly its read-back step
-- [ ] 2.5 Single-layer control stays green, recorded
-- [ ] 2.6 Recommended extra breaks recorded
+- [x] 2.4 Doses delete break (code filter + policy) reddens exactly its read-back step
+- [x] 2.5 Single-layer control stays green, recorded
+- [x] 2.6 Recommended extra breaks recorded
 
 ### Phase 3: R1 reads — B's views and export contain none of A's data
 

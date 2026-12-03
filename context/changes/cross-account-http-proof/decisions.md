@@ -1,0 +1,31 @@
+# Decisions and verification notes — cross-account-http-proof
+
+## Phase 1
+
+- 1.6 guard break: run with `SUPABASE_URL=https://example.supabase.co` in the environment, and separately in the worktree `.dev.vars`, with `BASE_URL=http://127.0.0.1:9`. Both `smoke` and `smoke:isolation` exit 2 with the guard message, and no connection error appears, so no request was sent.
+- 1.7 cleanup break: with B dropped from `cleanupSteps`, `auth.users` has 1 row. After deleting the leftover and restoring the file, a rerun leaves 0 rows.
+- 1.8 `finally` break: a wrong expectation on "B logs a dose" gives exactly 1 FAIL, both accounts are still deleted, and all 6 tables have 0 rows.
+- 1.5 (CI) stays open until the branch is pushed (user decision 2026-12-03).
+
+## Phase 2 — the deliberate break needs to bypass three layers, not two (2026-12-03)
+
+**Finding.** Plan D5 and research §5 say an id-taking write has two layers: the code's `.eq("user_id")` filter and the per-operation policy. It actually has three. Postgres also applies the table's SELECT policy (`*_select_own`) to the rows an UPDATE or DELETE with a WHERE clause reads. A rolled-back SQL probe on local Postgres showed this. With only `doses_delete_own` set to `using (true)`, B's delete of A's dose removes 0 rows. With `doses_select_own` weakened too, it removes 1.
+
+**Effect on 2.4 as written.** Removing the code filter in `doses/delete.ts` and running `alter policy doses_delete_own … using (true)` left the run fully green (43 PASS). The break proved nothing, so it was not accepted as verification.
+
+**Adapted break (user decision: "Adapt: admin-client break").** In the break, the route uses `createAdminClient()` (service role, bypasses all RLS) and has no `.eq("user_id")`. This is the real bug the HTTP proof guards against: an endpoint that does not rely on RLS and forgets the owner filter. It is a worktree-only edit, then a rebuild and preview restart, and it is restored with `git checkout`.
+
+| Row | Break                                                                                                             | Result                                                                                                                                                                                                                                                              |
+| --- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.4 | `doses/delete.ts`: admin client, no owner filter                                                                  | Exactly "A's target dose unchanged after B's delete" FAIL; 42 PASS                                                                                                                                                                                                  |
+| 2.5 | Single-layer control: only `doses_delete_own` → `using (true)`, code intact                                       | All green (43 PASS)                                                                                                                                                                                                                                                 |
+| 2.5 | Plan's two-layer break: code filter removed + `doses_delete_own` → `using (true)`                                 | All green (43 PASS): `doses_select_own` still blocks                                                                                                                                                                                                                |
+| 2.6 | Same admin-client break in `doses/update.ts`, `weights/delete.ts`, `summary/shares/revoke.ts` at once (one build) | 5 FAIL, all in the 3 broken pairs: dose edit (B response `success=dose_updated` + A read-back), weight delete (A read-back only; the redirect target is the same either way, D4), revoke (B response `success=share_revoked` + A read-back). No other step went red |
+
+Afterwards every policy was back to its migration definition: the only `using (true)` left in `public` is the pre-existing `meals_select_authenticated`. The code was restored, a clean rebuild passed 43/43 and the DB was left empty.
+
+**Follow-up for Phase 3 and Phase 5.** Phase 3's mandatory break (`weight_entries_select_own using (true)`) targets the select layer itself, so the three-layer issue does not affect it. Phase 5's §6.9 must say that a write break has to bypass RLS (the admin client) or weaken the select policy as well; weakening the operation policy is not enough.
+
+## NEEDS HUMAN CHECK
+
+- 1.5, 2.3: CI `smoke` job green. Needs the branch pushed (browser or `gh`); run by the user.

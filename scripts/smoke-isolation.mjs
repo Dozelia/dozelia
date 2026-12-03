@@ -48,7 +48,18 @@ const b = {
   doseDate: warsawDateDaysAgo(4),
   weight: { date: warsawDateDaysAgo(1), value: "64.2", shown: "64,2" },
   profileWeight: "66.8",
+  // Phase 2 posts these: the profile weight B's mass-assignment attempt saves (becomes profileWeight once saved) and
+  // the date of B's second dose. Both stay clear of every A marker.
+  profileWeightAfterAttack: "66.9",
+  extraDoseDate: warsawDateDaysAgo(6),
   shareToken: "",
+};
+
+// Values B posts at A's target rows. Each must pass validation (past date, free key, weight in range) so the request
+// reaches the owner filter; a validation rejection would prove nothing. None of them is an A or B marker.
+const attack = {
+  dose: { drug: "wegovy", date: warsawDateDaysAgo(15) },
+  weight: { date: warsawDateDaysAgo(8), value: "50.0", shown: "50,0" },
 };
 
 const jarA = a.jar;
@@ -349,11 +360,187 @@ const seedB = [
   ],
 ];
 
+// R1 writes: B aims every write route at A's target rows, and A reads back after each attempt. Each read-back asserts
+// only what its own attack could change, and the attacks run update before delete, so a deliberate break of one
+// operation (code filter + policy) reddens only that operation's read-back step. Witness rows are never touched.
+const attacksOnA = [
+  [
+    "B tries to edit A's target dose",
+    () =>
+      request("/api/doses/update", {
+        jar: jarB,
+        method: "POST",
+        form: { dose_id: a.doseIds.target, drug: attack.dose.drug, dose_date: attack.dose.date },
+      }),
+    { status: 302, location: "/dashboard?error=dose_invalid" },
+  ],
+  [
+    "A's target dose unchanged after B's edit",
+    () => request("/dashboard", { jar: jarA }),
+    {
+      status: 200,
+      check: (actual) =>
+        actual.body.includes(`value="${a.doseIds.target}"`) &&
+        actual.body.includes(`datetime="${a.doseDates.target}"`) &&
+        !actual.body.includes(`datetime="${attack.dose.date}"`),
+    },
+  ],
+  [
+    "B tries to delete A's target dose",
+    () => request("/api/doses/delete", { jar: jarB, method: "POST", form: { dose_id: a.doseIds.target } }),
+    // D4: the route answers a foreign id like its own (success=dose_deleted, no row count check); pin only the page.
+    { status: 302, location: "/dashboard" },
+  ],
+  [
+    "A's target dose unchanged after B's delete",
+    () => request("/dashboard", { jar: jarA }),
+    { status: 200, check: (actual) => doseIdsIn(actual.body).includes(a.doseIds.target) },
+  ],
+  [
+    "B tries to edit A's target weight",
+    () =>
+      request("/api/weights/update", {
+        jar: jarB,
+        method: "POST",
+        form: { weight_id: a.weightIds.target, entry_date: attack.weight.date, weight: attack.weight.value },
+      }),
+    { status: 302, location: "/weight?error=weight_invalid" },
+  ],
+  [
+    "A's target weight unchanged after B's edit",
+    () => request("/weight", { jar: jarA }),
+    {
+      status: 200,
+      check: (actual) =>
+        actual.body.includes(`value="${a.weightIds.target}"`) &&
+        actual.body.includes(a.weights.target.shown) &&
+        actual.body.includes(`datetime="${a.weights.target.date}"`) &&
+        !actual.body.includes(attack.weight.shown) &&
+        !actual.body.includes(`datetime="${attack.weight.date}"`),
+    },
+  ],
+  [
+    "B tries to delete A's target weight",
+    () => request("/api/weights/delete", { jar: jarB, method: "POST", form: { weight_id: a.weightIds.target } }),
+    // D4, as for doses: success=weight_deleted for a foreign id; pin only the page.
+    { status: 302, location: "/weight" },
+  ],
+  [
+    "A's target weight unchanged after B's delete",
+    () => request("/weight", { jar: jarA }),
+    { status: 200, check: (actual) => weightIdsIn(actual.body).includes(a.weightIds.target) },
+  ],
+  [
+    "B tries to revoke A's target share link",
+    () => request("/api/summary/shares/revoke", { jar: jarB, method: "POST", form: { share_id: a.shareIds.target } }),
+    { status: 302, location: "/summary?error=share_not_active" },
+  ],
+  [
+    "A's target share link unchanged after B's revoke",
+    async () => {
+      // The one anonymous /shared/ request of this phase (budget: SHARED_REQUEST_BUDGET, Phase 4 needs the rest).
+      const shared = await request(`/shared/${a.shareTokens.target}`, { jar: null });
+      const actual = await request("/summary", { jar: jarA });
+      actual.sharedStatus = shared.status;
+      return actual;
+    },
+    {
+      status: 200,
+      check: (actual) => actual.sharedStatus === 200 && shareIdsIn(actual.body).includes(a.shareIds.target),
+    },
+  ],
+  // Mass assignment. The session never exposes A's auth user id over HTTP, so B cannot post it; A's target dose id
+  // stands in as a uuid B has seen. This proves the routes ignore extra id/user_id fields; that RLS `with check`
+  // refuses a row written as A is proven in pgTAP (rls_isolation.test.sql), not here.
+  [
+    "B saves its profile with extra id and user_id fields",
+    async () => {
+      const actual = await request("/api/profile", {
+        jar: jarB,
+        method: "POST",
+        form: { weight: b.profileWeightAfterAttack, goal_weight: "", id: a.doseIds.target, user_id: a.doseIds.target },
+      });
+      if (actual.location.startsWith("/profile?success=1")) b.profileWeight = b.profileWeightAfterAttack;
+      return actual;
+    },
+    { status: 302, location: "/profile?success=1" },
+  ],
+  [
+    "A's profile unchanged after B's profile save",
+    () => request("/profile", { jar: jarA }),
+    {
+      status: 200,
+      bodyIncludes: a.profileWeight,
+      check: (actual) => !actual.body.includes(b.profileWeightAfterAttack),
+    },
+  ],
+  [
+    "B's profile shows B's new weight",
+    () => request("/profile", { jar: jarB }),
+    { status: 200, bodyIncludes: b.profileWeightAfterAttack, check: (actual) => actual.body.includes(b.email) },
+  ],
+  [
+    "B logs a second dose with an extra user_id field",
+    () =>
+      request("/api/doses", {
+        jar: jarB,
+        method: "POST",
+        form: { drug: "mounjaro", dose_date: b.extraDoseDate, user_id: a.doseIds.target },
+      }),
+    { status: 302, location: "/dashboard?success=1" },
+  ],
+  [
+    "A's doses unchanged after B's dose with user_id",
+    () => request("/dashboard", { jar: jarA }),
+    {
+      status: 200,
+      // No id outside A's two known ones (not "exactly 2": a broken delete above must redden only its own step).
+      check: (actual) => {
+        const ids = doseIdsIn(actual.body);
+        return (
+          ids.length > 0 &&
+          ids.every((id) => id === a.doseIds.target || id === a.doseIds.witness) &&
+          !actual.body.includes(`datetime="${b.extraDoseDate}"`)
+        );
+      },
+    },
+  ],
+  [
+    "B's dashboard holds both of B's doses",
+    () => request("/dashboard", { jar: jarB }),
+    {
+      status: 200,
+      check: (actual) => {
+        const ids = doseIdsIn(actual.body);
+        return (
+          ids.length === 2 &&
+          !ids.includes(a.doseIds.target) &&
+          !ids.includes(a.doseIds.witness) &&
+          actual.body.includes(`datetime="${b.extraDoseDate}"`) &&
+          actual.body.includes(`datetime="${b.doseDate}"`)
+        );
+      },
+    },
+  ],
+  [
+    "B clears nausea for today",
+    // B has no nausea row: the delete matches 0 rows and the route still answers nausea_cleared.
+    () => request("/api/nausea", { jar: jarB, method: "POST", form: { nausea: "0" } }),
+    { status: 302, location: "/dashboard?success=nausea_cleared" },
+  ],
+  [
+    "A's nausea day unchanged after B's clear",
+    () => request("/dashboard", { jar: jarA }),
+    { status: 200, check: (actual) => nauseaCheckbox(actual.body) === "checked" },
+  ],
+];
+
 const steps = [
   ...seedA,
   ...seedB,
-  // Phases 2-4 of context/changes/cross-account-http-proof/plan.md insert their steps here: B's attacks on A's target
-  // rows each followed by A's read-back, then B's views and export, then the share lifecycle.
+  ...attacksOnA,
+  // Phases 3-4 of context/changes/cross-account-http-proof/plan.md insert their steps here: B's views and export,
+  // then the share lifecycle.
 ];
 
 // Deletes the account; if the jar lost its session (the route answers not_signed_in), signs in once and retries.
