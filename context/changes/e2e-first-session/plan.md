@@ -476,20 +476,20 @@ Not applicable — no schema or data changes.
 
 #### Automated
 
-- [x] 3.1 Lint, unit tests and type check pass
-- [x] 3.2 All specs pass from a cold server
-- [x] 3.3 User tables empty after the run
+- [x] 3.1 Lint, unit tests and type check pass — a431f86
+- [x] 3.2 All specs pass from a cold server — a431f86
+- [x] 3.3 User tables empty after the run — a431f86
 
 #### Manual
 
-- [x] 3.4 Deliberate break: copy script without clipboard write turns the spec red
-- [x] 3.5 Deliberate break: revoke that changes nothing turns the spec red
+- [x] 3.4 Deliberate break: copy script without clipboard write turns the spec red — a431f86
+- [x] 3.5 Deliberate break: revoke that changes nothing turns the spec red — a431f86
 
 ### Phase 4: CI step
 
 #### Automated
 
-- [ ] 4.1 Workflow parses and lint passes
+- [x] 4.1 Workflow parses and lint passes
 - [ ] 4.2 CI green on the PR with E2E and empty-DB check
 
 #### Manual
