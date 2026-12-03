@@ -51,4 +51,4 @@ The green run had 60 steps, with 5/8 auth requests and 9/10 anonymous `/shared/`
 
 ## NEEDS HUMAN CHECK
 
-- 1.5, 2.3, 3.3, 4.4: CI `smoke` job green. Needs the branch pushed (browser or `gh`); run by the user.
+- Resolved 2026-12-03: 1.5, 2.3, 3.3, 4.4 — CI run 47208520373 on PR #30 (head 8ce296c) green; `smoke` job shows the three split steps and the empty-DB check passed.
