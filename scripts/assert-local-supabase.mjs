@@ -1,20 +1,37 @@
 // Local-data guard for scripts that create accounts (smoke, smoke-isolation, later Playwright): test-plan §7.
 // Call it before the first request. It exits with code 2 unless the server under test and every SUPABASE_URL it
 // could be using point at this machine. Zero dependencies on purpose.
-import { existsSync, readFileSync } from "node:fs";
+//
+// Limit: it checks the environment of the directory the SCRIPT runs in (process.env and the env files in cwd). It
+// cannot see which database a server started elsewhere uses, so start the preview from the same directory.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const LOCAL_HOSTNAMES = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
 
-// Plain KEY=value lines; comments, blank lines and an optional "export " prefix are skipped, quotes are stripped.
-function readEnvFileValue(file, key) {
-  if (!existsSync(file)) return undefined;
+// Env files wrangler and Vite may load: .dev.vars, .dev.vars.<env>, .env, .env.local, .env.<mode>[.local].
+// Templates (*.example) are never loaded, so they are skipped.
+const ENV_FILE = /^\.(dev\.vars|env)(\..+)?$/;
+
+function envFilesIn(dir) {
+  return readdirSync(dir)
+    .filter((name) => ENV_FILE.test(name) && !name.endsWith(".example"))
+    .sort();
+}
+
+// Every KEY=value line for the key, in file order. Comments, blank lines and an optional "export " prefix are
+// skipped; quotes are stripped; an unquoted value loses a trailing " # comment" (as dotenv does).
+function readEnvFileValues(file, key) {
+  if (!existsSync(file)) return [];
+  const values = [];
   for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
     const match = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
     if (match?.[1] !== key) continue;
-    return match[2].trim().replace(/^(["'])(.*)\1$/, "$2");
+    const raw = match[2].trim();
+    const quoted = raw.match(/^(["'])(.*)\1$/);
+    values.push(quoted ? quoted[2] : raw.replace(/\s+#.*$/, ""));
   }
-  return undefined;
+  return values;
 }
 
 function isLocalUrl(value) {
@@ -39,14 +56,18 @@ export function assertLocalSupabase({ baseUrl }) {
   if (!isLocalUrl(baseUrl)) refuse(`BASE_URL ${baseUrl} is not a local address.`);
 
   const cwd = process.cwd();
-  const sources = [
-    ["process.env SUPABASE_URL", process.env.SUPABASE_URL],
-    [`${path.join(cwd, ".dev.vars")} SUPABASE_URL`, readEnvFileValue(path.join(cwd, ".dev.vars"), "SUPABASE_URL")],
-    [`${path.join(cwd, ".env")} SUPABASE_URL`, readEnvFileValue(path.join(cwd, ".env"), "SUPABASE_URL")],
-  ].filter(([, value]) => value !== undefined && value !== "");
+  const sources = [];
+  if (process.env.SUPABASE_URL) sources.push(["process.env SUPABASE_URL", process.env.SUPABASE_URL]);
+  for (const name of envFilesIn(cwd)) {
+    const file = path.join(cwd, name);
+    const values = readEnvFileValues(file, "SUPABASE_URL").filter((value) => value !== "");
+    // dotenv keeps the last of duplicate keys; refuse instead of guessing which one the server reads.
+    if (values.length > 1) refuse(`${file} sets SUPABASE_URL ${values.length} times; keep exactly one.`);
+    if (values.length === 1) sources.push([`${file} SUPABASE_URL`, values[0]]);
+  }
 
   if (sources.length === 0) {
-    refuse("no SUPABASE_URL found in the environment, .dev.vars or .env, so the target database is unknown.");
+    refuse("no SUPABASE_URL found in the environment or the env files in this directory, so the target is unknown.");
   }
   for (const [source, value] of sources) {
     if (!isLocalUrl(value)) refuse(`${source} is ${value}, which is not local.`);

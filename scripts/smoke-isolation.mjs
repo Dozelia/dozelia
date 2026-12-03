@@ -10,6 +10,10 @@ assertLocalSupabase({ baseUrl: BASE_URL });
 
 const password = "Smoke-Test-Passw0rd!";
 const runId = Date.now();
+// The Warsaw calendar date, fixed once per run: every date the script posts or expects is relative to the same day,
+// even if the run crosses midnight. (The server still stamps nausea with its own "today", so a run that crosses
+// Warsaw midnight can still fail; the window is the run length, a few seconds a day.)
+const WARSAW_TODAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw" }).format(new Date(runId));
 
 // Rate budgets shared with smoke.mjs in the same CI job: GoTrue allows 30 sign-ins + sign-ups per 5 min per IP
 // (supabase/config.toml), the share page 30 requests per 60 s (wrangler.jsonc). This script stays well under both.
@@ -35,8 +39,10 @@ const a = {
   profileWeight: "125.7",
   doseIds: { target: "", witness: "" },
   weightIds: { target: "", witness: "" },
-  shareTokens: { target: "", witness: "" },
-  shareIds: { target: "", witness: "" },
+  // lifecycle: a third link that only A's own revoke (Phase 4) touches, so a break of B's revoke attack on the target
+  // link cannot redden A's revoke step (D6).
+  shareTokens: { target: "", witness: "", lifecycle: "" },
+  shareIds: { target: "", witness: "", lifecycle: "" },
 };
 
 const b = {
@@ -108,8 +114,7 @@ async function request(path, { jar, method = "GET", form } = {}) {
 // The server counts days from the Warsaw calendar date, so derive dates from it, not from UTC,
 // and subtract whole calendar days (as cycle.ts addDays does) so a DST change cannot shift the day.
 function warsawDateDaysAgo(days) {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw" }).format(new Date());
-  return new Date(Date.parse(today) - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  return new Date(Date.parse(WARSAW_TODAY) - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
 // Ids in history order (newest first): doses by dose_date, weights by entry_date (doseHistoryQuery, weightHistoryQuery).
@@ -234,6 +239,24 @@ const seedA = [
     { status: 200, check: () => a.shareTokens.witness.length === 43 && a.shareTokens.witness !== a.shareTokens.target },
   ],
   [
+    "A creates the lifecycle share link",
+    async () => {
+      const actual = await request("/summary/share", {
+        jar: jarA,
+        method: "POST",
+        form: { lifetime_days: "7", consent: "1" },
+      });
+      a.shareTokens.lifecycle = shareTokenIn(actual.body);
+      return actual;
+    },
+    {
+      status: 200,
+      check: () =>
+        a.shareTokens.lifecycle.length === 43 &&
+        ![a.shareTokens.target, a.shareTokens.witness].includes(a.shareTokens.lifecycle),
+    },
+  ],
+  [
     "A's dashboard yields both dose ids",
     async () => {
       const actual = await request("/dashboard", { jar: jarA });
@@ -258,16 +281,16 @@ const seedA = [
     { status: 200, check: (actual) => actual.idCount === 2 },
   ],
   [
-    "A's summary yields both share ids",
+    "A's summary yields all three share ids",
     async () => {
       const actual = await request("/summary", { jar: jarA });
-      // Newest first: the witness link precedes the older target link.
+      // Newest first: lifecycle (created last), then witness, then the oldest, target.
       const ids = shareIdsIn(actual.body);
       actual.idCount = ids.length;
-      [a.shareIds.witness = "", a.shareIds.target = ""] = ids;
+      [a.shareIds.lifecycle = "", a.shareIds.witness = "", a.shareIds.target = ""] = ids;
       return actual;
     },
-    { status: 200, check: (actual) => actual.idCount === 2 },
+    { status: 200, check: (actual) => actual.idCount === 3 },
   ],
   // Baseline read-back: everything later phases attack or compare against is visible to A before B acts.
   [
@@ -300,7 +323,7 @@ const seedA = [
     },
   ],
   [
-    "A's baseline: summary lists both links without their tokens and today's nausea day",
+    "A's baseline: summary lists all three links without their tokens and today's nausea day",
     () => request("/summary", { jar: jarA }),
     {
       status: 200,
@@ -308,8 +331,10 @@ const seedA = [
       check: (actual) =>
         actual.body.includes(`value="${a.shareIds.target}"`) &&
         actual.body.includes(`value="${a.shareIds.witness}"`) &&
+        actual.body.includes(`value="${a.shareIds.lifecycle}"`) &&
         !actual.body.includes(a.shareTokens.target) &&
         !actual.body.includes(a.shareTokens.witness) &&
+        !actual.body.includes(a.shareTokens.lifecycle) &&
         actual.body.includes(`datetime="${warsawDateDaysAgo(0)}"`),
     },
   ],
@@ -355,7 +380,7 @@ const seedB = [
     },
     {
       status: 200,
-      check: () => b.shareToken.length === 43 && ![a.shareTokens.target, a.shareTokens.witness].includes(b.shareToken),
+      check: () => b.shareToken.length === 43 && !Object.values(a.shareTokens).includes(b.shareToken),
     },
   ],
 ];
@@ -388,8 +413,8 @@ const attacksOnA = [
   [
     "B tries to delete A's target dose",
     () => request("/api/doses/delete", { jar: jarB, method: "POST", form: { dose_id: a.doseIds.target } }),
-    // D4: the route answers a foreign id like its own (success=dose_deleted, no row count check); pin only the page.
-    { status: 302, location: "/dashboard" },
+    // The route checks the row count (route-error-paths): 0 rows for a foreign id answers dose_invalid, never success.
+    { status: 302, location: "/dashboard?error=dose_invalid" },
   ],
   [
     "A's target dose unchanged after B's delete",
@@ -422,8 +447,8 @@ const attacksOnA = [
   [
     "B tries to delete A's target weight",
     () => request("/api/weights/delete", { jar: jarB, method: "POST", form: { weight_id: a.weightIds.target } }),
-    // D4, as for doses: success=weight_deleted for a foreign id; pin only the page.
-    { status: 302, location: "/weight" },
+    // As for doses: 0 rows for a foreign id answers weight_invalid, never success.
+    { status: 302, location: "/weight?error=weight_invalid" },
   ],
   [
     "A's target weight unchanged after B's delete",
@@ -524,7 +549,9 @@ const attacksOnA = [
   ],
   [
     "B clears nausea for today",
-    // B has no nausea row: the delete matches 0 rows and the route still answers nausea_cleared.
+    // B has no nausea row: the delete matches 0 rows and the route still answers nausea_cleared. This is a deliberate
+    // exception to §6.6 ("0 rows is an error"): clearing a toggle is idempotent, and the route takes no id (it filters
+    // by the session user and today), so B cannot address A's row at all.
     () => request("/api/nausea", { jar: jarB, method: "POST", form: { nausea: "0" } }),
     { status: 302, location: "/dashboard?success=nausea_cleared" },
   ],
@@ -549,6 +576,7 @@ function aLeakMarkers() {
     a.weightIds.witness,
     a.shareIds.target,
     a.shareIds.witness,
+    a.shareIds.lifecycle,
     `datetime="${a.doseDates.target}"`,
     `datetime="${a.doseDates.witness}"`,
     `dawka;${a.doseDates.target}`,
@@ -675,13 +703,16 @@ const shareLifecycle = [
     () => [b.email, ...aLeakMarkers()],
   ),
   [
-    "A revokes A's target share link",
-    () => request("/api/summary/shares/revoke", { jar: jarA, method: "POST", form: { share_id: a.shareIds.target } }),
+    // The lifecycle link, not the target: B's revoke attack (Phase 2) aims at the target, and a break there must
+    // not redden this step (D6).
+    "A revokes A's lifecycle share link",
+    () =>
+      request("/api/summary/shares/revoke", { jar: jarA, method: "POST", form: { share_id: a.shareIds.lifecycle } }),
     { status: 302, location: "/summary?success=share_revoked" },
   ],
   [
-    "A's revoked target link answers 404",
-    () => openShared(a.shareTokens.target),
+    "A's revoked lifecycle link answers 404",
+    () => openShared(a.shareTokens.lifecycle),
     { status: 404, check: (actual) => noStore(actual) && !actual.body.includes(a.weights.witness.shown) },
   ],
   [
@@ -759,7 +790,12 @@ async function runStep([name, run, expected]) {
     console.log(`      expected ${expected.status} ${expected.location ?? ""}`);
     if (actual.detail) console.log(`      ${actual.detail}`);
   }
+  return ok;
 }
+
+// Later steps use the ids and tokens the seed steps capture; after a failed seed step they would run with "" and
+// print PASS lines that prove nothing (zod rejects "" with the same *_invalid code an ownership refusal gives).
+const seedSteps = new Set([...seedA, ...seedB]);
 
 function reportThrow(name, error) {
   failed++;
@@ -770,7 +806,11 @@ function reportThrow(name, error) {
 try {
   for (const step of steps) {
     try {
-      await runStep(step);
+      const ok = await runStep(step);
+      if (!ok && seedSteps.has(step)) {
+        console.log("STOP  a seed step failed, so the later steps would prove nothing: cleaning up");
+        break;
+      }
     } catch (error) {
       // A thrown step (server down, fetch error) leaves later steps meaningless: stop here and clean up.
       reportThrow(step[0], error);
