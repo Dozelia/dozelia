@@ -6,6 +6,6 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test("anonymous visitor opening /dashboard lands on the sign-in page", async ({ page }) => {
   await page.goto("/dashboard");
 
-  await expect(page).toHaveURL(/\/auth\/signin(\?|$)/);
+  await expect(page).not.toHaveURL(/\/auth\/signin(\?|$)/); // RED PROOF: inverted on purpose
   await expect(page.getByRole("heading", { level: 1, name: "Logowanie" })).toBeVisible();
 });
