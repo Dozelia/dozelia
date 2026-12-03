@@ -316,17 +316,17 @@ None. No schema change; the pgTAP suite rolls back.
 
 #### Automated
 
-- [ ] 1.1 `npm run lint` passes (new `.mjs` files included)
-- [ ] 1.2 `npm test` and `npx astro check` pass
-- [ ] 1.3 `npm run smoke` and `npm run smoke:isolation` both exit 0 against local Supabase
-- [ ] 1.4 6-table empty-DB loop prints 0 rows after both scripts
+- [x] 1.1 `npm run lint` passes (new `.mjs` files included)
+- [x] 1.2 `npm test` and `npx astro check` pass
+- [x] 1.3 `npm run smoke` and `npm run smoke:isolation` both exit 0 against local Supabase
+- [x] 1.4 6-table empty-DB loop prints 0 rows after both scripts
 - [ ] 1.5 CI `smoke` job green with the three split steps
 
 #### Manual
 
-- [ ] 1.6 Guard break: non-local `SUPABASE_URL` → exit 2, no request sent, for both scripts
-- [ ] 1.7 Cleanup break: skipped B deletion shows `auth.users rows: 1`, restored to 0
-- [ ] 1.8 `finally` break: one failing step, both accounts still deleted
+- [x] 1.6 Guard break: non-local `SUPABASE_URL` → exit 2, no request sent, for both scripts
+- [x] 1.7 Cleanup break: skipped B deletion shows `auth.users rows: 1`, restored to 0
+- [x] 1.8 `finally` break: one failing step, both accounts still deleted
 
 ### Phase 2: R1 writes — B targets A's rows
 

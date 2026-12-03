@@ -1,11 +1,13 @@
 // Smoke test: proves the built app, the Cloudflare adapter and the Supabase auth flow (including account deletion) still work together.
 // Account deletion needs SUPABASE_SERVICE_ROLE_KEY on the server under test.
 // Zero dependencies on purpose. Run against a live server: BASE_URL=http://localhost:4321 node scripts/smoke.mjs
+// Local Supabase only: assertLocalSupabase exits with code 2 before any request unless BASE_URL and every
+// SUPABASE_URL (environment, .dev.vars, .env) are local (test-plan §7).
+import { assertLocalSupabase } from "./assert-local-supabase.mjs";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:4321";
-// example.com is an IETF-reserved domain (RFC 2606); local Supabase accepts it,
-// but hosted Supabase's GoTrue rejects it outright as "invalid" on signup.
-// Use a real, non-reserved domain so this test works against both.
+assertLocalSupabase({ baseUrl: BASE_URL });
+// A real, non-reserved domain: GoTrue's email check may reject the IETF-reserved example.com (RFC 2606).
 const email = `smoke-${Date.now()}@gmail.com`;
 const password = "Smoke-Test-Passw0rd!";
 const jar = new Map();

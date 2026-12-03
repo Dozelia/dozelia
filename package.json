@@ -12,6 +12,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "smoke": "node scripts/smoke.mjs",
+    "smoke:isolation": "node scripts/smoke-isolation.mjs",
     "prepare": "husky",
     "test:db": "supabase test db",
     "emails:check": "node scripts/push-email-templates.mjs --check",
