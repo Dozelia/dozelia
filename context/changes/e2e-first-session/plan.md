@@ -463,27 +463,27 @@ Not applicable — no schema or data changes.
 
 #### Automated
 
-- [x] 2.1 Lint, unit tests and type check pass
-- [x] 2.2 All specs pass from a cold server
-- [x] 2.3 User tables empty after the run
+- [x] 2.1 Lint, unit tests and type check pass — 3231200
+- [x] 2.2 All specs pass from a cold server — 3231200
+- [x] 2.3 User tables empty after the run — 3231200
 
 #### Manual
 
-- [x] 2.4 Deliberate break: nausea auto-submit removed turns the spec red
-- [x] 2.5 Deliberate break: profile save broken turns the spec red
+- [x] 2.4 Deliberate break: nausea auto-submit removed turns the spec red — 3231200
+- [x] 2.5 Deliberate break: profile save broken turns the spec red — 3231200
 
 ### Phase 3: Share-link spec
 
 #### Automated
 
-- [ ] 3.1 Lint, unit tests and type check pass
-- [ ] 3.2 All specs pass from a cold server
-- [ ] 3.3 User tables empty after the run
+- [x] 3.1 Lint, unit tests and type check pass
+- [x] 3.2 All specs pass from a cold server
+- [x] 3.3 User tables empty after the run
 
 #### Manual
 
-- [ ] 3.4 Deliberate break: copy script without clipboard write turns the spec red
-- [ ] 3.5 Deliberate break: revoke that changes nothing turns the spec red
+- [x] 3.4 Deliberate break: copy script without clipboard write turns the spec red
+- [x] 3.5 Deliberate break: revoke that changes nothing turns the spec red
 
 ### Phase 4: CI step
 
