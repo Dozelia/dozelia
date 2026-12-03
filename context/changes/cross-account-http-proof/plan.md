@@ -332,29 +332,29 @@ None. No schema change; the pgTAP suite rolls back.
 
 #### Automated
 
-- [x] 2.1 `npm run lint` passes
-- [x] 2.2 `npm run smoke:isolation` exits 0 locally
+- [x] 2.1 `npm run lint` passes — 270d083
+- [x] 2.2 `npm run smoke:isolation` exits 0 locally — 270d083
 - [ ] 2.3 CI `smoke` job green
 
 #### Manual
 
-- [x] 2.4 Doses delete break (code filter + policy) reddens exactly its read-back step
-- [x] 2.5 Single-layer control stays green, recorded
-- [x] 2.6 Recommended extra breaks recorded
+- [x] 2.4 Doses delete break (code filter + policy) reddens exactly its read-back step — 270d083
+- [x] 2.5 Single-layer control stays green, recorded — 270d083
+- [x] 2.6 Recommended extra breaks recorded — 270d083
 
 ### Phase 3: R1 reads — B's views and export contain none of A's data
 
 #### Automated
 
-- [ ] 3.1 `npm run lint` passes
-- [ ] 3.2 `npm run smoke:isolation` exits 0 locally
+- [x] 3.1 `npm run lint` passes
+- [x] 3.2 `npm run smoke:isolation` exits 0 locally
 - [ ] 3.3 CI `smoke` job green
 
 #### Manual
 
-- [ ] 3.4 Marker collision check passes
-- [ ] 3.5 Weight select-policy break reddens exactly /weight, /timeline, /summary; export stays green
-- [ ] 3.6 Export filter + policy break reddens the export step
+- [x] 3.4 Marker collision check passes
+- [x] 3.5 Weight select-policy break reddens exactly /weight, /timeline, /summary; export stays green
+- [x] 3.6 Export filter + policy break reddens the export step
 
 ### Phase 4: R2 share lifecycle and pgTAP expiry
 

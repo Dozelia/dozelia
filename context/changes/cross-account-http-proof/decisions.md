@@ -26,6 +26,18 @@ Afterwards every policy was back to its migration definition: the only `using (t
 
 **Follow-up for Phase 3 and Phase 5.** Phase 3's mandatory break (`weight_entries_select_own using (true)`) targets the select layer itself, so the three-layer issue does not affect it. Phase 5's §6.9 must say that a write break has to bypass RLS (the admin client) or weaken the select policy as well; weakening the operation policy is not enough.
 
+## Phase 3 — read-path breaks (2026-12-03)
+
+| Row | Break                                                                                            | Result                                                                                                                                                                                                                       |
+| --- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3.4 | Marker collision: `...seedA` removed from `steps` (A never exists); only the 7 leak steps judged | All 7 PASS: every positive marker comes from B's own data, no negative marker appears by accident. The A-dependent attack steps fail, as expected without A                                                                  |
+| 3.5 | `alter policy weight_entries_select_own … using (true)`                                          | Exactly B's /timeline, /summary, /weight FAIL (leaked `123,4`, `121,9`; /weight also A's 2 weight ids); 47 PASS; export green (its own `user_id` filter). /dashboard green: `latestWeightQuery` still picks B's newer weight |
+| 3.6 | 3.5 + `.eq("user_id", userId)` removed from `exportWeightsPage`                                  | The export step FAILs too (leaked `123,4`, `121,9`): 4 FAIL in total                                                                                                                                                         |
+
+Restored afterwards: the policy is back to `(auth.uid() = user_id)`, the code is restored with `git checkout`, a clean rebuild passed 50/50 and all 6 tables are at 0.
+
+**Note for later edits.** /dashboard reads `weight_entries` (`latestWeightQuery`, newest entry). It stays green under the 3.5 break only because B's weight (1 day ago) is newer than A's (2 and 3 days ago). If A's weights are ever dated after B's, the same break would also turn /dashboard red, and that red would be a real leak.
+
 ## NEEDS HUMAN CHECK
 
-- 1.5, 2.3: CI `smoke` job green. Needs the branch pushed (browser or `gh`); run by the user.
+- 1.5, 2.3, 3.3: CI `smoke` job green. Needs the branch pushed (browser or `gh`); run by the user.

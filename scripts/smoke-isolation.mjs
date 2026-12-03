@@ -535,12 +535,98 @@ const attacksOnA = [
   ],
 ];
 
+// Everything of A's that must never reach B, built at run time because the ids are captured during the run. Dates are
+// matched only in context (`datetime="…"` in HTML, `dawka;…` / `nudności;…` in the CSV): a bare date string can appear
+// legitimately on B's pages (form `max`/`value` defaults). A's nausea day is today, and B's /summary renders
+// `<time datetime="<today>">` as its "generated on" line, so today is checked only as `nudności;<today>` in the CSV
+// (B has no nausea row). Weights are matched as pl-PL display strings (`123,4`), which no source file or seed contains.
+function aLeakMarkers() {
+  return [
+    a.email,
+    a.doseIds.target,
+    a.doseIds.witness,
+    a.weightIds.target,
+    a.weightIds.witness,
+    a.shareIds.target,
+    a.shareIds.witness,
+    `datetime="${a.doseDates.target}"`,
+    `datetime="${a.doseDates.witness}"`,
+    `dawka;${a.doseDates.target}`,
+    `dawka;${a.doseDates.witness}`,
+    a.weights.target.shown,
+    a.weights.witness.shown,
+    a.profileWeight,
+    a.profileWeight.replace(".", ","),
+    `nudności;${warsawDateDaysAgo(0)}`,
+  ];
+}
+
+// One step per page: B's own data present (the positive control: a page that renders nothing proves nothing) and
+// every A marker absent. `positives` is a function, so values set by earlier steps (b.profileWeight) are read late.
+function leakCheck(name, path, positives, { csv = false } = {}) {
+  return [
+    name,
+    async () => {
+      const actual = await request(path, { jar: jarB });
+      const missing = positives().filter((marker) => !actual.body.includes(marker));
+      const leaked = aLeakMarkers().filter((marker) => marker && actual.body.includes(marker));
+      actual.markersOk = missing.length === 0 && leaked.length === 0;
+      if (!actual.markersOk) actual.detail = `missing B markers: [${missing}], leaked A markers: [${leaked}]`;
+      return actual;
+    },
+    {
+      status: 200,
+      check: (actual) => actual.markersOk && (!csv || actual.contentType.startsWith("text/csv")),
+    },
+  ];
+}
+
+// R1 reads: every page B can open, and B's export, show B's data and none of A's. The reads rely on RLS alone, except
+// the export, which also filters by user_id (summary-export.ts). Drug names are not markers (see the account objects).
+const leakChecksB = [
+  leakCheck("B's dashboard shows B's data and none of A's", "/dashboard", () => [
+    b.email,
+    `datetime="${b.doseDate}"`,
+    `datetime="${b.extraDoseDate}"`,
+    // The protein basis line names the latest logged weight.
+    b.weight.shown,
+  ]),
+  leakCheck("B's timeline shows B's data and none of A's", "/timeline", () => [
+    b.email,
+    `datetime="${b.doseDate}"`,
+    `datetime="${b.extraDoseDate}"`,
+    `datetime="${b.weight.date}"`,
+    b.weight.shown,
+  ]),
+  leakCheck("B's summary shows B's data and none of A's", "/summary", () => [
+    b.email,
+    `datetime="${b.doseDate}"`,
+    `datetime="${b.extraDoseDate}"`,
+    `datetime="${b.weight.date}"`,
+    b.weight.shown,
+  ]),
+  leakCheck("B's weight page shows B's data and none of A's", "/weight", () => [
+    b.email,
+    `datetime="${b.weight.date}"`,
+    b.weight.shown,
+  ]),
+  leakCheck("B's profile shows B's data and none of A's", "/profile", () => [b.email, b.profileWeight]),
+  // The taper page renders no row data, only the latest dose's drug preselected; B's email is its positive control.
+  leakCheck("B's taper page shows none of A's data", "/taper", () => [b.email]),
+  leakCheck(
+    "B's export holds B's rows and none of A's",
+    "/api/summary/export",
+    () => [`dawka;${b.doseDate}`, `dawka;${b.extraDoseDate}`, `waga;${b.weight.date};;${b.weight.shown}`],
+    { csv: true },
+  ),
+];
+
 const steps = [
   ...seedA,
   ...seedB,
   ...attacksOnA,
-  // Phases 3-4 of context/changes/cross-account-http-proof/plan.md insert their steps here: B's views and export,
-  // then the share lifecycle.
+  ...leakChecksB,
+  // Phase 4 of context/changes/cross-account-http-proof/plan.md inserts its steps here: the share lifecycle.
 ];
 
 // Deletes the account; if the jar lost its session (the route answers not_signed_in), signs in once and retries.
@@ -579,6 +665,7 @@ async function runStep([name, run, expected]) {
   if (!ok) {
     failed++;
     console.log(`      expected ${expected.status} ${expected.location ?? ""}`);
+    if (actual.detail) console.log(`      ${actual.detail}`);
   }
 }
 
