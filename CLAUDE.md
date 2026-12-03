@@ -13,9 +13,11 @@ This repo currently ships as an auth-only starter; the target product is **Dozel
 - `npm run lint:fix` — auto-fix lint issues
 - `npx astro check` — type-checks `.astro` files (not an npm script; runs as its own CI step)
 - `npm test` — Vitest unit tests for pure logic in `src/lib/` (colocated `*.test.ts`)
+- `npm run test:mutation` — Stryker on the cycle, doses, protein, mealplan and taper services. Run it ad hoc before merging a rule change there. It is not in CI and has no score target. Triage survivors per @context/foundation/test-plan.md §6.8.
 - `npm run format` — Prettier (includes prettier-plugin-astro + prettier-plugin-tailwindcss)
 - `npm run test:db` — pgTAP tests in `supabase/tests/` against local Supabase (`npx supabase start` first); proves RLS isolation between two accounts and (catalog-driven) that account deletion cascades to every user table; runs in CI's `smoke` job.
-- `npm run smoke` — dependency-free auth-flow smoke test (`scripts/smoke.mjs`, ends by deleting its own account via `/api/account/delete`, so the server needs `SUPABASE_SERVICE_ROLE_KEY`) against a running server, `BASE_URL` env (default `http://localhost:4321`). Run after dependency upgrades; CI runs it against the production preview with a local Supabase.
+- `npm run smoke` — dependency-free auth-flow smoke test (`scripts/smoke.mjs`, ends by deleting its own account via `/api/account/delete`, so the server needs `SUPABASE_SERVICE_ROLE_KEY`) against a running server, `BASE_URL` env (default `http://localhost:4321`). Run after dependency upgrades; CI runs it against the production preview with a local Supabase. Both smoke scripts refuse non-local Supabase: `scripts/assert-local-supabase.mjs` exits 2 before any request unless `BASE_URL` and every `SUPABASE_URL` (environment, `.dev.vars`, `.env`) are local.
+- `npm run smoke:isolation` — cross-account isolation smoke (`scripts/smoke-isolation.mjs`): two accounts, B attacks A's ids and is leak-checked, then A's share links go through revoke and deletion; deletes both accounts, also after a failed step. Local Supabase only (same guard). Runs in CI's `smoke` job after `smoke`. Adding a step: @context/foundation/test-plan.md §6.9.
 - `npm run emails:check` / `npm run emails:apply` — compare / push the Polish auth email templates (`supabase/templates/` + `config.toml`) to the production Supabase project via the Management API; needs `SUPABASE_ACCESS_TOKEN` + `SUPABASE_PROJECT_REF`. Local template changes do not reach production until applied.
 
 Pre-commit hooks: husky + lint-staged runs `eslint --fix` on `*.{ts,tsx,astro}` and `prettier --write` on `*.{json,css,md}`.
@@ -64,45 +66,34 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 GitHub Actions workflow (`.github/workflows/ci.yml`) runs lint + build on every push and PR to master. Requires `SUPABASE_URL` and `SUPABASE_KEY` repository secrets for the build step.
 <!-- BEGIN @przeprogramowani/10x-cli -->
 
-## 10xDevs AI Toolkit - Module 2, Lesson 3
+## 10xDevs AI Toolkit - Module 3, Lesson 5 (Debugging)
 
-Review AI-generated code before merge with the **implementation review chain**:
+Turn a failure into a fix the agent can defend: evidence first, then a failing test, then the fix.
 
 ```
-/10x-implement -> /10x-impl-review -> triage -> (/10x-lesson | fix | skip | disagree)
+signal (monitoring | log | flaky E2E | stack trace) -> gather evidence -> reproduce -> failing test -> fix -> verify
 ```
-
-`/10x-impl-review` is the lesson focus. Review is a quality gate, not an instruction to fix every finding.
 
 ### Task Router - Where to start
 
-| Skill                          | Use it when                                                                                                                                                                                                                             |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Code review (lesson focus)** |                                                                                                                                                                                                                                         |
-| `/10x-impl-review <change-id>` | You have implemented code and want a structured review before merge. The skill checks plan adherence, scope discipline, safety and quality, architecture, pattern consistency, and success criteria, then presents findings for triage. |
-| **Recurring lesson outcome**   |                                                                                                                                                                                                                                         |
-| `/10x-lesson`                  | A finding reveals a recurring project rule or agent failure pattern. Record it in `context/foundation/lessons.md` instead of treating it as a one-off note.                                                                             |
+| Skill                                                            | Use it when                                                                                                                                                                                                                                                      |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/10x-frame`                                                     | The report arrives as "bug + proposed fix". Check that the observed symptom and the stated cause actually match before anyone fixes anything.                                                                                                                    |
+| `/10x-new` -> `/10x-research` -> `/10x-plan` -> `/10x-implement` | The fix is more than a one-liner. Research collects the evidence; the plan starts with the failing regression test.                                                                                                                                              |
+| `/10x-tdd`                                                       | Writing the regression test that reproduces the bug before the fix.                                                                                                                                                                                              |
+| `/10x-e2e`                                                       | The bug only shows up in the running app. Reproduce it in the browser and keep that test.                                                                                                                                                                        |
+| `/10x-observability-audit`                                       | Errors are missing, noisy or impossible to diagnose in production. It audits the critical flows for code that hides failures and writes a dated report under `context/audits/observability/`. Use `--verify <report>` to re-check an earlier report after fixes. |
 
-### Triage discipline
+### Hard rules
 
-- Severity says how bad the finding is. Impact says how much the decision matters now.
-- Valid outcomes: fix now, fix differently, skip, accept as risk, record as recurring rule (`/10x-lesson`), disagree.
-- Fix critical findings. Do not burn hours on low-impact observations just because the agent found them.
-- Conscious skipping of low-impact findings is a valid review outcome, not negligence.
-- If you disagree with a finding, record why. Wrong agent reasoning is also signal.
+- **Evidence before a hypothesis.** Use what the error tracker, the logs, a reproduction and the code each show. Never guess a cause from the stack trace alone.
+- **The bug becomes a failing test first.** The fix is done when that test goes from red to green and stays in the suite.
+- **Never hide the evidence.** No empty `catch`, no ignored promise rejections, no failures turned into redirects or `200`s, no dropped error causes. If the fix needs a `catch`, it logs or reports the error with its cause.
+- **Fix the cause, not the test.** Don't edit an assertion to match the new behaviour unless the requirement itself changed.
 
-### Review boundaries
+### Lesson boundaries
 
-- This lesson reviews implemented code. It does not create the plan, execute new phases, or teach CI review.
-- Testing strategy and quality gates are introduced in Module 3.
-- Do not use `/10x-contract` as a triage outcome in this lesson.
-
-### Paths used by this lesson
-
-- `context/changes/<change-id>/plan.md` - expected implementation contract
-- `context/changes/<change-id>/reviews/` - review output
-- `context/foundation/lessons.md` - recurring lessons
-
-Skills must not write to `context/archive/`. Archived changes are immutable; if a resolved target path starts with `context/archive/`, abort with: "This change is archived. Open a new change with `/10x-new` instead."
+- `/10x-observability-audit` reads code and writes a report. It never changes the audited code. Fixing what it finds goes through the change chain.
+- Choosing a monitoring vendor is `/10x-infra-research`, not this lesson.
 
 <!-- END @przeprogramowani/10x-cli -->

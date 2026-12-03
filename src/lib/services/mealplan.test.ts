@@ -68,6 +68,22 @@ describe("filterMeals composition", () => {
   });
 });
 
+// FR-006/FR-008: the plan respects every exclusion in the profile at once, not just one of them.
+describe("filterMeals with two exclusions", () => {
+  const catalogue = [
+    meal("vegan-only", 30, true, ["vegan"]),
+    meal("gluten-free-only", 30, true, ["gluten_free"]),
+    meal("vegan-and-gluten-free", 30, true, ["vegan", "gluten_free"]),
+  ];
+
+  it.each(PHASES.flatMap((phase) => [false, true].map((nausea) => [phase, nausea] as const)))(
+    "%s (nausea %s) keeps only the meal that satisfies both vegan and gluten_free",
+    (phase, nausea) => {
+      expect(ids(filterMeals(catalogue, ["vegan", "gluten_free"], nausea, phase))).toEqual(["vegan-and-gluten-free"]);
+    },
+  );
+});
+
 describe("filterMeals never-empty guard", () => {
   const koktajl = meal("koktajl", 30, true, ALL_TAGS);
 

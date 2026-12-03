@@ -19,6 +19,7 @@ jobs:
       - run: npx astro sync
       - run: npm run lint
       - run: npm test
+      - run: npm run test:hooks
       - run: npx astro check
       - run: npm run build
         env:
@@ -33,14 +34,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: supabase/setup-cli@v1
-        with:
-          version: latest
+      # Supabase CLI comes from package-lock.json (npx), never `latest`: an unpinned CLI release
+      # started rejecting supabase/config.toml ([inbucket]) on 2026-11-03 and broke this job.
       - run: npm ci
       - name: Start local Supabase
         run: |
-          supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,supavisor
-          supabase status -o env | grep -E '^(API_URL|DB_URL|ANON_KEY|SERVICE_ROLE_KEY)=' > supabase.env
+          npx --no-install supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,supavisor
+          npx --no-install supabase status -o env | grep -E '^(API_URL|DB_URL|ANON_KEY|SERVICE_ROLE_KEY)=' > supabase.env
       - run: npm run test:db
       - name: Configure secrets for build and preview
         run: |
@@ -48,18 +48,25 @@ jobs:
           printf 'SUPABASE_URL=%s\nSUPABASE_KEY=%s\nSUPABASE_SERVICE_ROLE_KEY=%s\n' "$API_URL" "$ANON_KEY" "$SERVICE_ROLE_KEY" > .env
           cp .env .dev.vars
       - run: npm run build
-      - name: Run smoke test against production preview
+      - name: Start production preview
         run: |
-          npm run preview -- --port 4321 &
+          nohup npm run preview -- --port 4321 > preview.log 2>&1 &
           for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:4321/ && break; sleep 1; done
-          BASE_URL=http://localhost:4321 npm run smoke
-      - name: Database is empty after the smoke account was deleted
+          curl -sf -o /dev/null http://localhost:4321/ || { cat preview.log; echo "::error::preview did not start"; exit 1; }
+      - name: Run smoke test
+        run: BASE_URL=http://localhost:4321 npm run smoke
+      - name: Run cross-account isolation smoke
+        run: BASE_URL=http://localhost:4321 npm run smoke:isolation
+      - name: Preview server log
+        if: failure()
+        run: cat preview.log
+      - name: Database is empty after the smoke accounts were deleted
         run: |
           source supabase.env
-          for t in auth.users public.profiles public.doses public.summary_shares; do
+          for t in auth.users public.profiles public.doses public.weight_entries public.nausea_days public.summary_shares; do
             n=$(psql "$DB_URL" -tAc "select count(*) from $t")
             echo "$t rows: $n"
             [ "$n" = "0" ] || { echo "::error::$t is not empty after account deletion"; exit 1; }
           done
       - if: always()
-        run: supabase stop --no-backup
+        run: npx --no-install supabase stop --no-backup

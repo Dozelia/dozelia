@@ -11,11 +11,14 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "test": "vitest run",
+    "test:mutation": "stryker run",
     "smoke": "node scripts/smoke.mjs",
+    "smoke:isolation": "node scripts/smoke-isolation.mjs",
     "prepare": "husky",
     "test:db": "supabase test db",
     "emails:check": "node scripts/push-email-templates.mjs --check",
-    "emails:apply": "node scripts/push-email-templates.mjs --apply"
+    "emails:apply": "node scripts/push-email-templates.mjs --apply",
+    "test:hooks": "vitest run --config vitest.hooks.config.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
@@ -45,6 +48,8 @@
   "devDependencies": {
     "@eslint/compat": "^2.1.1",
     "@eslint/js": "^10.0.1",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
     "eslint": "^10.10.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-astro": "^3.1.0",
