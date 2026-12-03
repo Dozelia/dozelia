@@ -489,8 +489,8 @@ Not applicable — no schema or data changes.
 
 #### Automated
 
-- [x] 4.1 Workflow parses and lint passes
-- [ ] 4.2 CI green on the PR with E2E and empty-DB check
+- [x] 4.1 Workflow parses and lint passes — ef8936d
+- [x] 4.2 CI green on the PR with E2E and empty-DB check — ef8936d
 
 #### Manual
 
