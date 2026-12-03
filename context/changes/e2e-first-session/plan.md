@@ -494,14 +494,14 @@ Not applicable — no schema or data changes.
 
 #### Manual
 
-- [ ] 4.3 Throwaway PR with an inverted assertion goes red and uploads the report
+- [x] 4.3 Throwaway PR with an inverted assertion goes red and uploads the report — 7e75b1c
 
 ### Phase 5: Documentation
 
 #### Automated
 
-- [x] 5.1 Formatting passes
+- [x] 5.1 Formatting passes — 1c2750a
 
 #### Manual
 
-- [x] 5.2 §6.7 recipe followed from scratch produces a green run
+- [x] 5.2 §6.7 recipe followed from scratch produces a green run — 1c2750a

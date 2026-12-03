@@ -1,7 +1,7 @@
 ---
 change_id: e2e-first-session
 title: E2e first session
-status: implementing
+status: implemented
 created: 2026-12-03
 updated: 2026-12-04
 archived_at: null
