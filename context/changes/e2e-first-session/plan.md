@@ -500,8 +500,8 @@ Not applicable — no schema or data changes.
 
 #### Automated
 
-- [ ] 5.1 Formatting passes
+- [x] 5.1 Formatting passes
 
 #### Manual
 
-- [ ] 5.2 §6.7 recipe followed from scratch produces a green run
+- [x] 5.2 §6.7 recipe followed from scratch produces a green run
