@@ -38,6 +38,17 @@ Restored afterwards: the policy is back to `(auth.uid() = user_id)`, the code is
 
 **Note for later edits.** /dashboard reads `weight_entries` (`latestWeightQuery`, newest entry). It stays green under the 3.5 break only because B's weight (1 day ago) is newer than A's (2 and 3 days ago). If A's weights are ever dated after B's, the same break would also turn /dashboard red, and that red would be a real leak.
 
+## Phase 4 — share lifecycle and expiry breaks (2026-12-03)
+
+The green run had 60 steps, with 5/8 auth requests and 9/10 anonymous `/shared/` requests. `test:db` passed: 8 files, 218 tests, including `summary_share_expiry.test.sql` with 15 assertions. Both breaks were applied to the live local function with `pg_get_functiondef` + `replace` + `execute` (pattern-checked). Each was restored the same way, and afterwards the function's md5 matched the original exactly.
+
+| Row | Break                                                                         | Result                                                                                                                                                                                                                                                                                                     |
+| --- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 4.5 | `shared_summary` weights subquery: `where user_id = v_user_id` → `where true` | Exactly "A's witness link shows A's summary and none of B's data" FAILs (leaked B's `64,2` and B's weight `datetime`), and so does "B's link shows B's summary and none of A's data" (leaked A's `123,4`, `121,9`). The other 58 PASS                                                                      |
+| 4.6 | `shared_summary`: `and s.expires_at > now()` → `>= now()`                     | `summary_share_expiry.test.sql` fails exactly tests 3, 6 and 9 ("1/7/14-day link exactly at its end returns null"). Both canaries stop early, because their precondition finds no `> now()` in the already-broken function. That is expected under this break. After the restore, `test:db` passed 218/218 |
+
+`.sql` files are not formatted by Prettier (it has no SQL parser) or by lint-staged, so the "prettier --check" on the new suite does not apply.
+
 ## NEEDS HUMAN CHECK
 
-- 1.5, 2.3, 3.3: CI `smoke` job green. Needs the branch pushed (browser or `gh`); run by the user.
+- 1.5, 2.3, 3.3, 4.4: CI `smoke` job green. Needs the branch pushed (browser or `gh`); run by the user.

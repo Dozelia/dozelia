@@ -621,13 +621,104 @@ const leakChecksB = [
   ),
 ];
 
-const steps = [
-  ...seedA,
-  ...seedB,
-  ...attacksOnA,
-  ...leakChecksB,
-  // Phase 4 of context/changes/cross-account-http-proof/plan.md inserts its steps here: the share lifecycle.
+function tamper(token) {
+  return token.slice(0, -1) + (token.endsWith("A") ? "B" : "A");
+}
+
+const noStore = (actual) => actual.headers.get("cache-control") === "no-store";
+
+// Anonymous request for a share link: the doctor's view, no cookies (counts against SHARED_REQUEST_BUDGET).
+function openShared(token) {
+  return request(`/shared/${token}`, { jar: null });
+}
+
+// One anonymous share-page step: the owner's markers present (positive control) and the other account's absent.
+function shareContentCheck(name, token, positives, negatives) {
+  return [
+    name,
+    async () => {
+      const actual = await openShared(token());
+      const missing = positives().filter((marker) => !actual.body.includes(marker));
+      const leaked = negatives().filter((marker) => marker && actual.body.includes(marker));
+      actual.markersOk = missing.length === 0 && leaked.length === 0;
+      if (!actual.markersOk) actual.detail = `missing owner markers: [${missing}], leaked markers: [${leaked}]`;
+      return actual;
+    },
+    { status: 200, check: (actual) => actual.markersOk && noStore(actual) },
+  ];
+}
+
+// R2: each public link shows only its owner's summary, and revoke, a tampered token and account deletion end a link
+// without touching the other account's. The page renders doses and weights as `<time datetime="…">` plus pl-PL weights
+// and never an email; row ids are only map keys, never text. Only the two content steps below check the other
+// account's markers, so an owner-filter break in shared_summary reddens exactly those two. The "generated on" line is
+// `datetime="<today>"` and the expiry is a full timestamp, so neither collides with a date marker. Anonymous /shared/
+// requests here: 8 (9 with Phase 2's one).
+const shareLifecycle = [
+  shareContentCheck(
+    "A's witness link shows A's summary and none of B's data",
+    () => a.shareTokens.witness,
+    () => [a.weights.witness.shown, `datetime="${a.weights.witness.date}"`, `datetime="${a.doseDates.witness}"`],
+    () => [
+      a.email,
+      b.email,
+      b.weight.shown,
+      `datetime="${b.weight.date}"`,
+      `datetime="${b.doseDate}"`,
+      `datetime="${b.extraDoseDate}"`,
+    ],
+  ),
+  shareContentCheck(
+    "B's link shows B's summary and none of A's data",
+    () => b.shareToken,
+    () => [b.weight.shown, `datetime="${b.doseDate}"`, `datetime="${b.extraDoseDate}"`],
+    () => [b.email, ...aLeakMarkers()],
+  ),
+  [
+    "A revokes A's target share link",
+    () => request("/api/summary/shares/revoke", { jar: jarA, method: "POST", form: { share_id: a.shareIds.target } }),
+    { status: 302, location: "/summary?success=share_revoked" },
+  ],
+  [
+    "A's revoked target link answers 404",
+    () => openShared(a.shareTokens.target),
+    { status: 404, check: (actual) => noStore(actual) && !actual.body.includes(a.weights.witness.shown) },
+  ],
+  [
+    "A's witness link still works after the revoke",
+    () => openShared(a.shareTokens.witness),
+    { status: 200, bodyIncludes: a.weights.witness.shown, check: noStore },
+  ],
+  [
+    "A tampered witness token answers 404",
+    () => openShared(tamper(a.shareTokens.witness)),
+    { status: 404, check: (actual) => noStore(actual) && !actual.body.includes(a.weights.witness.shown) },
+  ],
+  ["A's account is deleted", () => deleteAccount(a), { status: 302, location: "/?deleted=1" }],
+  [
+    "A's witness link answers 404 after A's deletion",
+    () => openShared(a.shareTokens.witness),
+    { status: 404, check: (actual) => noStore(actual) && !actual.body.includes(a.weights.witness.shown) },
+  ],
+  [
+    "B's link still works after A's deletion",
+    () => openShared(b.shareToken),
+    { status: 200, bodyIncludes: b.weight.shown, check: noStore },
+  ],
+  [
+    "Sign-in as A is rejected after A's deletion",
+    () => request("/api/auth/signin", { jar: jarA, method: "POST", form: { email: a.email, password } }),
+    { status: 302, location: "/auth/signin?error=invalid_credentials" },
+  ],
+  ["B's account is deleted", () => deleteAccount(b), { status: 302, location: "/?deleted=1" }],
+  [
+    "B's link answers 404 after B's deletion",
+    () => openShared(b.shareToken),
+    { status: 404, check: (actual) => noStore(actual) && !actual.body.includes(b.weight.shown) },
+  ],
 ];
+
+const steps = [...seedA, ...seedB, ...attacksOnA, ...leakChecksB, ...shareLifecycle];
 
 // Deletes the account; if the jar lost its session (the route answers not_signed_in), signs in once and retries.
 async function deleteAccount(account) {
@@ -638,12 +729,13 @@ async function deleteAccount(account) {
     await request("/api/auth/signin", { jar: account.jar, method: "POST", form: { email: account.email, password } });
     actual = await remove();
   }
-  // A later asserted deletion step (Phase 4) sets this too, so the cleanup below does not delete twice.
+  // The asserted deletion steps in shareLifecycle set this, so the cleanup below does not delete twice.
   if (actual.location.startsWith("/?deleted=1")) account.deleted = true;
   return actual;
 }
 
-// Runs after a failing or throwing step too, so a red run never leaves accounts behind for the empty-DB check.
+// Runs after a failing or throwing step too, so a red run never leaves accounts behind for the empty-DB check. On a
+// green run both accounts are already deleted by shareLifecycle and these steps SKIP.
 const cleanupSteps = [a, b].map((account) => [
   `${account.label}'s account is deleted`,
   () => deleteAccount(account),

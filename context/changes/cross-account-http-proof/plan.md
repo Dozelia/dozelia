@@ -346,29 +346,29 @@ None. No schema change; the pgTAP suite rolls back.
 
 #### Automated
 
-- [x] 3.1 `npm run lint` passes
-- [x] 3.2 `npm run smoke:isolation` exits 0 locally
+- [x] 3.1 `npm run lint` passes — 5c63c3d
+- [x] 3.2 `npm run smoke:isolation` exits 0 locally — 5c63c3d
 - [ ] 3.3 CI `smoke` job green
 
 #### Manual
 
-- [x] 3.4 Marker collision check passes
-- [x] 3.5 Weight select-policy break reddens exactly /weight, /timeline, /summary; export stays green
-- [x] 3.6 Export filter + policy break reddens the export step
+- [x] 3.4 Marker collision check passes — 5c63c3d
+- [x] 3.5 Weight select-policy break reddens exactly /weight, /timeline, /summary; export stays green — 5c63c3d
+- [x] 3.6 Export filter + policy break reddens the export step — 5c63c3d
 
 ### Phase 4: R2 share lifecycle and pgTAP expiry
 
 #### Automated
 
-- [ ] 4.1 `npm run test:db` passes with the new suite
-- [ ] 4.2 `npm run smoke:isolation` exits 0 and empty-DB loop prints 0
-- [ ] 4.3 `npm run lint` passes
+- [x] 4.1 `npm run test:db` passes with the new suite
+- [x] 4.2 `npm run smoke:isolation` exits 0 and empty-DB loop prints 0
+- [x] 4.3 `npm run lint` passes
 - [ ] 4.4 CI `smoke` job green
 
 #### Manual
 
-- [ ] 4.5 `shared_summary` owner-filter break reddens exactly the two link-content steps
-- [ ] 4.6 Boundary break (`>=`) fails the boundary assertion
+- [x] 4.5 `shared_summary` owner-filter break reddens exactly the two link-content steps
+- [x] 4.6 Boundary break (`>=`) fails the boundary assertion
 
 ### Phase 5: Cookbook and test-plan sync
 
