@@ -1,10 +1,10 @@
 ---
 change_id: e2e-browser-gaps
 title: E2e browser gaps
-status: implemented
+status: archived
 created: 2026-12-04
 updated: 2026-12-04
-archived_at: null
+archived_at: 2026-12-04T09:43:28Z
 ---
 
 ## Notes
