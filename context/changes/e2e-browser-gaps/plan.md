@@ -376,32 +376,32 @@ Not applicable.
 
 #### Automated
 
-- [x] 2.1 Lint, unit tests and type check pass
-- [x] 2.2 All specs pass from a cold server within the auth cap
-- [x] 2.3 User tables empty after the run
+- [x] 2.1 Lint, unit tests and type check pass — 8a1ecd8
+- [x] 2.2 All specs pass from a cold server within the auth cap — 8a1ecd8
+- [x] 2.3 User tables empty after the run — 8a1ecd8
 
 #### Manual
 
-- [x] 2.4 Deliberate break: no-op dose delete turns the dose spec red
-- [x] 2.5 Deliberate break: weight entries ignored turns the weight spec red
-- [x] 2.6 Deliberate break: cap of 1 turns teardown red
+- [x] 2.4 Deliberate break: no-op dose delete turns the dose spec red — 8a1ecd8
+- [x] 2.5 Deliberate break: weight entries ignored turns the weight spec red — 8a1ecd8
+- [x] 2.6 Deliberate break: cap of 1 turns teardown red — 8a1ecd8
 
 ### Phase 3: CI verification
 
 #### Automated
 
-- [ ] 3.1 CI green on the PR with all specs and the empty-DB check
+- [x] 3.1 CI green on the PR with all specs and the empty-DB check — 8a1ecd8
 
 #### Manual
 
-- [ ] 3.2 E2E log shows auth count within the cap and no rate-limit errors
+- [x] 3.2 E2E log shows auth count within the cap and no rate-limit errors — 8a1ecd8
 
 ### Phase 4: Test-plan phase 6 (cookbook sync)
 
 #### Automated
 
-- [ ] 4.1 Formatting passes
+- [x] 4.1 Formatting passes
 
 #### Manual
 
-- [ ] 4.2 "How we test" routes a new test to the right recipe
+- [x] 4.2 "How we test" routes a new test to the right recipe
