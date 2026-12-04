@@ -56,17 +56,25 @@ test("copied share link opens for an anonymous doctor and stops working after re
     await test.step("the owner ends the link", async () => {
       await page.goto("/summary");
       await expect(page.getByRole("heading", { level: 2, name: SHARE_COPY.activeHeading })).toBeVisible();
-      // This spec is the only one that creates links for the run user, so the list holds exactly the link made above.
+      // Other specs (share-copy-fallbacks.spec.ts) leave links on the run user, so act only on this spec's link: the
+      // list is newest first, and the link made above is the newest.
       const activeLinks = page.getByRole("listitem").filter({ hasText: `${SHARE_COPY.createdLabel}:` });
-      await expect(activeLinks).toHaveCount(1);
+      const ownLink = activeLinks.first();
+      await expect(ownLink).toBeVisible();
+      const linksBefore = await activeLinks.count();
 
-      await activeLinks.getByText(SHARE_COPY.revokeToggle, { exact: true }).click();
-      await activeLinks.getByRole("button", { name: new RegExp(`^${SHARE_COPY.revokeConfirm} `) }).click();
+      await ownLink.getByText(SHARE_COPY.revokeToggle, { exact: true }).click();
+      const revokeButton = ownLink.getByRole("button", { name: new RegExp(`^${SHARE_COPY.revokeConfirm} `) });
+      // Links made within the same minute share a created-at label, so count rows with this one's label too.
+      const createdAt = (await revokeButton.innerText()).slice(SHARE_COPY.revokeConfirm.length).trim();
+      const sameLabelLinks = activeLinks.filter({ hasText: createdAt });
+      const sameLabelBefore = await sameLabelLinks.count();
+      await revokeButton.click();
 
       await expect(page).toHaveURL(/\/summary\?success=share_revoked$/);
       await expect(page.getByText(SUCCESS_MESSAGES.share_revoked, { exact: true })).toBeVisible();
-      // Valid only while this spec is the sole creator of links for the run user.
-      await expect(page.getByText(SHARE_COPY.activeEmpty, { exact: true })).toBeVisible();
+      await expect(activeLinks).toHaveCount(linksBefore - 1);
+      await expect(sameLabelLinks).toHaveCount(sameLabelBefore - 1);
     });
 
     await test.step("the same link now answers not found", async () => {

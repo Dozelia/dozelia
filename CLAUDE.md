@@ -18,10 +18,24 @@ This repo currently ships as an auth-only starter; the target product is **Dozel
 - `npm run test:db` — pgTAP tests in `supabase/tests/` against local Supabase (`npx supabase start` first); proves RLS isolation between two accounts and (catalog-driven) that account deletion cascades to every user table; runs in CI's `smoke` job.
 - `npm run smoke` — dependency-free auth-flow smoke test (`scripts/smoke.mjs`, ends by deleting its own account via `/api/account/delete`, so the server needs `SUPABASE_SERVICE_ROLE_KEY`) against a running server, `BASE_URL` env (default `http://localhost:4321`). Run after dependency upgrades; CI runs it against the production preview with a local Supabase. Both smoke scripts refuse non-local Supabase: `scripts/assert-local-supabase.mjs` exits 2 before any request unless `BASE_URL` and every `SUPABASE_URL` in the environment and the cwd's `.dev.vars*` / `.env*` files are local. It cannot see a server started from another directory, so run the preview from the same worktree.
 - `npm run smoke:isolation` — cross-account isolation smoke (`scripts/smoke-isolation.mjs`): two accounts, B attacks A's ids and is leak-checked, then A's share links go through revoke and deletion; deletes both accounts, also after a failed step. Local Supabase only (same guard). Runs in CI's `smoke` job after `smoke`. Adding a step: @context/foundation/test-plan.md §6.9.
-- `npm run test:e2e` — Playwright E2E (`tests/e2e/`, Chromium; install once with `npx playwright install chromium`): auth gate, first session, share link. Builds and previews locally on :4321 (CI reuses the `smoke` job's preview); creates and deletes its own users; refuses non-local Supabase, including the build's `dist/server/.dev.vars`. Run from a worktree with a local `.dev.vars`. Writing a spec: @context/foundation/test-plan.md §6.7.
+- `npm run test:e2e` — Playwright E2E (`tests/e2e/`, Chromium; install once with `npx playwright install chromium`): 11 tests over the auth gate and validation, first session, share link and copy fallbacks, delete guard, dose edit/delete and weight → protein. Builds and previews locally on :4321 (CI reuses the `smoke` job's preview); creates and deletes its own users and fails above 10 Supabase Auth requests per run; refuses non-local Supabase, including the build's `dist/server/.dev.vars`. Run from a worktree with a local `.dev.vars`. Writing a spec: @context/foundation/test-plan.md §6.7.
 - `npm run emails:check` / `npm run emails:apply` — compare / push the Polish auth email templates (`supabase/templates/` + `config.toml`) to the production Supabase project via the Management API; needs `SUPABASE_ACCESS_TOKEN` + `SUPABASE_PROJECT_REF`. Local template changes do not reach production until applied.
 
 Pre-commit hooks: husky + lint-staged runs `eslint --fix` on `*.{ts,tsx,astro}` and `prettier --write` on `*.{json,css,md}`.
+
+## How we test
+
+Pick the cheapest layer that can see the failure; recipes are in @context/foundation/test-plan.md §6.
+
+- Pure rule (cycle, doses, protein, meal plan, taper) → unit test next to the module, `npm test` (§6.1); before merging a rule change, `npm run test:mutation` (§6.8).
+- UI contract over source files (colour tokens, copy) → repo-scan test, `src/lib/*.repo.test.ts` (§6.3).
+- API route error branch → hermetic route-handler test, `src/test/routes/` (§6.6).
+- RLS, constraint, trigger or cascade → pgTAP, `npm run test:db` (§6.2).
+- Server flow over HTTP → `npm run smoke` (§6.4); two accounts or share leaks → `npm run smoke:isolation` (§6.9).
+- Behaviour that needs a real browser (islands, inline scripts, clicks, reloads) → Playwright, `npm run test:e2e` (§6.7).
+- Agent hooks → `npm run test:hooks` (§6.5).
+
+Every new test must be seen to fail once: break exactly the protected behaviour, watch that test go red, restore. Smoke and E2E create real accounts, so they run only against local Supabase from a worktree whose `.dev.vars` came from `npx supabase status -o env`.
 
 ## Architecture
 
