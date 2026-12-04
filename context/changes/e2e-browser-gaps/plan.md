@@ -361,30 +361,30 @@ Not applicable.
 
 #### Automated
 
-- [x] 1.1 Lint, unit tests and type check pass
-- [x] 1.2 All specs pass from a cold server
-- [x] 1.3 User tables empty after the run
+- [x] 1.1 Lint, unit tests and type check pass — 21a47b2
+- [x] 1.2 All specs pass from a cold server — 21a47b2
+- [x] 1.3 User tables empty after the run — 21a47b2
 
 #### Manual
 
-- [x] 1.4 Deliberate break: no preventDefault turns auth-validation red
-- [x] 1.5 Deliberate break: case-insensitive confirm turns delete-guard red
-- [x] 1.6 Deliberate break: no select on clipboard failure turns the fallback test red
-- [x] 1.7 Deliberate break: visible copy button without JS turns the no-JS test red
+- [x] 1.4 Deliberate break: no preventDefault turns auth-validation red — 21a47b2
+- [x] 1.5 Deliberate break: case-insensitive confirm turns delete-guard red — 21a47b2
+- [x] 1.6 Deliberate break: no select on clipboard failure turns the fallback test red — 21a47b2
+- [x] 1.7 Deliberate break: visible copy button without JS turns the no-JS test red — 21a47b2
 
 ### Phase 2: Data-changing specs and the auth-request cap
 
 #### Automated
 
-- [ ] 2.1 Lint, unit tests and type check pass
-- [ ] 2.2 All specs pass from a cold server within the auth cap
-- [ ] 2.3 User tables empty after the run
+- [x] 2.1 Lint, unit tests and type check pass
+- [x] 2.2 All specs pass from a cold server within the auth cap
+- [x] 2.3 User tables empty after the run
 
 #### Manual
 
-- [ ] 2.4 Deliberate break: no-op dose delete turns the dose spec red
-- [ ] 2.5 Deliberate break: weight entries ignored turns the weight spec red
-- [ ] 2.6 Deliberate break: cap of 1 turns teardown red
+- [x] 2.4 Deliberate break: no-op dose delete turns the dose spec red
+- [x] 2.5 Deliberate break: weight entries ignored turns the weight spec red
+- [x] 2.6 Deliberate break: cap of 1 turns teardown red
 
 ### Phase 3: CI verification
 

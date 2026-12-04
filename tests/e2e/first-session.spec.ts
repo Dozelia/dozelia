@@ -5,6 +5,7 @@ import { formatDoseDate } from "@/lib/services/doses";
 import { MEAL_PHASE_LABELS, MEAL_PLAN_DISCLAIMER } from "@/lib/services/mealplan";
 import { deleteAccount, E2E_PASSWORD, hasSession, trySignIn, uniqueEmail } from "./support/account";
 import { waitForIslands } from "./support/hydration";
+import { recordAuthRequest } from "./support/run-user";
 
 // Test-plan R4: a brand-new user's first session in a real browser, from sign-up to the nausea-adjusted meal plan,
 // surviving a reload, ending with account deletion through the UI. The spec creates its own user and does not use the
@@ -59,6 +60,8 @@ test("new user reaches a nausea-adjusted meal plan that survives a reload", asyn
     await page.getByLabel("Hasło", { exact: true }).fill(E2E_PASSWORD);
     await page.getByLabel("Powtórz hasło", { exact: true }).fill(E2E_PASSWORD);
     account.signUpSubmitted = true;
+    // The UI's GoTrue requests count towards the run's cap like the helpers' (support/run-user.ts).
+    await recordAuthRequest(`UI sign-up ${account.email}`);
     await page.getByRole("button", { name: "Załóż konto" }).click();
 
     await expect(page).toHaveURL(/\/auth\/confirm-email$/);
@@ -71,6 +74,7 @@ test("new user reaches a nausea-adjusted meal plan that survives a reload", asyn
     await waitForIslands(page);
     await page.getByLabel("E-mail").fill(account.email);
     await page.getByLabel("Hasło", { exact: true }).fill(E2E_PASSWORD);
+    await recordAuthRequest(`UI sign-in ${account.email}`);
     await page.getByRole("button", { name: "Zaloguj się" }).click();
     await expect(page).toHaveURL((url) => url.pathname === "/");
 

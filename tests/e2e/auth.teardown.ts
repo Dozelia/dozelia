@@ -1,8 +1,16 @@
-import { test as teardown } from "@playwright/test";
+import { expect, test as teardown } from "@playwright/test";
 import { deleteAccount, expectSignInRefused, signIn } from "./support/account";
-import { AUTH_FILE, clearRunUser, hasAuthFile, readRunUserEmail } from "./support/run-user";
+import {
+  AUTH_FILE,
+  AUTH_REQUEST_CAP,
+  clearRunUser,
+  hasAuthFile,
+  readAuthRequests,
+  readRunUserEmail,
+} from "./support/run-user";
 
-// Deletes the run user created by auth.setup.ts and proves it is gone: its credentials no longer sign in.
+// Deletes the run user created by auth.setup.ts and proves it is gone: its credentials no longer sign in. Then checks
+// the run stayed within its share of the GoTrue rate limit (AUTH_REQUEST_CAP in support/run-user.ts).
 teardown("delete the run user", async ({ playwright, baseURL }) => {
   if (!baseURL) throw new Error("playwright.config.ts must set use.baseURL.");
   const email = await readRunUserEmail();
@@ -28,4 +36,11 @@ teardown("delete the run user", async ({ playwright, baseURL }) => {
   }
 
   await clearRunUser();
+
+  const authRequests = await readAuthRequests();
+  // eslint-disable-next-line no-console -- the run log shows the count against the cap, green or red
+  console.log(`Auth requests: ${authRequests.length}/${AUTH_REQUEST_CAP}`);
+  expect(authRequests.length, `auth requests this run:\n${authRequests.join("\n")}`).toBeLessThanOrEqual(
+    AUTH_REQUEST_CAP,
+  );
 });
