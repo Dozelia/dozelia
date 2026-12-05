@@ -2,7 +2,7 @@
 // The oracle is the page's recorded fallbacks, not a new requirement.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { createClient } from "@/lib/supabase";
-import { stub, TEST_USER_ID, type FilterMatcher } from "@/test/route-harness";
+import { expectLoggedCode, spyOnConsoleError, stub, TEST_USER_ID, type FilterMatcher } from "@/test/route-harness";
 import type { Dose, Meal } from "@/types";
 import { DOSE_HISTORY_LIMIT } from "./doses";
 import { loadDashboard } from "./dashboard";
@@ -10,7 +10,10 @@ import { loadDashboard } from "./dashboard";
 type Client = NonNullable<ReturnType<typeof createClient>>;
 
 const TODAY = "2026-10-20";
-const failure = { code: "XX000", message: "internal error" };
+// A distinct code per read, so a logged code names the read that failed.
+function failure(code: string) {
+  return { code, message: "internal error" };
+}
 
 const PROFILE = {
   weight: 80,
@@ -65,6 +68,8 @@ beforeEach(() => {
 
 describe("loadDashboard", () => {
   it("returns every value when all reads succeed", async () => {
+    const log = spyOnConsoleError();
+
     const data = await load();
 
     expect(data).toEqual({
@@ -89,11 +94,13 @@ describe("loadDashboard", () => {
       "day_date",
       OLD_DOSE.dose_date,
     ]);
+    expect(log).not.toHaveBeenCalled();
   });
 
   it("profile fails: weight null and no exclusions when the weight log is empty", async () => {
-    stub.fail("profiles", "select", failure);
+    stub.fail("profiles", "select", failure("P0001"));
     stub.rows("weight_entries", "select", null);
+    const log = spyOnConsoleError();
 
     const data = await load();
 
@@ -102,28 +109,37 @@ describe("loadDashboard", () => {
     expect(data.dietaryExclusions).toEqual([]);
     expect(data.doctorAdvisedDifferentProtein).toBe(false);
     expect(data.dose).toEqual(NEW_DOSE);
+    expectLoggedCode(log, "P0001");
+    expect(log).toHaveBeenCalledTimes(1);
   });
 
   it("latest dose fails: dose null", async () => {
-    stub.fail("doses", "select", failure, latestDose);
+    stub.fail("doses", "select", failure("P0002"), latestDose);
+    const log = spyOnConsoleError();
 
     const data = await load();
 
     expect(data.dose).toBeNull();
     expect(data.doseHistory).toEqual([NEW_DOSE, OLD_DOSE]);
+    expectLoggedCode(log, "P0002");
+    expect(log).toHaveBeenCalledTimes(1);
   });
 
   it("meals fail: meals empty", async () => {
-    stub.fail("meals", "select", failure);
+    stub.fail("meals", "select", failure("P0003"));
+    const log = spyOnConsoleError();
 
     const data = await load();
 
     expect(data.meals).toEqual([]);
     expect(data.dose).toEqual(NEW_DOSE);
+    expectLoggedCode(log, "P0003");
+    expect(log).toHaveBeenCalledTimes(1);
   });
 
   it("history fails: empty history and nauseaCounts null", async () => {
-    stub.fail("doses", "select", failure, doseHistory);
+    stub.fail("doses", "select", failure("P0004"), doseHistory);
+    const log = spyOnConsoleError();
 
     const data = await load();
 
@@ -131,23 +147,31 @@ describe("loadDashboard", () => {
     expect(data.historyTruncated).toBe(false);
     expect(data.nauseaCounts).toBeNull();
     expect(data.dose).toEqual(NEW_DOSE);
+    expectLoggedCode(log, "P0004");
+    expect(log).toHaveBeenCalledTimes(1);
   });
 
   it("nausea today fails: nausea false", async () => {
-    stub.fail("nausea_days", "select", failure, nauseaToday);
+    stub.fail("nausea_days", "select", failure("P0005"), nauseaToday);
+    const log = spyOnConsoleError();
 
     const data = await load();
 
     expect(data.nausea).toBe(false);
     expect(data.nauseaCounts).not.toBeNull();
+    expectLoggedCode(log, "P0005");
+    expect(log).toHaveBeenCalledTimes(1);
   });
 
   it("weight log fails: the profile weight is used", async () => {
-    stub.fail("weight_entries", "select", failure);
+    stub.fail("weight_entries", "select", failure("P0006"));
+    const log = spyOnConsoleError();
 
     const data = await load();
 
     expect(data.weight).toBe(80);
     expect(data.weightEntryDate).toBeNull();
+    expectLoggedCode(log, "P0006");
+    expect(log).toHaveBeenCalledTimes(1);
   });
 });

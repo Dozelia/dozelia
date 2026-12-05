@@ -483,26 +483,26 @@ None. No schema, data or API change. Rollback is a revert of the phase commit.
 
 #### Automated
 
-- [x] 2.1 Characterization test passes: `npx vitest run src/lib/services/dashboard.test.ts`
-- [x] 2.2 Full unit suite, lint, type check and build pass: `npm test && npm run lint && npx astro check && npm run build`
-- [x] 2.3 Layer rules hold for the new module: `npm run deps:check`
-- [x] 2.4 E2E happy paths stay green against local Supabase from a worktree: `npm run test:e2e`
+- [x] 2.1 Characterization test passes: `npx vitest run src/lib/services/dashboard.test.ts` — 80a5306
+- [x] 2.2 Full unit suite, lint, type check and build pass: `npm test && npm run lint && npx astro check && npm run build` — 80a5306
+- [x] 2.3 Layer rules hold for the new module: `npm run deps:check` — 80a5306
+- [x] 2.4 E2E happy paths stay green against local Supabase from a worktree: `npm run test:e2e` — 80a5306
 
 #### Manual
 
-- [x] 2.5 Each characterization case went red once when its fallback was changed, then green after the revert
-- [x] 2.6 The dashboard renders the same as before for a seeded local user
+- [x] 2.5 Each characterization case went red once when its fallback was changed, then green after the revert — 80a5306
+- [x] 2.6 The dashboard renders the same as before for a seeded local user — 80a5306
 
 ### Phase 3: Log every failed read
 
 #### Automated
 
-- [ ] 3.1 Loader tests pass, including the log assertions: `npx vitest run src/lib/services/dashboard.test.ts`
-- [ ] 3.2 Full unit suite, lint and type check pass: `npm test && npm run lint && npx astro check`
+- [x] 3.1 Loader tests pass, including the log assertions: `npx vitest run src/lib/services/dashboard.test.ts`
+- [x] 3.2 Full unit suite, lint and type check pass: `npm test && npm run lint && npx astro check`
 
 #### Manual
 
-- [ ] 3.3 Removing one `console.error` line turns exactly that read's test red; restored afterwards
+- [x] 3.3 Removing one `console.error` line turns exactly that read's test red; restored afterwards
 
 ### Phase 4: Failure flags and visibility helper, not yet used by the page
 

@@ -26,6 +26,13 @@ export interface DashboardData {
   nauseaCounts: Map<string, number> | null;
 }
 
+// A failed read is logged with its database code; the page shows the fallback, never the raw error.
+function logLookup(what: string, error: { code?: string; message: string } | null) {
+  if (!error) return;
+  // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the page
+  console.error(`dashboard ${what} lookup failed`, { code: error.code, message: error.message });
+}
+
 // The dashboard's load step. `todayIso` always comes from todayInWarsaw(new Date()) in the page.
 export async function loadDashboard(
   supabase: SupabaseClient,
@@ -33,12 +40,12 @@ export async function loadDashboard(
   todayIso: string,
 ): Promise<DashboardData> {
   const [
-    { data: profileData },
-    { data: doseData },
-    { data: mealsData },
-    { data: historyData },
-    { data: nauseaData },
-    { data: latestWeightData },
+    { data: profileData, error: profileError },
+    { data: doseData, error: doseError },
+    { data: mealsData, error: mealsError },
+    { data: historyData, error: historyError },
+    { data: nauseaData, error: nauseaError },
+    { data: latestWeightData, error: latestWeightError },
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -51,6 +58,12 @@ export async function loadDashboard(
     nauseaTodayQuery(supabase, todayIso),
     latestWeightQuery(supabase),
   ]);
+  logLookup("profile", profileError);
+  logLookup("latest dose", doseError);
+  logLookup("meals", mealsError);
+  logLookup("dose history", historyError);
+  logLookup("nausea today", nauseaError);
+  logLookup("latest weight", latestWeightError);
 
   let weight: number | null = null;
   let dietaryExclusions: DietaryExclusion[] = [];
