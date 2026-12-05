@@ -5,7 +5,7 @@ import type { createClient } from "@/lib/supabase";
 import { expectLoggedCode, spyOnConsoleError, stub, TEST_USER_ID, type FilterMatcher } from "@/test/route-harness";
 import type { Dose, Meal } from "@/types";
 import { DOSE_HISTORY_LIMIT } from "./doses";
-import { loadDashboard } from "./dashboard";
+import { dashboardVisibility, loadDashboard, type DashboardFailures } from "./dashboard";
 
 type Client = NonNullable<ReturnType<typeof createClient>>;
 
@@ -44,6 +44,23 @@ const nauseaToday: FilterMatcher = (filters) =>
 const nauseaSince: FilterMatcher = (filters) =>
   filters.some(([name, column]) => name === "gte" && column === "day_date");
 
+const NONE_FAILED: DashboardFailures = {
+  profile: false,
+  dose: false,
+  meals: false,
+  history: false,
+  nausea: false,
+  weight: false,
+};
+// Every read succeeded, with a weight and a dose: today's page shows the plan, not the weight prompt.
+const ALL_SHOWN = {
+  showLoadFailedAlert: false,
+  showWeightPrompt: false,
+  showPlan: true,
+  showMealList: true,
+  showHistory: true,
+};
+
 function load() {
   return loadDashboard(stub.client as unknown as Client, TEST_USER_ID, TODAY);
 }
@@ -70,7 +87,7 @@ describe("loadDashboard", () => {
   it("returns every value when all reads succeed", async () => {
     const log = spyOnConsoleError();
 
-    const data = await load();
+    const { failed, ...data } = await load();
 
     expect(data).toEqual({
       weight: 78.5,
@@ -95,6 +112,7 @@ describe("loadDashboard", () => {
       OLD_DOSE.dose_date,
     ]);
     expect(log).not.toHaveBeenCalled();
+    expect(failed).toEqual(NONE_FAILED);
   });
 
   it("profile fails: weight null and no exclusions when the weight log is empty", async () => {
@@ -111,6 +129,13 @@ describe("loadDashboard", () => {
     expect(data.dose).toEqual(NEW_DOSE);
     expectLoggedCode(log, "P0001");
     expect(log).toHaveBeenCalledTimes(1);
+    expect(data.failed).toEqual({ ...NONE_FAILED, profile: true });
+    expect(dashboardVisibility(data)).toEqual({
+      ...ALL_SHOWN,
+      showLoadFailedAlert: true,
+      showWeightPrompt: false,
+      showPlan: false,
+    });
   });
 
   it("latest dose fails: dose null", async () => {
@@ -123,6 +148,8 @@ describe("loadDashboard", () => {
     expect(data.doseHistory).toEqual([NEW_DOSE, OLD_DOSE]);
     expectLoggedCode(log, "P0002");
     expect(log).toHaveBeenCalledTimes(1);
+    expect(data.failed).toEqual({ ...NONE_FAILED, dose: true });
+    expect(dashboardVisibility(data)).toEqual({ ...ALL_SHOWN, showLoadFailedAlert: true, showPlan: false });
   });
 
   it("meals fail: meals empty", async () => {
@@ -135,6 +162,8 @@ describe("loadDashboard", () => {
     expect(data.dose).toEqual(NEW_DOSE);
     expectLoggedCode(log, "P0003");
     expect(log).toHaveBeenCalledTimes(1);
+    expect(data.failed).toEqual({ ...NONE_FAILED, meals: true });
+    expect(dashboardVisibility(data)).toEqual({ ...ALL_SHOWN, showLoadFailedAlert: true, showMealList: false });
   });
 
   it("history fails: empty history and nauseaCounts null", async () => {
@@ -149,6 +178,8 @@ describe("loadDashboard", () => {
     expect(data.dose).toEqual(NEW_DOSE);
     expectLoggedCode(log, "P0004");
     expect(log).toHaveBeenCalledTimes(1);
+    expect(data.failed).toEqual({ ...NONE_FAILED, history: true });
+    expect(dashboardVisibility(data)).toEqual({ ...ALL_SHOWN, showLoadFailedAlert: true, showHistory: false });
   });
 
   it("nausea today fails: nausea false", async () => {
@@ -161,6 +192,8 @@ describe("loadDashboard", () => {
     expect(data.nauseaCounts).not.toBeNull();
     expectLoggedCode(log, "P0005");
     expect(log).toHaveBeenCalledTimes(1);
+    expect(data.failed).toEqual({ ...NONE_FAILED, nausea: true });
+    expect(dashboardVisibility(data)).toEqual({ ...ALL_SHOWN, showLoadFailedAlert: true });
   });
 
   it("weight log fails: the profile weight is used", async () => {
@@ -173,5 +206,54 @@ describe("loadDashboard", () => {
     expect(data.weightEntryDate).toBeNull();
     expectLoggedCode(log, "P0006");
     expect(log).toHaveBeenCalledTimes(1);
+    expect(data.failed).toEqual({ ...NONE_FAILED, weight: true });
+    expect(dashboardVisibility(data)).toEqual({ ...ALL_SHOWN, showLoadFailedAlert: true });
+  });
+
+  it("profile fails while the weight log succeeds: plan hidden although a weight is known", async () => {
+    stub.fail("profiles", "select", failure("P0001"));
+    spyOnConsoleError();
+
+    const data = await load();
+
+    expect(data.weight).toBe(78.5);
+    expect(data.dose).toEqual(NEW_DOSE);
+    expect(data.failed).toEqual({ ...NONE_FAILED, profile: true });
+    expect(dashboardVisibility(data)).toEqual({ ...ALL_SHOWN, showLoadFailedAlert: true, showPlan: false });
+  });
+
+  it("an empty result is not a failure", async () => {
+    stub.rows("profiles", "select", null);
+    stub.rows("doses", "select", null, latestDose);
+    stub.rows("doses", "select", [], doseHistory);
+    stub.rows("meals", "select", []);
+    stub.rows("nausea_days", "select", [], nauseaToday);
+    stub.rows("weight_entries", "select", null);
+    const log = spyOnConsoleError();
+
+    const data = await load();
+
+    expect(data.failed).toEqual(NONE_FAILED);
+    expect(log).not.toHaveBeenCalled();
+  });
+});
+
+describe("dashboardVisibility", () => {
+  it("with no failure, follows today's rules: weight prompt without a weight, plan with a dose and a weight", () => {
+    const dose = NEW_DOSE;
+    for (const [weight, d] of [
+      [80, dose],
+      [80, null],
+      [null, dose],
+      [null, null],
+    ] as const) {
+      expect(dashboardVisibility({ weight, dose: d, failed: NONE_FAILED })).toEqual({
+        showLoadFailedAlert: false,
+        showWeightPrompt: weight === null,
+        showPlan: d !== null && weight !== null,
+        showMealList: true,
+        showHistory: true,
+      });
+    }
   });
 });

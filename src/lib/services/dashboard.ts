@@ -24,6 +24,25 @@ export interface DashboardData {
   historyTruncated: boolean;
   nausea: boolean;
   nauseaCounts: Map<string, number> | null;
+  // True exactly when that read returned an error (the same errors logged below), never for an empty result.
+  failed: DashboardFailures;
+}
+
+export interface DashboardFailures {
+  profile: boolean;
+  dose: boolean;
+  meals: boolean;
+  history: boolean;
+  nausea: boolean;
+  weight: boolean;
+}
+
+export interface DashboardVisibility {
+  showLoadFailedAlert: boolean;
+  showWeightPrompt: boolean;
+  showPlan: boolean;
+  showMealList: boolean;
+  showHistory: boolean;
 }
 
 // A failed read is logged with its database code; the page shows the fallback, never the raw error.
@@ -93,5 +112,29 @@ export async function loadDashboard(
     // A failed or empty lookup means "not saved": the checkbox stays unticked and the plan unchanged.
     nausea: isNauseaToday(nauseaData),
     nauseaCounts,
+    failed: {
+      profile: Boolean(profileError),
+      dose: Boolean(doseError),
+      meals: Boolean(mealsError),
+      history: Boolean(historyError),
+      nausea: Boolean(nauseaError),
+      weight: Boolean(latestWeightError),
+    },
   };
+}
+
+// Which dashboard sections render. A failed read hides the section it would have emptied; the nausea and weight
+// failures keep their deliberate fallbacks (see loadDashboard) and only turn the alert on.
+export function dashboardVisibility({
+  weight,
+  dose,
+  failed,
+}: Pick<DashboardData, "weight" | "dose" | "failed">): DashboardVisibility {
+  const showLoadFailedAlert = Object.values(failed).some(Boolean);
+  const showWeightPrompt = weight === null && !failed.profile;
+  // Without the profile the dietary exclusions are unknown, so no plan, even with a weight from the log (R5).
+  const showPlan = dose !== null && weight !== null && !failed.profile;
+  const showMealList = !failed.meals;
+  const showHistory = !failed.history;
+  return { showLoadFailedAlert, showWeightPrompt, showPlan, showMealList, showHistory };
 }

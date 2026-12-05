@@ -497,24 +497,24 @@ None. No schema, data or API change. Rollback is a revert of the phase commit.
 
 #### Automated
 
-- [x] 3.1 Loader tests pass, including the log assertions: `npx vitest run src/lib/services/dashboard.test.ts`
-- [x] 3.2 Full unit suite, lint and type check pass: `npm test && npm run lint && npx astro check`
+- [x] 3.1 Loader tests pass, including the log assertions: `npx vitest run src/lib/services/dashboard.test.ts` — 9c85462
+- [x] 3.2 Full unit suite, lint and type check pass: `npm test && npm run lint && npx astro check` — 9c85462
 
 #### Manual
 
-- [x] 3.3 Removing one `console.error` line turns exactly that read's test red; restored afterwards
+- [x] 3.3 Removing one `console.error` line turns exactly that read's test red; restored afterwards — 9c85462
 
 ### Phase 4: Failure flags and visibility helper, not yet used by the page
 
 #### Automated
 
-- [ ] 4.1 Loader and visibility tests pass: `npx vitest run src/lib/services/dashboard.test.ts`
-- [ ] 4.2 The page is untouched since phase 3: `git diff --quiet HEAD -- src/pages/dashboard.astro`
-- [ ] 4.3 Full unit suite, lint, type check and build pass: `npm test && npm run lint && npx astro check && npm run build`
+- [x] 4.1 Loader and visibility tests pass: `npx vitest run src/lib/services/dashboard.test.ts`
+- [x] 4.2 The page is untouched since phase 3: `git diff --quiet HEAD -- src/pages/dashboard.astro`
+- [x] 4.3 Full unit suite, lint, type check and build pass: `npm test && npm run lint && npx astro check && npm run build`
 
 #### Manual
 
-- [ ] 4.4 Each phase 4 test went red once when its rule in the helper was inverted, then green after the revert
+- [x] 4.4 Each phase 4 test went red once when its rule in the helper was inverted, then green after the revert
 
 ### Phase 5: Switch on the alert and the visibility rule on the page
 
