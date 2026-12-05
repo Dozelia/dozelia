@@ -2,7 +2,7 @@
 
 This file provides guidance to AI Agent when working with code in this repository.
 
-This repo currently ships as an auth-only starter; the target product is **Dozelia**, a GLP-1 therapy companion (dose journal + adaptive meal plans). Product spec and requirements: @context/foundation/prd.md.
+This repo is **Dozelia**, a Polish-language GLP-1 therapy companion: dose journal with cycle day, adaptive meal plan with a protein target and nausea mode, weight log, taper schedule, timeline, and a doctor summary with export and revocable share links. Product spec and requirements: @context/foundation/prd.md.
 
 ## Commands
 
