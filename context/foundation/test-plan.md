@@ -182,6 +182,11 @@ to merge a PR with a red check.
   `stub.fail(table, operation, { code, message })`. Results are keyed by table and operation (`select`, `insert`,
   `update`, `upsert`, `delete`), so one route can fail its upsert while its delete succeeds. A mutation answers
   one row by default. Use `stub.rows(table, op, [])` for "0 rows". Auth calls are `vi.fn`s on `stub.client.auth`.
+- **Two reads of one table:** pass a matcher as the last argument, `stub.fail(table, op, error, match)` /
+  `stub.rows(table, op, data, match)`. It gets the chain's recorded filters (`eq`, `gte`, `limit`, `order`, …) and
+  picks the calls the result applies to; e.g. `(f) => f.some(([n, v]) => n === "limit" && v === 1)` hits the latest
+  dose but not the history. Key on filters, never on call order. Unmatched calls fall back to the table-level result.
+  Reference: `src/test/route-harness.test.ts`.
 - **Act:** call the exported handler with `routeContext({ url, form, user })`. The default user is signed in;
   pass `user: null` for anonymous.
 - **Assert both halves of R6:**

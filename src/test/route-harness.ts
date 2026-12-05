@@ -1,5 +1,7 @@
 // Test-only harness: runs Astro API route handlers under plain Vitest with a stubbed Supabase client.
 // Recipe: context/foundation/test-plan.md §6.6. Never import this from production code.
+// Two reads of one table (e.g. the latest dose and the history) are told apart by an optional matcher on
+// `stub.fail` / `stub.rows` that sees the chain's recorded filters; call order never decides the result.
 import type { APIContext } from "astro";
 import { expect, vi, type MockInstance } from "vitest";
 import { ERROR_MESSAGES } from "@/lib/errors";
@@ -24,9 +26,20 @@ export interface StubCall {
   filters: [string, ...unknown[]][];
 }
 
+/** Selects the calls a result applies to, from the chain's recorded filters (`eq`, `gte`, `limit`, …). */
+export type FilterMatcher = (filters: StubCall["filters"]) => boolean;
+
+interface MatchedResult {
+  table: string;
+  operation: Operation;
+  match: FilterMatcher;
+  result: StubResult;
+}
+
 export const TEST_USER_ID = "00000000-0000-4000-8000-000000000001";
 
 const results = new Map<string, StubResult>();
+const matched: MatchedResult[] = [];
 const calls: StubCall[] = [];
 let configured = true;
 
@@ -37,6 +50,20 @@ function resultKey(table: string, operation: Operation): string {
 // A mutation answers one affected row by default, so success paths that count rows pass without setup.
 function defaultResult(operation: Operation): StubResult {
   return { data: operation === "select" ? [] : [{ id: "stub-row" }], error: null };
+}
+
+// The newest matching rule wins, then the table-level result, then the default.
+function resultFor(call: StubCall, operation: Operation): StubResult {
+  for (let i = matched.length - 1; i >= 0; i--) {
+    const rule = matched[i];
+    if (rule.table === call.table && rule.operation === operation && rule.match(call.filters)) return rule.result;
+  }
+  return results.get(resultKey(call.table, operation)) ?? defaultResult(operation);
+}
+
+function setResult(table: string, operation: Operation, result: StubResult, match?: FilterMatcher): void {
+  if (match) matched.push({ table, operation, match, result });
+  else results.set(resultKey(table, operation), result);
 }
 
 // Mirrors the PostgREST builder methods the routes use; any chain is awaitable, like the real one.
@@ -79,6 +106,9 @@ class QueryBuilder implements PromiseLike<StubResult> {
   eq(...args: unknown[]): this {
     return this.filter("eq", ...args);
   }
+  gte(...args: unknown[]): this {
+    return this.filter("gte", ...args);
+  }
   is(...args: unknown[]): this {
     return this.filter("is", ...args);
   }
@@ -103,7 +133,7 @@ class QueryBuilder implements PromiseLike<StubResult> {
     onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
   ): PromiseLike<TResult1 | TResult2> {
     const operation = this.mutation ?? "select";
-    const result = results.get(resultKey(this.call.table, operation)) ?? defaultResult(operation);
+    const result = resultFor(this.call, operation);
     return Promise.resolve(result).then(onfulfilled, onrejected);
   }
 }
@@ -138,11 +168,13 @@ export const stub = {
   get calls(): readonly StubCall[] {
     return calls;
   },
-  fail(table: string, operation: Operation, error: StubError) {
-    results.set(resultKey(table, operation), { data: null, error });
+  /** Fails every `table`/`operation` call, or with `match` only the calls whose recorded filters it accepts. */
+  fail(table: string, operation: Operation, error: StubError, match?: FilterMatcher) {
+    setResult(table, operation, { data: null, error }, match);
   },
-  rows(table: string, operation: Operation, data: unknown) {
-    results.set(resultKey(table, operation), { data, error: null });
+  /** Answers `data` to every `table`/`operation` call, or with `match` only the calls whose filters it accepts. */
+  rows(table: string, operation: Operation, data: unknown, match?: FilterMatcher) {
+    setResult(table, operation, { data, error: null }, match);
   },
   /** Makes every factory return null, like a deployment without SUPABASE_URL / keys. */
   unconfigured() {
@@ -150,6 +182,7 @@ export const stub = {
   },
   reset() {
     results.clear();
+    matched.length = 0;
     calls.length = 0;
     configured = true;
     client = makeClient();
