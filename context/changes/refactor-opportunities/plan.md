@@ -471,27 +471,27 @@ None. No schema, data or API change. Rollback is a revert of the phase commit.
 
 #### Automated
 
-- [x] 1.1 Harness self-test passes: `npx vitest run src/test/route-harness.test.ts`
-- [x] 1.2 Existing route tests unchanged and green: `npx vitest run src/test/routes`
-- [x] 1.3 Full unit suite, lint and type check pass: `npm test && npm run lint && npx astro check`
+- [x] 1.1 Harness self-test passes: `npx vitest run src/test/route-harness.test.ts` — 86f61b0
+- [x] 1.2 Existing route tests unchanged and green: `npx vitest run src/test/routes` — 86f61b0
+- [x] 1.3 Full unit suite, lint and type check pass: `npm test && npm run lint && npx astro check` — 86f61b0
 
 #### Manual
 
-- [x] 1.4 The new test went red once when the matcher ignored filters, then green after the revert
+- [x] 1.4 The new test went red once when the matcher ignored filters, then green after the revert — 86f61b0
 
 ### Phase 2: Move the load step verbatim and pin today's behaviour
 
 #### Automated
 
-- [ ] 2.1 Characterization test passes: `npx vitest run src/lib/services/dashboard.test.ts`
-- [ ] 2.2 Full unit suite, lint, type check and build pass: `npm test && npm run lint && npx astro check && npm run build`
-- [ ] 2.3 Layer rules hold for the new module: `npm run deps:check`
-- [ ] 2.4 E2E happy paths stay green against local Supabase from a worktree: `npm run test:e2e`
+- [x] 2.1 Characterization test passes: `npx vitest run src/lib/services/dashboard.test.ts`
+- [x] 2.2 Full unit suite, lint, type check and build pass: `npm test && npm run lint && npx astro check && npm run build`
+- [x] 2.3 Layer rules hold for the new module: `npm run deps:check`
+- [x] 2.4 E2E happy paths stay green against local Supabase from a worktree: `npm run test:e2e`
 
 #### Manual
 
-- [ ] 2.5 Each characterization case went red once when its fallback was changed, then green after the revert
-- [ ] 2.6 The dashboard renders the same as before for a seeded local user
+- [x] 2.5 Each characterization case went red once when its fallback was changed, then green after the revert
+- [x] 2.6 The dashboard renders the same as before for a seeded local user
 
 ### Phase 3: Log every failed read
 

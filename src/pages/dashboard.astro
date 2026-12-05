@@ -1,16 +1,8 @@
 ---
 import AppShell from "@/layouts/AppShell.astro";
 import { DOSE_EDIT_COPY, errorMessage, successMessage } from "@/lib/errors";
-import { doseHistoryQuery, doseHistoryView, latestDoseQuery } from "@/lib/services/doses";
+import { loadDashboard } from "@/lib/services/dashboard";
 import { createClient } from "@/lib/supabase";
-import { effectiveWeight, latestWeightQuery } from "@/lib/services/weights";
-import {
-  NAUSEA_QUERY_MAX_ROWS,
-  isNauseaToday,
-  nauseaDaysAfterDose,
-  nauseaSinceQuery,
-  nauseaTodayQuery,
-} from "@/lib/services/nausea";
 import { filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS, MEAL_PLAN_DISCLAIMER } from "@/lib/services/mealplan";
 import {
   proteinBasisText,
@@ -33,13 +25,6 @@ import type { DietaryExclusion, Dose, Meal } from "@/types";
 const { user } = Astro.locals;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 
-interface ProfileRow {
-  weight: number | null;
-  goal_weight: number | null;
-  dietary_exclusions: DietaryExclusion[];
-  doctor_advised_different_protein: boolean;
-}
-
 let weight: number | null = null;
 let weightEntryDate: string | null = null;
 let dietaryExclusions: DietaryExclusion[] = [];
@@ -53,58 +38,18 @@ let nauseaCounts: Map<string, number> | null = null;
 const todayIso = todayInWarsaw(new Date());
 
 if (supabase && user) {
-  const [
-    { data: profileData },
-    { data: doseData },
-    { data: mealsData },
-    { data: historyData },
-    { data: nauseaData },
-    { data: latestWeightData },
-  ] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("weight, goal_weight, dietary_exclusions, doctor_advised_different_protein")
-      .eq("id", user.id)
-      .single(),
-    latestDoseQuery(supabase),
-    supabase.from("meals").select("id, name, protein_g, description, dietary_tags, nausea_friendly"),
-    doseHistoryQuery(supabase),
-    nauseaTodayQuery(supabase, todayIso),
-    latestWeightQuery(supabase),
-  ]);
-
-  const profileRow: ProfileRow | null = profileData;
-  if (profileRow) {
-    weight = profileRow.weight;
-    dietaryExclusions = profileRow.dietary_exclusions;
-    doctorAdvisedDifferentProtein = profileRow.doctor_advised_different_protein;
-  }
-  // A failed lookup (table not migrated yet) is null: the profile weight is used.
-  const effective = effectiveWeight(weight, latestWeightData);
-  weight = effective?.weightKg ?? null;
-  weightEntryDate = effective?.entryDate ?? null;
-  dose = doseData;
-  meals = mealsData ?? [];
-  ({ doses: doseHistory, truncated: historyTruncated } = doseHistoryView(historyData));
-  // The history is newest first, so the last row is the oldest shown dose. A failed or possibly cut-off
-  // lookup leaves nauseaCounts null: the rows then show no nausea line rather than a false "none".
-  const oldestDose = doseHistory.at(-1);
-  if (oldestDose) {
-    const { data: sinceData, error: sinceError } = await nauseaSinceQuery(supabase, oldestDose.dose_date);
-    if (sinceError) {
-      // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the page
-      console.error("nausea history lookup failed", { code: sinceError.code, message: sinceError.message });
-    } else if (sinceData.length < NAUSEA_QUERY_MAX_ROWS) {
-      const sinceRows: { day_date: string }[] = sinceData;
-      nauseaCounts = nauseaDaysAfterDose(
-        doseHistory,
-        sinceRows.map((row) => row.day_date),
-        todayIso,
-      );
-    }
-  }
-  // A failed or empty lookup means "not saved": the checkbox stays unticked and the plan unchanged.
-  nausea = isNauseaToday(nauseaData);
+  ({
+    weight,
+    weightEntryDate,
+    dietaryExclusions,
+    doctorAdvisedDifferentProtein,
+    dose,
+    meals,
+    doseHistory,
+    historyTruncated,
+    nausea,
+    nauseaCounts,
+  } = await loadDashboard(supabase, user.id, todayIso));
 }
 
 const success = successMessage(Astro.url.searchParams.get("success"));
