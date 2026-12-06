@@ -4,6 +4,8 @@ This file provides guidance to AI Agent when working with code in this repositor
 
 This repo is **Dozelia**, a Polish-language GLP-1 therapy companion: dose journal with cycle day, adaptive meal plan with a protein target and nausea mode, weight log, taper schedule, timeline, and a doctor summary with export and revocable share links. Product spec and requirements: @context/foundation/prd.md.
 
+Domain knowledge: @docs/domain/README.md (start with the glossary; use its business terms when naming code).
+
 ## Commands
 
 - `npm run dev` — start dev server (Cloudflare workerd runtime)
