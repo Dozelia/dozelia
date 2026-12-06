@@ -1,7 +1,6 @@
 {
   "package": "@dozelia/ai-toolkit",
-  "version": "0.1.0",
-  "installedAt": "2026-12-06T15:31:27.496Z",
+  "version": "0.2.0",
   "files": [
     ".claude/skills/dozelia-review/SKILL.md",
     "CLAUDE.md"

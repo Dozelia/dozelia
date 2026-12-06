@@ -377,20 +377,20 @@ branch if that PR is merged.
 - [x] 3.1 The installer exits 0 and writes into the worktree, not the npx cache — 635b87d
 - [x] 3.2 Exactly one toolkit block and the 10x-cli block intact — 635b87d
 - [x] 3.3 No token in the repo — 635b87d
-- [x] 3.4 CI on the PR is green (`ci` and `smoke` jobs)
+- [x] 3.4 CI on the PR is green (`ci` and `smoke` jobs) — 2b61980
 
 #### Manual
 
-- [x] 3.5 The user ran `npm login` with a classic PAT locally; the token never appeared in chat or in the repo
-- [x] 3.6 `/dozelia-review` shows up in a fresh Claude Code session and produces findings plus a verdict
+- [x] 3.5 The user ran `npm login` with a classic PAT locally; the token never appeared in chat or in the repo — 2b61980
+- [x] 3.6 `/dozelia-review` shows up in a fresh Claude Code session and produces findings plus a verdict — 2b61980
 
 ### Phase 4: Second version and update
 
 #### Automated
 
-- [ ] 4.1 Both versions are listed
-- [ ] 4.2 Manifest version is 0.2.0 and exactly one toolkit block
+- [x] 4.1 Both versions are listed
+- [x] 4.2 Manifest version is 0.2.0 and exactly one toolkit block
 
 #### Manual
 
-- [ ] 4.3 Screenshots taken: package page with the repo link, the package definition, the version list
+- [x] 4.3 Screenshots taken: package page with the repo link, the package definition, the version list

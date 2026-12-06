@@ -17,7 +17,8 @@ Całą odpowiedź pisz po polsku.
 
 ## 1. Pobierz diff
 
-- Bieżąca gałąź: `git diff master...HEAD` (zmiany od rozwidlenia z `master`). Jeśli są niezacommitowane zmiany, a
+- Bieżąca gałąź: najpierw `git fetch origin`, potem `git diff origin/master...HEAD` (zmiany od rozwidlenia z aktualnym
+  `master` na zdalnym repo; lokalny `master` bywa nieaktualny i wtedy diff zawiera cudze, już scalone zmiany). Jeśli są niezacommitowane zmiany, a
   użytkownik chce je objąć recenzją, dodaj `git diff HEAD`.
 - Wskazany pull request: `gh pr diff <n>`; tytuł i opis: `gh pr view <n>`.
 - Pusty diff: powiedz to i zakończ, bez ocen.
