@@ -249,12 +249,12 @@ add the two loaders next to the `dashboard.ts` reference. No other sections chan
 
 #### Automated
 
-- [x] 2.1 Loader tests pass
-- [x] 2.2 Repo-scan pins on the page still pass
-- [x] 2.3 Full unit suite passes
-- [x] 2.4 Lint passes
-- [x] 2.5 Astro type check passes
-- [x] 2.6 `profile.astro` no longer queries Supabase directly
+- [x] 2.1 Loader tests pass — 7ad89be
+- [x] 2.2 Repo-scan pins on the page still pass — 7ad89be
+- [x] 2.3 Full unit suite passes — 7ad89be
+- [x] 2.4 Lint passes — 7ad89be
+- [x] 2.5 Astro type check passes — 7ad89be
+- [x] 2.6 `profile.astro` no longer queries Supabase directly — 7ad89be
 
 #### Manual
 
@@ -265,6 +265,6 @@ add the two loaders next to the `dashboard.ts` reference. No other sections chan
 
 #### Automated
 
-- [ ] 3.1 Prettier accepts the file
-- [ ] 3.2 R6 no longer lists the pages as open
-- [ ] 3.3 The loaders are referenced
+- [x] 3.1 Prettier accepts the file
+- [x] 3.2 R6 no longer lists the pages as open
+- [x] 3.3 The loaders are referenced
