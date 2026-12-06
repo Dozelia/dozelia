@@ -346,29 +346,29 @@ branch if that PR is merged.
 
 #### Automated
 
-- [x] 1.1 Installer tests pass: `npm test`
-- [x] 1.2 Scripts parse: `node --check install.js && node --check uninstall.js`
-- [x] 1.3 Pack contains only the listed files: `npm pack --dry-run`
-- [x] 1.4 Each new test went red once against a deliberately broken installer, then green after restore
+- [x] 1.1 Installer tests pass: `npm test` — a8531bd
+- [x] 1.2 Scripts parse: `node --check install.js && node --check uninstall.js` — a8531bd
+- [x] 1.3 Pack contains only the listed files: `npm pack --dry-run` — a8531bd
+- [x] 1.4 Each new test went red once against a deliberately broken installer, then green after restore — a8531bd
 
 #### Manual
 
-- [x] 1.5 `skills/dozelia-review/SKILL.md` criteria and verdict rule match `review-schema.ts` and `verdict.ts`
-- [x] 1.6 `rules/CLAUDE.md` contains no rule already present in Dozelia's `CLAUDE.md`
+- [x] 1.5 `skills/dozelia-review/SKILL.md` criteria and verdict rule match `review-schema.ts` and `verdict.ts` — a8531bd
+- [x] 1.6 `rules/CLAUDE.md` contains no rule already present in Dozelia's `CLAUDE.md` — a8531bd
 
 ### Phase 2: Repo and publish workflow
 
 #### Automated
 
-- [ ] 2.1 Workflow file is valid YAML
-- [ ] 2.2 The first push run is green in both jobs
-- [ ] 2.3 The package exists at 0.1.0
-- [ ] 2.4 A re-run of the workflow on the same version skips publishing and stays green
+- [x] 2.1 Workflow file is valid YAML
+- [x] 2.2 The first push run is green in both jobs
+- [x] 2.3 The package exists at 0.1.0
+- [x] 2.4 A re-run of the workflow on the same version skips publishing and stays green
 
 #### Manual
 
-- [ ] 2.5 Package page shows 0.1.0 linked to `Dozelia/ai-toolkit`, visibility private
-- [ ] 2.6 In package settings, "Manage Actions access" grants read to `Dozelia/dozelia`
+- [x] 2.5 Package page shows 0.1.0 linked to `Dozelia/ai-toolkit`, visibility private
+- [x] 2.6 In package settings, "Manage Actions access" grants read to `Dozelia/dozelia`
 
 ### Phase 3: Dozelia as the first consumer
 
