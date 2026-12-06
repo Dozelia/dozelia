@@ -520,12 +520,12 @@ None. No schema, data or API change. Rollback is a revert of the phase commit.
 
 #### Automated
 
-- [x] 5.1 Loader and visibility tests still pass: `npx vitest run src/lib/services/dashboard.test.ts`
-- [x] 5.2 Copy pin and repo-scan contracts pass
-- [x] 5.3 Full unit suite, lint, type check and build pass: `npm test && npm run lint && npx astro check && npm run build`
-- [x] 5.4 E2E happy paths stay green from a worktree with local Supabase: `npm run test:e2e`
+- [x] 5.1 Loader and visibility tests still pass: `npx vitest run src/lib/services/dashboard.test.ts` — 90a091a
+- [x] 5.2 Copy pin and repo-scan contracts pass — 90a091a
+- [x] 5.3 Full unit suite, lint, type check and build pass: `npm test && npm run lint && npx astro check && npm run build` — 90a091a
+- [x] 5.4 E2E happy paths stay green from a worktree with local Supabase: `npm run test:e2e` — 90a091a
 
 #### Manual
 
-- [x] 5.5 With `meals` select denied locally, the dashboard shows the alert, hides the meal list and keeps the protein target
-- [x] 5.6 With `doses` select denied locally, the alert shows, no cycle card, no plan, no empty history, the dose form remains
+- [x] 5.5 With `meals` select denied locally, the dashboard shows the alert, hides the meal list and keeps the protein target — 90a091a
+- [x] 5.6 With `doses` select denied locally, the alert shows, no cycle card, no plan, no empty history, the dose form remains — 90a091a
