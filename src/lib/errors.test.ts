@@ -11,6 +11,7 @@ import {
   DOSE_HISTORY_COPY,
   DOSE_NAUSEA_COPY,
   ERROR_MESSAGES,
+  LOAD_FAILED_MESSAGE,
   SHARE_COPY,
   SUCCESS_MESSAGES,
   TIMELINE_COPY,
@@ -403,6 +404,12 @@ describe("dashboard copy", () => {
     expect(DASHBOARD_COPY).toEqual({
       loadFailed: "Nie udało się wczytać części danych. Odśwież stronę.",
     });
+  });
+});
+
+describe("load-failed message", () => {
+  it("pins the shared Polish wording", () => {
+    expect(LOAD_FAILED_MESSAGE).toBe("Nie udało się wczytać części danych. Odśwież stronę.");
   });
 });
 

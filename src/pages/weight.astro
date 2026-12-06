@@ -4,25 +4,17 @@ import WeightTrendChart from "@/components/WeightTrendChart.astro";
 import WeightHistory from "@/components/WeightHistory.astro";
 import WeightLogForm from "@/components/WeightLogForm.astro";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { WEIGHT_LOG_COPY, errorMessage, successMessage } from "@/lib/errors";
+import { LOAD_FAILED_MESSAGE, WEIGHT_LOG_COPY, errorMessage, successMessage } from "@/lib/errors";
 import { todayInWarsaw } from "@/lib/services/cycle";
-import { weightHistoryQuery, weightHistoryView } from "@/lib/services/weights";
+import { loadWeightHistory, type WeightPageData } from "@/lib/services/weight-page";
 import { createClient } from "@/lib/supabase";
 
 const { user } = Astro.locals;
 const supabase = createClient(Astro.request.headers, Astro.cookies);
 
-let view = weightHistoryView(null);
+let view: WeightPageData = { entries: [], truncated: false, failed: false };
 if (supabase && user) {
-  const { data, error: lookupError } = await weightHistoryQuery(supabase);
-  if (lookupError) {
-    // eslint-disable-next-line no-console -- raw server errors stay in logs, never in the page
-    console.error(`${Astro.url.pathname} history lookup failed`, {
-      code: lookupError.code,
-      message: lookupError.message,
-    });
-  }
-  view = weightHistoryView(data);
+  view = await loadWeightHistory(supabase);
 }
 
 const success = successMessage(Astro.url.searchParams.get("success"));
@@ -45,12 +37,17 @@ const todayIso = todayInWarsaw(new Date());
           <AlertDescription className="text-card-foreground">{error}</AlertDescription>
         </Alert>
       ) : null}
+      {view.failed ? (
+        <Alert variant="destructive" role={undefined}>
+          <AlertDescription className="text-card-foreground">{LOAD_FAILED_MESSAGE}</AlertDescription>
+        </Alert>
+      ) : null}
 
       <div class="shell:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] shell:gap-6 grid items-start gap-4">
         <WeightLogForm todayIso={todayIso} submitLabel={WEIGHT_LOG_COPY.submit} />
-        <WeightTrendChart entries={view.entries} truncated={view.truncated} />
+        {view.failed ? null : <WeightTrendChart entries={view.entries} truncated={view.truncated} />}
       </div>
-      <WeightHistory entries={view.entries} truncated={view.truncated} todayIso={todayIso} />
+      {view.failed ? null : <WeightHistory entries={view.entries} truncated={view.truncated} todayIso={todayIso} />}
     </main>
   </div>
 </AppShell>

@@ -267,7 +267,10 @@ export function timelineSinceNote(dateIso: string): string {
   return `Pokazujemy wpisy od ${formatDoseDate(dateIso)}.`;
 }
 
-// Shown once on the dashboard when any of its reads failed (the failure itself is logged by loadDashboard).
+// Shown once on a page (dashboard, /weight, /profile) when a read behind it failed; the failure itself is logged
+// by that page's loader.
+export const LOAD_FAILED_MESSAGE = "Nie udało się wczytać części danych. Odśwież stronę.";
+
 export const DASHBOARD_COPY = {
-  loadFailed: "Nie udało się wczytać części danych. Odśwież stronę.",
+  loadFailed: LOAD_FAILED_MESSAGE,
 } as const;
