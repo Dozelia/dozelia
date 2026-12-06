@@ -1,7 +1,7 @@
 ---
 import AppShell from "@/layouts/AppShell.astro";
-import { DOSE_EDIT_COPY, errorMessage, successMessage } from "@/lib/errors";
-import { loadDashboard } from "@/lib/services/dashboard";
+import { DASHBOARD_COPY, DOSE_EDIT_COPY, errorMessage, successMessage } from "@/lib/errors";
+import { dashboardVisibility, loadDashboard, type DashboardFailures } from "@/lib/services/dashboard";
 import { createClient } from "@/lib/supabase";
 import { filterMeals, mealPhaseForCycleDay, MEAL_PHASE_LABELS, MEAL_PLAN_DISCLAIMER } from "@/lib/services/mealplan";
 import {
@@ -35,6 +35,15 @@ let doseHistory: Dose[] = [];
 let historyTruncated = false;
 let nausea = false;
 let nauseaCounts: Map<string, number> | null = null;
+// No reads ran (no client or no user): nothing failed, so no alert.
+let failed: DashboardFailures = {
+  profile: false,
+  dose: false,
+  meals: false,
+  history: false,
+  nausea: false,
+  weight: false,
+};
 const todayIso = todayInWarsaw(new Date());
 
 if (supabase && user) {
@@ -49,14 +58,18 @@ if (supabase && user) {
     historyTruncated,
     nausea,
     nauseaCounts,
+    failed,
   } = await loadDashboard(supabase, user.id, todayIso));
 }
 
 const success = successMessage(Astro.url.searchParams.get("success"));
 const error = errorMessage(Astro.url.searchParams.get("error"));
 
-const showWeightPrompt = weight === null;
-const showPlan = dose !== null && weight !== null;
+const { showLoadFailedAlert, showWeightPrompt, showPlan, showMealList, showHistory } = dashboardVisibility({
+  weight,
+  dose,
+  failed,
+});
 
 const cycle = dose ? doseCycleStatus(dose, todayIso) : null;
 
@@ -112,6 +125,11 @@ const proteinRuleText = weight === null ? "" : proteinBasisText(weight, weightEn
       {error ? (
         <Alert variant="destructive" role={undefined}>
           <AlertDescription className="text-card-foreground">{error}</AlertDescription>
+        </Alert>
+      ) : null}
+      {showLoadFailedAlert ? (
+        <Alert variant="destructive" role={undefined}>
+          <AlertDescription className="text-card-foreground">{DASHBOARD_COPY.loadFailed}</AlertDescription>
         </Alert>
       ) : null}
 
@@ -293,7 +311,7 @@ const proteinRuleText = weight === null ? "" : proteinBasisText(weight, weightEn
                   </p>
                 ) : null}
                 <p class:list={cn(mutedOnPlan, NOTE)}>Posiłki na dziś</p>
-                {filteredMeals.length === 0 ? (
+                {!showMealList ? null : filteredMeals.length === 0 ? (
                   <p class="border-input bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-[15px]">
                     Obecnie brak posiłków pasujących do Twoich wykluczeń w tej fazie.
                   </p>
@@ -344,7 +362,9 @@ const proteinRuleText = weight === null ? "" : proteinBasisText(weight, weightEn
         </form>
       ) : null}
 
-      <DoseHistory doses={doseHistory} truncated={historyTruncated} todayIso={todayIso} nauseaCounts={nauseaCounts} />
+      {showHistory ? (
+        <DoseHistory doses={doseHistory} truncated={historyTruncated} todayIso={todayIso} nauseaCounts={nauseaCounts} />
+      ) : null}
     </main>
   </div>
 </AppShell>

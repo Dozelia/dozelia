@@ -5,6 +5,7 @@ import { DOSE_HISTORY_LIMIT } from "@/lib/services/doses";
 import { ACTIVE_SHARE_LIST_LIMIT } from "@/lib/services/summary-share";
 import { WEIGHT_HISTORY_LIMIT } from "@/lib/services/weights";
 import {
+  DASHBOARD_COPY,
   DOSE_DELETE_COPY,
   DOSE_EDIT_COPY,
   DOSE_HISTORY_COPY,
@@ -394,6 +395,14 @@ describe("nauseaCountLabel", () => {
 
   it("pins the none text", () => {
     expect(DOSE_NAUSEA_COPY.none).toBe("Brak zapisanych nudności po dawce");
+  });
+});
+
+describe("dashboard copy", () => {
+  it("pins the Polish wording", () => {
+    expect(DASHBOARD_COPY).toEqual({
+      loadFailed: "Nie udało się wczytać części danych. Odśwież stronę.",
+    });
   });
 });
 

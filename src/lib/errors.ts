@@ -266,3 +266,8 @@ export const TIMELINE_COPY = {
 export function timelineSinceNote(dateIso: string): string {
   return `Pokazujemy wpisy od ${formatDoseDate(dateIso)}.`;
 }
+
+// Shown once on the dashboard when any of its reads failed (the failure itself is logged by loadDashboard).
+export const DASHBOARD_COPY = {
+  loadFailed: "Nie udało się wczytać części danych. Odśwież stronę.",
+} as const;

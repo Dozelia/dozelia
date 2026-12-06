@@ -508,24 +508,24 @@ None. No schema, data or API change. Rollback is a revert of the phase commit.
 
 #### Automated
 
-- [x] 4.1 Loader and visibility tests pass: `npx vitest run src/lib/services/dashboard.test.ts`
-- [x] 4.2 The page is untouched since phase 3: `git diff --quiet HEAD -- src/pages/dashboard.astro`
-- [x] 4.3 Full unit suite, lint, type check and build pass: `npm test && npm run lint && npx astro check && npm run build`
+- [x] 4.1 Loader and visibility tests pass: `npx vitest run src/lib/services/dashboard.test.ts` — 096a51c
+- [x] 4.2 The page is untouched since phase 3: `git diff --quiet HEAD -- src/pages/dashboard.astro` — 096a51c
+- [x] 4.3 Full unit suite, lint, type check and build pass: `npm test && npm run lint && npx astro check && npm run build` — 096a51c
 
 #### Manual
 
-- [x] 4.4 Each phase 4 test went red once when its rule in the helper was inverted, then green after the revert
+- [x] 4.4 Each phase 4 test went red once when its rule in the helper was inverted, then green after the revert — 096a51c
 
 ### Phase 5: Switch on the alert and the visibility rule on the page
 
 #### Automated
 
-- [ ] 5.1 Loader and visibility tests still pass: `npx vitest run src/lib/services/dashboard.test.ts`
-- [ ] 5.2 Copy pin and repo-scan contracts pass
-- [ ] 5.3 Full unit suite, lint, type check and build pass: `npm test && npm run lint && npx astro check && npm run build`
-- [ ] 5.4 E2E happy paths stay green from a worktree with local Supabase: `npm run test:e2e`
+- [x] 5.1 Loader and visibility tests still pass: `npx vitest run src/lib/services/dashboard.test.ts`
+- [x] 5.2 Copy pin and repo-scan contracts pass
+- [x] 5.3 Full unit suite, lint, type check and build pass: `npm test && npm run lint && npx astro check && npm run build`
+- [x] 5.4 E2E happy paths stay green from a worktree with local Supabase: `npm run test:e2e`
 
 #### Manual
 
-- [ ] 5.5 With `meals` select denied locally, the dashboard shows the alert, hides the meal list and keeps the protein target
-- [ ] 5.6 With `doses` select denied locally, the alert shows, no cycle card, no plan, no empty history, the dose form remains
+- [x] 5.5 With `meals` select denied locally, the dashboard shows the alert, hides the meal list and keeps the protein target
+- [x] 5.6 With `doses` select denied locally, the alert shows, no cycle card, no plan, no empty history, the dose form remains
