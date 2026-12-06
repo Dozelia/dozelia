@@ -19,6 +19,10 @@ jobs:
       - run: npx astro sync
       - run: npm run lint
       - run: npm test
+      # tools/code-reviewer is excluded from the app's tsconfig and ESLint, so it is checked here.
+      - run: npm ci --prefix tools/code-reviewer
+      - run: npm run typecheck --prefix tools/code-reviewer
+      - run: npm test --prefix tools/code-reviewer
       - run: npm run test:hooks
       - run: npx astro check
       - run: npm run build

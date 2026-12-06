@@ -80,6 +80,7 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 ## CI
 
 GitHub Actions workflow (`.github/workflows/ci.yml`) runs lint + build on every push and PR to master. Requires `SUPABASE_URL` and `SUPABASE_KEY` repository secrets for the build step.
+`.github/workflows/review.yml` runs the AI code review (`tools/code-reviewer`, README "In CI") on every PR to master; needs the `OPENROUTER_API_KEY` secret, re-run by adding the `ai-cr:review` label, advisory only.
 <!-- BEGIN @przeprogramowani/10x-cli -->
 
 ## 10xDevs AI Toolkit - Module 3, Lesson 5 (Debugging)
