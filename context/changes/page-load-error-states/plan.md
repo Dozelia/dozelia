@@ -235,11 +235,11 @@ add the two loaders next to the `dashboard.ts` reference. No other sections chan
 
 #### Automated
 
-- [x] 1.1 Loader and copy tests pass
-- [x] 1.2 Full unit suite passes
-- [x] 1.3 Lint passes
-- [x] 1.4 Astro type check passes
-- [x] 1.5 `weight.astro` no longer queries Supabase directly
+- [x] 1.1 Loader and copy tests pass — 42fae8d
+- [x] 1.2 Full unit suite passes — 42fae8d
+- [x] 1.3 Lint passes — 42fae8d
+- [x] 1.4 Astro type check passes — 42fae8d
+- [x] 1.5 `weight.astro` no longer queries Supabase directly — 42fae8d
 
 #### Manual
 
@@ -249,12 +249,12 @@ add the two loaders next to the `dashboard.ts` reference. No other sections chan
 
 #### Automated
 
-- [ ] 2.1 Loader tests pass
-- [ ] 2.2 Repo-scan pins on the page still pass
-- [ ] 2.3 Full unit suite passes
-- [ ] 2.4 Lint passes
-- [ ] 2.5 Astro type check passes
-- [ ] 2.6 `profile.astro` no longer queries Supabase directly
+- [x] 2.1 Loader tests pass
+- [x] 2.2 Repo-scan pins on the page still pass
+- [x] 2.3 Full unit suite passes
+- [x] 2.4 Lint passes
+- [x] 2.5 Astro type check passes
+- [x] 2.6 `profile.astro` no longer queries Supabase directly
 
 #### Manual
 
