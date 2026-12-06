@@ -44,11 +44,17 @@ outputs:
 runs:
   using: composite
   steps:
+    # github.action_path of a local action contains "/./", which setup-node's cache pattern rejects.
+    - name: Resolve lock file path
+      id: paths
+      shell: bash
+      run: echo "lock=$(realpath "$GITHUB_ACTION_PATH/package-lock.json")" >> "$GITHUB_OUTPUT"
+
     - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version: 22
         cache: npm
-        cache-dependency-path: ${{ github.action_path }}/package-lock.json
+        cache-dependency-path: ${{ steps.paths.outputs.lock }}
 
     - name: Install reviewer dependencies
       shell: bash
