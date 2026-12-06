@@ -1,0 +1,84 @@
+# Composite action: runs the code-review agent of this package on a pull request diff and publishes the result
+# (one comment edited in place, ai-cr:passed / ai-cr:failed label, ai-cr:review removed).
+# Lives next to the package, so `uses: ./tools/code-reviewer` runs the code in $GITHUB_ACTION_PATH.
+name: AI Code Reviewer
+description: Review a pull request diff with the Dozelia criteria and publish the verdict to the PR
+
+inputs:
+  api-key:
+    description: OpenRouter API key (mapped to OPENROUTER_API_KEY)
+    required: true
+  github-token:
+    description: Token allowed to comment on and label the pull request
+    required: true
+  pr-number:
+    description: Pull request number
+    required: true
+  pr-title:
+    description: Pull request title
+    required: true
+  pr-body:
+    description: Pull request description (cut at 4000 characters by the agent)
+    required: false
+    default: ""
+  diff-file:
+    description: Path to a file with the PR diff (a file avoids step-output size and newline limits)
+    required: true
+  model:
+    description: OpenRouter model id
+    required: false
+    default: z-ai/glm-5.3
+  reasoning-effort:
+    description: Reasoning effort (none, minimal, low, medium, high, xhigh)
+    required: false
+    default: medium
+
+outputs:
+  verdict:
+    description: Verdict computed by the package from the scores (pass or fail)
+    value: ${{ steps.agent.outputs.verdict }}
+  review-file:
+    description: Path to the full review JSON
+    value: ${{ steps.agent.outputs.review-file }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: 22
+        cache: npm
+        cache-dependency-path: ${{ github.action_path }}/package-lock.json
+
+    - name: Install reviewer dependencies
+      shell: bash
+      run: npm ci --prefix "$GITHUB_ACTION_PATH"
+
+    - name: Run agent
+      id: agent
+      shell: bash
+      # Untrusted PR text goes through env, never interpolated into the script.
+      # stdout (review JSON) goes to the file; stderr (usage and cost) stays in the job log.
+      env:
+        OPENROUTER_API_KEY: ${{ inputs.api-key }}
+        PR_TITLE: ${{ inputs.pr-title }}
+        PR_BODY: ${{ inputs.pr-body }}
+        DIFF_FILE: ${{ inputs.diff-file }}
+        REVIEW_MODEL: ${{ inputs.model }}
+        REVIEW_REASONING_EFFORT: ${{ inputs.reasoning-effort }}
+      run: |
+        review_file="$RUNNER_TEMP/ai-review.json"
+        npm run --silent --prefix "$GITHUB_ACTION_PATH" review > "$review_file"
+        verdict=$(node -e 'const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); if (!["pass", "fail"].includes(r.verdict)) { console.error(`Invalid verdict: ${JSON.stringify(r.verdict)}`); process.exit(1); } console.log(r.verdict)' "$review_file")
+        echo "AI review verdict: $verdict"
+        echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
+        echo "review-file=$review_file" >> "$GITHUB_OUTPUT"
+
+    - name: Publish to the pull request
+      shell: bash
+      env:
+        REVIEW_FILE: ${{ steps.agent.outputs.review-file }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        PR_NUMBER: ${{ inputs.pr-number }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: npm run --silent --prefix "$GITHUB_ACTION_PATH" publish

@@ -327,21 +327,21 @@ Not applicable.
 
 #### Automated
 
-- [x] 2.1 `npm run typecheck --prefix tools/code-reviewer` passes
-- [x] 2.2 `npm test --prefix tools/code-reviewer` passes, including the publish tests
-- [x] 2.3 Each new test was seen failing once
+- [x] 2.1 `npm run typecheck --prefix tools/code-reviewer` passes — d8b06f9
+- [x] 2.2 `npm test --prefix tools/code-reviewer` passes, including the publish tests — d8b06f9
+- [x] 2.3 Each new test was seen failing once — d8b06f9
 
 #### Manual
 
-- [x] 2.4 The comment body rendered from `samples` output reads correctly as Markdown (paste into a GitHub preview)
+- [x] 2.4 The comment body rendered from `samples` output reads correctly as Markdown (paste into a GitHub preview) — d8b06f9
 
 ### Phase 3: Action and workflow
 
 #### Automated
 
-- [ ] 3.1 `npm run typecheck --prefix tools/code-reviewer` and `npm test --prefix tools/code-reviewer` pass
-- [ ] 3.2 `npm run lint` passes (root, unchanged scope)
-- [ ] 3.3 Both workflow files parse as YAML (checked with a one-off parse in the session)
+- [x] 3.1 `npm run typecheck --prefix tools/code-reviewer` and `npm test --prefix tools/code-reviewer` pass
+- [x] 3.2 `npm run lint` passes (root, unchanged scope)
+- [x] 3.3 Both workflow files parse as YAML (checked with a one-off parse in the session)
 
 #### Manual
 

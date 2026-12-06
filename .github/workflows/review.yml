@@ -1,0 +1,53 @@
+# AI code review on every pull request to master: one comment edited in place, label ai-cr:passed /
+# ai-cr:failed, and a check that is red on "fail" or on any failure to produce a review.
+# Re-run on demand by adding the ai-cr:review label. Advisory: branch protection is unavailable on this plan.
+name: AI Code Review
+
+on:
+  pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write # labels live on the issues API
+
+# One review per PR; a newer push or re-run cancels the older one. A labeled event for any other label gets its
+# own group, so adding an unrelated label never cancels a running review (its job is skipped anyway).
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}-${{ (github.event.action == 'labeled' && github.event.label.name != 'ai-cr:review') && github.run_id || 'review' }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: AI Code Review
+    if: github.event.action != 'labeled' || github.event.label.name == 'ai-cr:review'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history, otherwise there is no base to diff against
+
+      # Planning documents and lock files are not judged by the criteria; a PR touching only them gives an empty
+      # diff, which the agent passes without a model call.
+      - name: Compute diff
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: git diff "origin/$BASE_REF...HEAD" -- . ':(exclude)context/**' ':(exclude)package-lock.json' ':(exclude)tools/code-reviewer/package-lock.json' > "$RUNNER_TEMP/pr.diff"
+
+      - id: review
+        uses: ./tools/code-reviewer
+        with:
+          api-key: ${{ secrets.OPENROUTER_API_KEY }}
+          github-token: ${{ github.token }}
+          pr-number: ${{ github.event.pull_request.number }}
+          pr-title: ${{ github.event.pull_request.title }}
+          pr-body: ${{ github.event.pull_request.body }}
+          diff-file: ${{ runner.temp }}/pr.diff
+
+      - name: Gate on verdict
+        env:
+          VERDICT: ${{ steps.review.outputs.verdict }}
+        run: |
+          test "$VERDICT" = pass || { echo "::error::AI review verdict: ${VERDICT:-missing}"; exit 1; }

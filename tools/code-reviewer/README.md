@@ -21,3 +21,20 @@ stdout carries the review JSON; stderr carries the model, step count, tokens and
 the `ai-cr:passed` or `ai-cr:failed` label (created if missing), and `ai-cr:review` removed. It reads
 `REVIEW_FILE` (the JSON from `npm run review`), `GITHUB_TOKEN`, `GITHUB_REPOSITORY` (`owner/repo`), `PR_NUMBER`,
 `HEAD_SHA` and `GITHUB_API_URL` (defaults to `https://api.github.com`). Any unexpected GitHub response fails the run.
+
+## In CI
+
+`.github/workflows/review.yml` runs this package on every pull request to master (opened, pushed to, reopened)
+through the composite action in `action.yml` (`uses: ./tools/code-reviewer`). The action installs Node 22 and the
+package's dependencies, runs `npm run review` with the PR title, description and diff, reads the verdict, then runs
+`npm run publish`. The job log shows the usage and cost line.
+
+- Secret: `OPENROUTER_API_KEY` (Actions secret, a separate OpenRouter key with its own credit limit). The PR
+  comment and labels use the workflow's `GITHUB_TOKEN`.
+- Diff: `context/**`, `package-lock.json` and this package's lock file are left out. A PR that changes only those
+  passes without a model call.
+- Labels: `ai-cr:passed` (green) or `ai-cr:failed` (red), created on first use. Adding `ai-cr:review` re-runs the
+  review; the run removes that label.
+- Check: "AI Code Review" is red on `fail` and on any failure to produce or publish a review. It is advisory:
+  branch protection is unavailable on the current GitHub plan, so a red check does not block a merge.
+- Pull requests from forks get no secrets, so their review fails visibly.
