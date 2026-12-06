@@ -38,3 +38,19 @@ package's dependencies, runs `npm run review` with the PR title, description and
 - Check: "AI Code Review" is red on `fail` and on any failure to produce or publish a review. It is advisory:
   branch protection is unavailable on the current GitHub plan, so a red check does not block a merge.
 - Pull requests from forks get no secrets, so their review fails visibly.
+
+## Evals
+
+`npm run eval` runs `promptfooconfig.yaml` with promptfoo 0.127.0 (pinned, through `npx`, not a dependency;
+telemetry and the update check off): the reviewer's prompt on `z-ai/glm-5.3`, `deepseek/deepseek-v4.1-flash` and
+`openai/gpt-5.6-luna` against `evals/fixtures/react19-migration.diff` (three planted flaws). Each review must be
+JSON, name all three flaws (graded by `anthropic/claude-sonnet-5.5`) and compute to the `fail` verdict.
+
+- Key: `OPENROUTER_API_KEY` from the environment or this package's `.env` (promptfoo loads `./.env` itself).
+- Node: promptfoo needs `^22.22.2 || ^24.15.0 || >=26` and refuses older versions. On another Node run
+  `npx -y node@22 "$(command -v npm)" run eval`.
+- Cost: six OpenRouter calls per run (three reviews, three grader calls), a few cents, mostly the grader. Cost per
+  model shows in the results.
+- Results: stored in `~/.promptfoo`, outside the repo; browse them with `npx -y promptfoo@0.127.0 view`.
+- Prompt and schema come from the CLI's own exports (`src/eval-prompt.ts`, `evals/response-format.json`); after
+  changing `src/review-schema.ts` run `npm run eval:schema` (a unit test fails until you do).
