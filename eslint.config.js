@@ -86,7 +86,7 @@ const scriptsConfig = defineConfig({
 
 export default defineConfig(
   includeIgnoreFile(gitignorePath),
-  { ignores: [".claude/**", "context/design/**"] },
+  { ignores: [".claude/**", "context/design/**", ".dependency-cruiser.cjs"] },
   baseConfig,
   reactConfig,
   playwrightConfig,

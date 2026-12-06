@@ -13,6 +13,7 @@ This repo is **Dozelia**, a Polish-language GLP-1 therapy companion: dose journa
 - `npm run lint:fix` — auto-fix lint issues
 - `npx astro check` — type-checks `.astro` files (not an npm script; runs as its own CI step)
 - `npm test` — Vitest unit tests for pure logic in `src/lib/` (colocated `*.test.ts`)
+- `npm run deps:check` — dependency-cruiser over `src`, `scripts`, `tests` with `.dependency-cruiser.cjs`; project rules on top: `src/lib` never imports pages/layouts/components, `src/lib/services` imports the Supabase client only as a type, `components/ui` stays generic. It cannot parse `.astro` files, so imports from pages and `.astro` components are invisible to it. `npm run deps:graph` writes a Mermaid folder graph to `reports/dependency-graph.mmd`. Not in CI.
 - `npm run test:mutation` — Stryker on the cycle, doses, protein, mealplan and taper services. Run it ad hoc before merging a rule change there. It is not in CI and has no score target. Triage survivors per @context/foundation/test-plan.md §6.8.
 - `npm run format` — Prettier (includes prettier-plugin-astro + prettier-plugin-tailwindcss)
 - `npm run test:db` — pgTAP tests in `supabase/tests/` against local Supabase (`npx supabase start` first); proves RLS isolation between two accounts and (catalog-driven) that account deletion cascades to every user table; runs in CI's `smoke` job.
