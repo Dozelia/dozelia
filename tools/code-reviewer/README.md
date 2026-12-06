@@ -14,3 +14,10 @@ npm run typecheck
 ```
 
 stdout carries the review JSON; stderr carries the model, step count, tokens and the cost OpenRouter reports.
+
+## Publishing to a PR
+
+`npm run publish` posts a review JSON to a pull request: one comment (found by a hidden marker and edited in place),
+the `ai-cr:passed` or `ai-cr:failed` label (created if missing), and `ai-cr:review` removed. It reads
+`REVIEW_FILE` (the JSON from `npm run review`), `GITHUB_TOKEN`, `GITHUB_REPOSITORY` (`owner/repo`), `PR_NUMBER`,
+`HEAD_SHA` and `GITHUB_API_URL` (defaults to `https://api.github.com`). Any unexpected GitHub response fails the run.

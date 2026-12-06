@@ -2,8 +2,9 @@ import { SCORE_KEYS, type Scores, type Verdict } from "./review-schema.ts";
 
 // Rule from context/changes/ci-cd-code-review/requirements.md: the two criteria that protect health data and
 // failure visibility fail the review at 4 or below; any other criterion fails it at 3 or below.
-const CRITICAL_THRESHOLD = 4;
-const GENERAL_THRESHOLD = 3;
+export const CRITICAL_THRESHOLD = 4;
+export const GENERAL_THRESHOLD = 3;
+export const CRITICAL_KEYS = ["dataIsolation", "errorVisibility"] as const;
 
 export function decideVerdict(scores: Scores): Verdict {
   for (const key of SCORE_KEYS) {

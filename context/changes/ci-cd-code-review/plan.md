@@ -314,26 +314,26 @@ Not applicable.
 
 #### Automated
 
-- [x] 1.1 `npm run typecheck --prefix tools/code-reviewer` passes
-- [x] 1.2 `npm test --prefix tools/code-reviewer` passes
-- [x] 1.3 Each new test was seen failing once (break the rule or the truncation, watch it go red, restore)
+- [x] 1.1 `npm run typecheck --prefix tools/code-reviewer` passes — 10a150a
+- [x] 1.2 `npm test --prefix tools/code-reviewer` passes — 10a150a
+- [x] 1.3 Each new test was seen failing once (break the rule or the truncation, watch it go red, restore) — 10a150a
 
 #### Manual
 
-- [x] 1.4 `npm run review` on `samples/sample-1.diff` returns `fail` with the six new fields and a summary within limits
-- [x] 1.5 `DIFF_FILE=<empty file> npm run review` returns `pass` without a model call (no cost line from the provider)
+- [x] 1.4 `npm run review` on `samples/sample-1.diff` returns `fail` with the six new fields and a summary within limits — 10a150a
+- [x] 1.5 `DIFF_FILE=<empty file> npm run review` returns `pass` without a model call (no cost line from the provider) — 10a150a
 
 ### Phase 2: GitHub side effects
 
 #### Automated
 
-- [ ] 2.1 `npm run typecheck --prefix tools/code-reviewer` passes
-- [ ] 2.2 `npm test --prefix tools/code-reviewer` passes, including the publish tests
-- [ ] 2.3 Each new test was seen failing once
+- [x] 2.1 `npm run typecheck --prefix tools/code-reviewer` passes
+- [x] 2.2 `npm test --prefix tools/code-reviewer` passes, including the publish tests
+- [x] 2.3 Each new test was seen failing once
 
 #### Manual
 
-- [ ] 2.4 The comment body rendered from `samples` output reads correctly as Markdown (paste into a GitHub preview)
+- [x] 2.4 The comment body rendered from `samples` output reads correctly as Markdown (paste into a GitHub preview)
 
 ### Phase 3: Action and workflow
 
