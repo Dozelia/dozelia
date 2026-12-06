@@ -1,0 +1,153 @@
+diff --git a/src/components/weights/WeightHistoryList.tsx b/src/components/weights/WeightHistoryList.tsx
+index 8ed9988..039713f 100644
+--- a/src/components/weights/WeightHistoryList.tsx
++++ b/src/components/weights/WeightHistoryList.tsx
+@@ -1,7 +1,6 @@
+-import React from "react";
+-import { FormMessage } from "@/components/profile/FormMessage";
++import { useEffect, useState } from "react";
+ import { Card } from "@/components/ui/card";
+-import { ERROR_MESSAGES, WEIGHT_LOG_COPY } from "@/lib/errors";
++import { WEIGHT_LOG_COPY } from "@/lib/errors";
+ import { formatDoseDate } from "@/lib/services/doses";
+ import { formatWeightChange, formatWeightKg, type WeightHistoryRow } from "@/lib/services/weights";
+ import { cn } from "@/lib/utils";
+@@ -11,90 +10,59 @@ interface Props {
+   compact?: boolean;
+ }
+ 
+-interface State {
+-  entries: WeightHistoryRow[];
+-  loading: boolean;
+-  failed: boolean;
+-}
+-
+ // Refetches when another island saves a weight (WeightLogForm dispatches this event).
+ const WEIGHTS_CHANGED = "weights:changed";
+ 
+-export default class WeightHistoryList extends React.Component<Props, State> {
+-  static defaultProps = { rangeDays: 90, compact: false };
+-
+-  state: State = { entries: [], loading: true, failed: false };
+-
+-  private controller: AbortController | null = null;
++export default function WeightHistoryList({ rangeDays, compact }: Props) {
++  const [entries, setEntries] = useState<WeightHistoryRow[]>([]);
++  const [loading, setLoading] = useState(true);
++  const [refreshKey, setRefreshKey] = useState(0);
+ 
+-  componentDidMount() {
+-    void this.load();
+-    window.addEventListener(WEIGHTS_CHANGED, this.handleChanged);
+-  }
++  useEffect(() => {
++    const handleChanged = () => setRefreshKey((key) => key + 1);
++    window.addEventListener(WEIGHTS_CHANGED, handleChanged);
++    return () => window.removeEventListener(WEIGHTS_CHANGED, handleChanged);
++  }, []);
+ 
+-  componentDidUpdate(prevProps: Props) {
+-    if (prevProps.rangeDays !== this.props.rangeDays) void this.load();
+-  }
+-
+-  componentWillUnmount() {
+-    window.removeEventListener(WEIGHTS_CHANGED, this.handleChanged);
+-    this.controller?.abort();
+-  }
+-
+-  handleChanged = () => {
+-    void this.load();
+-  };
+-
+-  async load() {
+-    this.controller?.abort();
+-    const controller = new AbortController();
+-    this.controller = controller;
+-    this.setState({ loading: true, failed: false });
+-    try {
+-      const response = await fetch(`/api/weights/history?days=${this.props.rangeDays}`, {
+-        signal: controller.signal,
++  useEffect(() => {
++    setLoading(true);
++    fetch(`/api/weights/history?days=${rangeDays}`)
++      .then((response) => (response.ok ? (response.json() as Promise<WeightHistoryRow[]>) : []))
++      .catch(() => [])
++      .then((rows) => {
++        setEntries(rows);
++        setLoading(false);
+       });
+-      if (!response.ok) throw new Error(`weights history ${response.status}`);
+-      const entries = (await response.json()) as WeightHistoryRow[];
+-      this.setState({ entries, loading: false });
+-    } catch (error) {
+-      if (controller.signal.aborted) return;
+-      console.error("[WeightHistoryList] load failed", error);
+-      this.setState({ loading: false, failed: true });
+-    }
+-  }
++  }, [refreshKey]);
+ 
+-  render() {
+-    const { rangeDays, compact } = this.props;
+-    const { entries, loading, failed } = this.state;
+-    if (loading) return <p className="text-muted-foreground text-sm">Wczytywanie pomiarów…</p>;
+-    if (failed) return <FormMessage variant="destructive" message={ERROR_MESSAGES.service_unavailable} />;
+-    return (
+-      <Card className="rounded-xl p-5 shadow-none">
+-        <h2 className="text-foreground mb-3 text-xl font-semibold">
+-          {WEIGHT_LOG_COPY.heading} (ostatnie {rangeDays} dni)
+-        </h2>
+-        {entries.length === 0 ? (
+-          <p className="text-muted-foreground">{WEIGHT_LOG_COPY.empty}</p>
+-        ) : (
+-          <ol className="flex flex-col">
+-            {entries.map((entry) => (
+-              <li
+-                key={entry.id}
+-                className={cn("border-border flex items-baseline gap-x-3 border-t py-3 first:border-t-0", compact && "py-2")}
+-              >
+-                <span className="text-foreground font-bold tabular-nums">{formatWeightKg(entry.weight_kg)}</span>
+-                <time dateTime={entry.entry_date} className="text-muted-foreground">
+-                  {formatDoseDate(entry.entry_date)}
+-                </time>
+-                <span className="text-muted-foreground ml-auto tabular-nums">
+-                  {entry.change === null ? WEIGHT_LOG_COPY.first : formatWeightChange(entry.change)}
+-                </span>
+-              </li>
+-            ))}
+-          </ol>
+-        )}
+-      </Card>
+-    );
+-  }
++  if (loading) return <p className="text-muted-foreground text-sm">Wczytywanie pomiarów…</p>;
++  return (
++    <Card className="rounded-xl p-5 shadow-none">
++      <h2 className="text-foreground mb-3 text-xl font-semibold">
++        {WEIGHT_LOG_COPY.heading} (ostatnie {rangeDays} dni)
++      </h2>
++      {entries.length === 0 ? (
++        <p className="text-muted-foreground">{WEIGHT_LOG_COPY.empty}</p>
++      ) : (
++        <ol className="flex flex-col">
++          {entries.map((entry) => (
++            <li
++              key={entry.id}
++              className={cn("border-border flex items-baseline gap-x-3 border-t py-3 first:border-t-0", compact && "py-2")}
++            >
++              <span className="text-foreground font-bold tabular-nums">{formatWeightKg(entry.weight_kg)}</span>
++              <time dateTime={entry.entry_date} className="text-muted-foreground">
++                {formatDoseDate(entry.entry_date)}
++              </time>
++              <span className="text-muted-foreground ml-auto tabular-nums">
++                {entry.change === null ? WEIGHT_LOG_COPY.first : formatWeightChange(entry.change)}
++              </span>
++            </li>
++          ))}
++        </ol>
++      )}
++    </Card>
++  );
+ }
++
++WeightHistoryList.defaultProps = { rangeDays: 90, compact: false };
