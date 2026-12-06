@@ -252,12 +252,12 @@ One case × three models plus three grader calls; at the observed prices this is
 
 #### Automated
 
-- [x] 2.1 `npm run typecheck --prefix tools/code-reviewer` and `npm test --prefix tools/code-reviewer` pass
-- [x] 2.2 `promptfooconfig.yaml` parses as YAML and every `file://` path in it exists (one-off check in the session)
-- [x] 2.3 `package.json` dependencies are unchanged apart from the new scripts
+- [x] 2.1 `npm run typecheck --prefix tools/code-reviewer` and `npm test --prefix tools/code-reviewer` pass — 5785ca5
+- [x] 2.2 `promptfooconfig.yaml` parses as YAML and every `file://` path in it exists (one-off check in the session) — 5785ca5
+- [x] 2.3 `package.json` dependencies are unchanged apart from the new scripts — 5785ca5
 
 #### Manual
 
-- [x] 2.4 `npm run eval` completes on all three models without provider errors; every output is JSON matching the schema
-- [x] 2.5 Results (per model: the three assertion outcomes, the six scores, cost) are recorded in `context/changes/code-review-evals/eval-results.md`, with the grader's reason for any failed rubric
-- [x] 2.6 The fixture is reviewed by the user as a fair test: three flaws, otherwise a correct migration
+- [x] 2.4 `npm run eval` completes on all three models without provider errors; every output is JSON matching the schema — 5785ca5
+- [x] 2.5 Results (per model: the three assertion outcomes, the six scores, cost) are recorded in `context/changes/code-review-evals/eval-results.md`, with the grader's reason for any failed rubric — 5785ca5
+- [x] 2.6 The fixture is reviewed by the user as a fair test: three flaws, otherwise a correct migration — 5785ca5

@@ -1,7 +1,7 @@
 ---
 change_id: code-review-evals
 title: promptfoo evals for the code-review agent across models
-status: implementing
+status: implemented
 created: 2026-12-06
 updated: 2026-12-06
 archived_at: null
