@@ -388,9 +388,9 @@ branch if that PR is merged.
 
 #### Automated
 
-- [x] 4.1 Both versions are listed
-- [x] 4.2 Manifest version is 0.2.0 and exactly one toolkit block
+- [x] 4.1 Both versions are listed — 8aba5e9
+- [x] 4.2 Manifest version is 0.2.0 and exactly one toolkit block — 8aba5e9
 
 #### Manual
 
-- [x] 4.3 Screenshots taken: package page with the repo link, the package definition, the version list
+- [x] 4.3 Screenshots taken: package page with the repo link, the package definition, the version list — 8aba5e9
