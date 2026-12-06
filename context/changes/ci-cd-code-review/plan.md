@@ -350,4 +350,4 @@ Not applicable.
 - [x] 3.6 Pushing a fix to the same PR edits the same comment (no second comment) and, on `pass`, swaps to `ai-cr:passed` with a green check — f1d2842
 - [x] 3.7 Adding `ai-cr:review` re-runs the review and the label is removed afterwards — f1d2842
 - [x] 3.8 A PR touching only `context/` passes without a model call — f1d2842
-- [ ] 3.9 Screenshots: workflow view with the job, the job log, the PR comment
+- [x] 3.9 Screenshots: workflow view with the job, the job log, the PR comment — f1d2842
