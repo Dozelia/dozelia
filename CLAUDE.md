@@ -114,3 +114,26 @@ signal (monitoring | log | flaky E2E | stack trace) -> gather evidence -> reprod
 - Choosing a monitoring vendor is `/10x-infra-research`, not this lesson.
 
 <!-- END @przeprogramowani/10x-cli -->
+
+<!-- BEGIN @dozelia/ai-toolkit -->
+
+## Team rules (@dozelia/ai-toolkit)
+
+This block is written by `npx @dozelia/ai-toolkit`; hand edits are overwritten on the next update. Change it in the
+`Dozelia/ai-toolkit` repo and release a new version.
+
+| Skill             | Run it when                                                                                                                                                     |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/dozelia-review` | Before opening or updating a PR to `master`: reviews `git diff origin/master...HEAD` (or `gh pr diff <n>`) against the six CI review criteria and verdict rule. |
+
+- Run `/dozelia-review` before opening a PR and fix its Critical findings before pushing. It diffs against
+  `origin/master` after `git fetch origin`; a stale local `master` is not the base.
+- When `/dozelia-review` and the CI reviewer (`review.yml`) disagree, the CI reviewer is right; propose the fix to the
+  skill in `Dozelia/ai-toolkit` instead of editing `.claude/skills/dozelia-review/` here.
+- The committed `.npmrc` holds only `@dozelia:registry=https://npm.pkg.github.com`. Never write an `_authToken` into it;
+  the GitHub Packages token lives in the user-level `~/.npmrc` from `npm login`.
+- Update the toolkit only with `npx @dozelia/ai-toolkit@<version>` from the repo root, and commit `CLAUDE.md`,
+  `.claude/skills/` and `.claude/.ai-toolkit-manifest.json` together. Do not add the package to `package.json`: CI
+  has no GitHub Packages token.
+
+<!-- END @dozelia/ai-toolkit -->
