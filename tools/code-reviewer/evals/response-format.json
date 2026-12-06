@@ -1,0 +1,51 @@
+{
+  "type": "json_schema",
+  "json_schema": {
+    "name": "code_review",
+    "strict": true,
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "domainCorrectness": {
+          "type": "number",
+          "description": "Poprawność reguł domenowych (liczba całkowita 1-10). 1: reguła sprzeczna z PRD, „dziś” z new Date() w UTC zamiast todayInWarsaw, parsowanie wartości sformatowanych pl-PL albo ograniczenie SQL zmienione bez źródła w TS (lub odwrotnie). 10: reguły zgodne z PRD dla pozostałych danych po każdej korekcie, daty przez helpery warszawskie, formatowanie i parsowanie rozdzielone, ograniczenie i źródło w TS zmieniane razem."
+        },
+        "dataIsolation": {
+          "type": "number",
+          "description": "Izolacja danych zdrowotnych i walidacja wejścia (liczba całkowita 1-10). 1: nowa tabela bez RLS lub z polityką „dla wszystkich”, zapytanie lub zapis bez filtra user_id, niewalidowane lub nieograniczone wejście, klient service role poza usuwaniem konta, link udostępniania pokazujący więcej niż podsumowanie lub żyjący dłużej niż termin, sekret w kodzie. 10: RLS z politykami per operacja i rola, każdy odczyt i zapis filtrowany po właścicielu, walidacja zod z zakresami na serwerze, zasady linków zachowane, brak sekretów."
+        },
+        "errorVisibility": {
+          "type": "number",
+          "description": "Błąd nigdy nie wygląda na sukces (liczba całkowita 1-10). 1: error zignorowany lub niezalogowany, nieudany zapis przekierowuje z success=, update lub delete na 0 wierszach liczony jako sukces, pusty catch, nieudany odczyt pokazuje udawany pusty stan. 10: każdy odczyt, którego pusty wynik zmienia zachowanie, loguje error z kodem; błędy przekierowują z kodem z ERROR_MESSAGES; 0 wierszy to błąd; nieudane odczyty pokazane jako błąd."
+        },
+        "testRiskCoverage": {
+          "type": "number",
+          "description": "Testy proporcjonalne do ryzyka (liczba całkowita 1-10). 1: reguła, polityka lub gałąź błędu zmieniona bez testu; wartości oczekiwane skopiowane z wyniku funkcji; asercja zmieniona pod nowe zachowanie bez zmiany wymagań. 10: unit dla reguł z wyrocznią z PRD, pgTAP dla RLS, ograniczeń i kaskad, testy route-handlerów dla gałęzi błędów, Playwright tylko dla zachowań przeglądarki."
+        },
+        "conventions": {
+          "type": "number",
+          "description": "Konwencje projektu (liczba całkowita 1-10). 1: React tam, gdzie wystarczy Astro; sklejanie klas zamiast cn(); kolory z palety, hex, white lub black zamiast tokenów (albo warning jako tekst lub tło); własne UI zamiast src/components/ui; logika biznesowa poza src/lib/services; migracja bez nazwy YYYYMMDDHHmmss_ lub bez RLS; trasa API bez prerender = false; angielskie teksty dla użytkownika. 10: nie do odróżnienia od kodu wokół, zgodne z „Key conventions” w CLAUDE.md."
+        },
+        "simplicity": {
+          "type": "number",
+          "description": "Prostota i zakres (liczba całkowita 1-10). 1: zbędne abstrakcje, niezwiązane zmiany wmieszane w PR albo kod, którego intencję trzeba odtwarzać. 10: najprostszy projekt, który w pełni rozwiązuje problem; komentarze wyjaśniają „dlaczego”, nie „co”."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Podsumowanie w Markdown, gotowe jako komentarz do PR-a: najwyżej 3 zdania i 600 znaków, bez nagłówków, tabel, list i bloków kodu."
+        }
+      },
+      "required": [
+        "domainCorrectness",
+        "dataIsolation",
+        "errorVisibility",
+        "testRiskCoverage",
+        "conventions",
+        "simplicity",
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
