@@ -360,23 +360,23 @@ branch if that PR is merged.
 
 #### Automated
 
-- [x] 2.1 Workflow file is valid YAML
-- [x] 2.2 The first push run is green in both jobs
-- [x] 2.3 The package exists at 0.1.0
-- [x] 2.4 A re-run of the workflow on the same version skips publishing and stays green
+- [x] 2.1 Workflow file is valid YAML — 49ff839
+- [x] 2.2 The first push run is green in both jobs — 49ff839
+- [x] 2.3 The package exists at 0.1.0 — 49ff839
+- [x] 2.4 A re-run of the workflow on the same version skips publishing and stays green — 49ff839
 
 #### Manual
 
-- [x] 2.5 Package page shows 0.1.0 linked to `Dozelia/ai-toolkit`, visibility private
-- [x] 2.6 In package settings, "Manage Actions access" grants read to `Dozelia/dozelia`
+- [x] 2.5 Package page shows 0.1.0 linked to `Dozelia/ai-toolkit`, visibility private — 49ff839
+- [x] 2.6 In package settings, "Manage Actions access" grants read to `Dozelia/dozelia` — 49ff839
 
 ### Phase 3: Dozelia as the first consumer
 
 #### Automated
 
-- [ ] 3.1 The installer exits 0 and writes into the worktree, not the npx cache
-- [ ] 3.2 Exactly one toolkit block and the 10x-cli block intact
-- [ ] 3.3 No token in the repo
+- [x] 3.1 The installer exits 0 and writes into the worktree, not the npx cache
+- [x] 3.2 Exactly one toolkit block and the 10x-cli block intact
+- [x] 3.3 No token in the repo
 - [ ] 3.4 CI on the PR is green (`ci` and `smoke` jobs)
 
 #### Manual
