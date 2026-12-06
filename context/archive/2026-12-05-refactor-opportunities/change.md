@@ -1,10 +1,10 @@
 ---
 change_id: refactor-opportunities
 title: Ranking refaktoryzacji długu z analizy zapisu dawki
-status: implemented
+status: archived
 created: 2026-12-05
 updated: 2026-12-06
-archived_at: null
+archived_at: 2026-12-06T00:09:51Z
 ---
 
 ## Notes
