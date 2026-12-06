@@ -1,7 +1,7 @@
 ---
 change_id: page-load-error-states
 title: Show load failures on /weight and /profile instead of fake empty states
-status: implementing
+status: implemented
 created: 2026-12-06
 updated: 2026-12-06
 archived_at: null

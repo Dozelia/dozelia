@@ -265,6 +265,6 @@ add the two loaders next to the `dashboard.ts` reference. No other sections chan
 
 #### Automated
 
-- [x] 3.1 Prettier accepts the file
-- [x] 3.2 R6 no longer lists the pages as open
-- [x] 3.3 The loaders are referenced
+- [x] 3.1 Prettier accepts the file — e086125
+- [x] 3.2 R6 no longer lists the pages as open — e086125
+- [x] 3.3 The loaders are referenced — e086125
