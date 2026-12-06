@@ -345,9 +345,9 @@ Not applicable.
 
 #### Manual
 
-- [ ] 3.4 Repository owner creates an OpenRouter key with its own credit limit and adds it as the `OPENROUTER_API_KEY` Actions secret
-- [ ] 3.5 A test PR with a deliberately flawed change gets one comment, the `ai-cr:failed` label and a red "AI Code Review" check; the job log shows the usage line with cost
-- [ ] 3.6 Pushing a fix to the same PR edits the same comment (no second comment) and, on `pass`, swaps to `ai-cr:passed` with a green check
-- [ ] 3.7 Adding `ai-cr:review` re-runs the review and the label is removed afterwards
-- [ ] 3.8 A PR touching only `context/` passes without a model call
-- [ ] 3.9 Screenshots: workflow view with the job, the job log, the PR comment
+- [x] 3.4 Repository owner creates an OpenRouter key with its own credit limit and adds it as the `OPENROUTER_API_KEY` Actions secret — f1d2842
+- [x] 3.5 A test PR with a deliberately flawed change gets one comment, the `ai-cr:failed` label and a red "AI Code Review" check; the job log shows the usage line with cost — f1d2842
+- [x] 3.6 Pushing a fix to the same PR edits the same comment (no second comment) and, on `pass`, swaps to `ai-cr:passed` with a green check — f1d2842
+- [x] 3.7 Adding `ai-cr:review` re-runs the review and the label is removed afterwards — f1d2842
+- [x] 3.8 A PR touching only `context/` passes without a model call — f1d2842
+- [x] 3.9 Screenshots: workflow view with the job, the job log, the PR comment — f1d2842
